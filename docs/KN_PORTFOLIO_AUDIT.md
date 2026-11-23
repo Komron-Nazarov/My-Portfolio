@@ -27,7 +27,7 @@ The baseline was public `My-Portfolio` master at `ad83ff17107c3534593c02cb099b67
 - Large interactive home sections and global styling suggest higher animation/hydration cost and breakpoint regressions. Measure build/runtime behavior and overflow before drawing performance conclusions.
 - Contact throttling is in-memory per instance and retains client keys. Do not assume it is a distributed rate limit. Email delivery requires a configured key, sender and recipient. Production delivery was not exercised.
 - Admin routing checks claims and the profiles role. Production Supabase row-level policies, service configuration, project edits and account recovery require a test environment with credentials.
-- pnpm is the lockfile owner. Next/React, Supabase, Resend, motion, icon and toast libraries serve existing features. Multiple archived font files and starter SVGs are present. Review external references before deleting public URLs. Run dependency audit and record results separately.
+- pnpm is the lockfile owner. Next/React, Supabase, Resend, motion, icon and toast libraries serve existing features. Multiple archived font files and starter SVGs are present. Review external references before deleting public URLs. The baseline production dependency audit reported 39 advisories, including five critical advisories in Next.js. The verified remediation is in the QA report.
 - The first browser attempt for desktop, tablet and mobile baselines timed out. The public HTML was accessible through HTTP.
 
 ## Priorities

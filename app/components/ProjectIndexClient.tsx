@@ -54,7 +54,7 @@ export default function ProjectIndexClient({ projects }: { projects: Project[] }
             const tags = projectCategories(project).map((category) => labels[category]);
             return (
               <article key={project.slug} className="explorer-card">
-                <Link href={`/projects/${project.slug}`} className="explorer-card-link" aria-label={`${t.open} · ${project.title}`}>
+                <Link href={`/projects/${project.slug}`} className="explorer-card-link">
                   <ProjectCover project={project} category={tags[0] || project.kind} sizes="(max-width: 680px) 100vw, (max-width: 1020px) 50vw, 33vw" />
                   <div className="explorer-card-body">
                     {tags.length > 0 && <p className="kn-meta">{tags.join(" / ")}</p>}

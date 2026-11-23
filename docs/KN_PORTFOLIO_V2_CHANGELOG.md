@@ -14,6 +14,7 @@
 - Reworked the navigation, focus handling, touch targets, status announcements, the error and 404 screens, and reduced-motion support.
 - Updated the Person structured data and public social links, refreshed page metadata, and added profile, résumé and the iOS case to the sitemap.
 - Hardened the contact route’s request size limits, validation and per-instance throttle. Made Supabase browser initialization lazy so local builds can use the public catalog without credentials.
+- Updated Next.js and its ESLint configuration from 16.2.6 to 16.4.6. Patched flagged build dependencies and removed the unused icon and toast packages.
 - Added production HTTP smoke tests. Removed unused public style, 3D/graph and translation modules. Kept administrative styling scoped to administrative routes.
 
 ## Main files

@@ -1,0 +1,12 @@
+import type { Metadata } from "next";
+import ProfessionalProfile from "../components/ProfessionalProfile";
+
+export const metadata: Metadata = {
+  title: "Professional Profile",
+  description: "Komron Nazarov’s software development experience, iOS and FinTech focus, education and contact information.",
+  alternates: { canonical: "/profile" },
+};
+
+export default function ProfilePage() {
+  return <ProfessionalProfile />;
+}

@@ -3,6 +3,18 @@ import type { Project } from "../types/project";
 // Public facts below are sourced from each repository's README.
 export const projects: Project[] = [
   {
+    slug: "ios-fintech",
+    title: "iOS FinTech",
+    kind: "Mobile / FinTech",
+    description: "Commercial iOS development for a financial organization in Tajikistan.",
+    ruDescription: "Коммерческая разработка iOS-приложения для финансовой организации в Таджикистане.",
+    tjDescription: "Таҳияи тиҷоратии барномаи iOS барои ташкилоти молиявӣ дар Тоҷикистон.",
+    year: "2026",
+    image: "",
+    stack: ["Swift", "SwiftUI", "UIKit", "REST API"],
+    featured: false,
+  },
+  {
     slug: "processcanvas",
     title: "ProcessCanvas",
     kind: "B2B SaaS / Workflow",
@@ -55,7 +67,7 @@ export const projects: Project[] = [
     contribution: "Backend architecture and bot implementation.",
     role: "Backend",
     year: "2026",
-    image: "/projects/tgb.png",
+    image: "",
     stack: ["Python", "aiogram", "PostgreSQL", "Docker"],
     github: "https://github.com/Komron-Nazarov/Tg-Cargo-Bot",
     preview: "image",

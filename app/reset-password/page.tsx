@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -14,11 +14,11 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState("Verifying recovery link…");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    Promise.resolve().then(() => getSupabase().auth.getSession()).then(({ data }) => {
       const valid = Boolean(data.session);
       setReady(valid);
       setMessage(valid ? "Create a new password for the admin account." : "Recovery session is missing or expired. Request a new link from the login page.");
-    });
+    }).catch(() => setMessage("Password recovery is temporarily unavailable."));
   }, []);
 
   async function updatePassword(event: FormEvent<HTMLFormElement>) {
@@ -26,10 +26,10 @@ export default function ResetPasswordPage() {
     if (password.length < 10) { setMessage("Use at least 10 characters."); return; }
     if (password !== confirm) { setMessage("Passwords do not match."); return; }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await getSupabase().auth.updateUser({ password });
     setLoading(false);
     if (error) { setMessage("Password could not be updated. Request a fresh recovery link."); return; }
-    await supabase.auth.signOut();
+    await getSupabase().auth.signOut();
     router.replace("/login?reset=success");
   }
 

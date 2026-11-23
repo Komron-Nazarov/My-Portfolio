@@ -2,7 +2,7 @@
 
 import { ChangeEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const ADMIN_EMAIL = "komron7nazarov@gmail.com";
 
@@ -16,14 +16,14 @@ export default function AdminPage() {
   const [checking,setChecking]=useState(true); const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false);
   const [projects,setProjects]=useState<Project[]>([]); const [section,setSection]=useState("Overview"); const [editing,setEditing]=useState<number|null>(null); const [editorOpen,setEditorOpen]=useState(false); const [form,setForm]=useState<Form>(blank); const [notice,setNotice]=useState("");
 
-  useEffect(()=>{ (async()=>{ const {data:{session}}=await supabase.auth.getSession(); if(!session){router.replace("/login");return;} if(session.user.email?.toLowerCase()!==ADMIN_EMAIL){await supabase.auth.signOut();router.replace("/login");return;} const {data}=await supabase.from("profiles").select("role").eq("id",session.user.id).single(); if(data?.role!=="admin"){router.replace("/");return;} setChecking(false); })(); },[router]);
+  useEffect(()=>{ (async()=>{ const {data:{session}}=await getSupabase().auth.getSession(); if(!session){router.replace("/login");return;} if(session.user.email?.toLowerCase()!==ADMIN_EMAIL){await getSupabase().auth.signOut();router.replace("/login");return;} const {data}=await getSupabase().from("profiles").select("role").eq("id",session.user.id).single(); if(data?.role!=="admin"){router.replace("/");return;} setChecking(false); })(); },[router]);
   useEffect(()=>{ if(checking)return; void loadProjects(); },[checking]);
-  async function loadProjects(){setLoading(true);const {data,error}=await supabase.from("projects").select("*").order("id",{ascending:false});if(error)setNotice(error.message);setProjects((data as Project[])||[]);setLoading(false)}
+  async function loadProjects(){setLoading(true);const {data,error}=await getSupabase().from("projects").select("*").order("id",{ascending:false});if(error)setNotice(error.message);setProjects((data as Project[])||[]);setLoading(false)}
   function edit(project?:Project){setEditing(project?.id||null);setEditorOpen(true);setForm(project?{slug:project.slug,title:project.title,description:project.description,image:project.image,stack:project.stack.join(", "),github:project.github||"",demo:project.demo||"",featured:project.featured}:blank);setSection("Projects")}
-  async function save(){if(!form.slug.trim()||!form.title.trim()||!form.description.trim()){setNotice("Slug, title and description are required.");return;}setSaving(true);const payload={slug:form.slug.trim(),title:form.title.trim(),description:form.description.trim(),image:form.image.trim(),stack:form.stack.split(",").map(v=>v.trim()).filter(Boolean),github:form.github.trim()||null,demo:form.demo.trim()||null,featured:form.featured};const query=editing?supabase.from("projects").update(payload).eq("id",editing):supabase.from("projects").insert([payload]);const {error}=await query;if(error)setNotice(error.message);else{setNotice(editing?"Project updated.":"Project created.");setEditing(null);setEditorOpen(false);setForm(blank);await loadProjects()}setSaving(false)}
-  async function remove(project:Project){if(!window.confirm(`Delete “${project.title}”?`))return;const {error}=await supabase.from("projects").delete().eq("id",project.id);if(error)setNotice(error.message);else setProjects(v=>v.filter(p=>p.id!==project.id))}
+  async function save(){if(!form.slug.trim()||!form.title.trim()||!form.description.trim()){setNotice("Slug, title and description are required.");return;}setSaving(true);const payload={slug:form.slug.trim(),title:form.title.trim(),description:form.description.trim(),image:form.image.trim(),stack:form.stack.split(",").map(v=>v.trim()).filter(Boolean),github:form.github.trim()||null,demo:form.demo.trim()||null,featured:form.featured};const query=editing?getSupabase().from("projects").update(payload).eq("id",editing):getSupabase().from("projects").insert([payload]);const {error}=await query;if(error)setNotice(error.message);else{setNotice(editing?"Project updated.":"Project created.");setEditing(null);setEditorOpen(false);setForm(blank);await loadProjects()}setSaving(false)}
+  async function remove(project:Project){if(!window.confirm(`Delete “${project.title}”?`))return;const {error}=await getSupabase().from("projects").delete().eq("id",project.id);if(error)setNotice(error.message);else setProjects(v=>v.filter(p=>p.id!==project.id))}
   function upload(event:ChangeEvent<HTMLInputElement>){const file=event.target.files?.[0];if(!file)return;if(file.size>3*1024*1024){setNotice("Image must be smaller than 3 MB.");return;}const reader=new FileReader();reader.onload=()=>typeof reader.result==="string"&&setForm(v=>({...v,image:reader.result as string}));reader.readAsDataURL(file)}
-  async function logout(){await supabase.auth.signOut();router.replace("/login")}
+  async function logout(){await getSupabase().auth.signOut();router.replace("/login")}
   if(checking)return <main className="admin-loading">CHECKING ACCESS…</main>;
   const mediaCount=new Set(projects.map(p=>p.image).filter(Boolean)).size; const draftCount=projects.filter(p=>!p.featured).length;
 

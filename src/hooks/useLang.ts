@@ -1,21 +1,24 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { translations } from "@/src/i18n/translations";
 
 export type Lang = "en" | "ru" | "tj";
 
 const STORAGE_KEY = "lang";
 const LANGUAGE_EVENT = "portfolio-language-change";
+let sessionLanguage: Lang = "en";
 
 function isLang(value: string | null): value is Lang {
   return value === "en" || value === "ru" || value === "tj";
 }
 
 function getSnapshot(): Lang {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  return isLang(saved) ? saved : "en";
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return isLang(saved) ? saved : sessionLanguage;
+  } catch {
+    return sessionLanguage;
+  }
 }
 
 function getServerSnapshot(): Lang {
@@ -48,7 +51,12 @@ export function useLang() {
   );
 
   const changeLang = (nextLang: Lang) => {
-    localStorage.setItem(STORAGE_KEY, nextLang);
+    sessionLanguage = nextLang;
+    try {
+      localStorage.setItem(STORAGE_KEY, nextLang);
+    } catch {
+      // Keep the language for this session when browser storage is disabled.
+    }
 
     document.documentElement.lang = nextLang === "tj" ? "tg" : nextLang;
 
@@ -59,11 +67,5 @@ export function useLang() {
     document.documentElement.lang = lang === "tj" ? "tg" : lang;
   }, [lang]);
 
-  const t = translations[lang === "tj" ? "ru" : lang];
-
-  return {
-    lang,
-    changeLang,
-    t,
-  };
+  return { lang, changeLang };
 }

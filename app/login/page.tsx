@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 const ADMIN_EMAIL = "komron7nazarov@gmail.com";
 
@@ -20,9 +20,9 @@ export default function LoginPage() {
     if (!email.trim() || !password) { setError("Enter your email and password."); return; }
     setLoading(true);
     try {
-      const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const result = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
       if (result.error) { setError("Access denied. Check your credentials."); return; }
-      if (result.data.user.email?.toLowerCase() !== ADMIN_EMAIL) { await supabase.auth.signOut(); setError("This account is not authorized for the portfolio admin."); return; }
+      if (result.data.user.email?.toLowerCase() !== ADMIN_EMAIL) { await getSupabase().auth.signOut(); setError("This account is not authorized for the portfolio admin."); return; }
       router.replace("/admin"); router.refresh();
     } catch { setError("Authentication is temporarily unavailable."); }
     finally { setLoading(false); }
@@ -33,7 +33,7 @@ export default function LoginPage() {
     if (!email.trim()) { setError("Enter the admin email first."); return; }
     setLoading(true);
     try {
-      const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      const { error: recoveryError } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (recoveryError) { setError("Recovery email could not be sent. Check the address and Supabase redirect settings."); return; }

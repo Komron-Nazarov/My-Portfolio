@@ -64,7 +64,7 @@ export default function Navbar() {
             <div className="nav-tools">
               <div className="language-switch" role="group" aria-label={t.language}>
                 {languages.map(({ id, tag, name }) => (
-                  <button key={id} type="button" lang={tag} aria-label={name} className={lang === id ? "active" : ""} aria-pressed={lang === id} onClick={() => changeLang(id)}>{id.toUpperCase()}</button>
+                  <button key={id} type="button" lang={tag} aria-label={`${id.toUpperCase()} — ${name}`} className={lang === id ? "active" : ""} aria-pressed={lang === id} onClick={() => changeLang(id)}>{id.toUpperCase()}</button>
                 ))}
               </div>
               <button ref={menuButton} className="nav-menu" type="button" aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t.close : t.menu}</button>

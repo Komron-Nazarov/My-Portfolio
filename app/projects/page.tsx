@@ -3,7 +3,14 @@ import { getProjects } from "@/lib/project-data";
 import ProjectIndexClient from "../components/ProjectIndexClient";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Project Explorer", description: "Browse engineering case studies by Komron Nazarov across iOS, web, backend and automation.", alternates: { canonical: "/projects" } };
+const description = "Browse engineering case studies by Komron Nazarov across iOS, web, backend and automation.";
+
+export const metadata: Metadata = {
+  title: "Project Explorer",
+  description,
+  alternates: { canonical: "/projects" },
+  openGraph: { url: "/projects", title: "Project Explorer — Komron Nazarov", description },
+};
 
 export default async function ProjectsPage() {
   const projects = await getProjects();

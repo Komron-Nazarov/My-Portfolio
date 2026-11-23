@@ -1,3 +1,16 @@
+export type ProjectCategory = "mobile" | "web" | "backend" | "ai" | "automation" | "fintech" | "tools";
+
+export type ProjectStatus = "public-source" | "private";
+
+export type CaseStudy = {
+  problem: string;
+  contribution: string;
+  implementation: string;
+  decision?: string;
+  privacy?: string;
+  architecture?: readonly string[];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -5,9 +18,9 @@ export type Project = {
   description: string;
   ruDescription?: string;
   tjDescription?: string;
-  longDescription: string;
-  challenge: string;
-  solution: string;
+  longDescription?: string;
+  challenge?: string;
+  solution?: string;
   contribution?: string;
   role?: string;
   year?: string;
@@ -17,4 +30,6 @@ export type Project = {
   demo?: string;
   preview?: "live" | "image";
   featured: boolean;
+  categories?: ProjectCategory[];
+  status?: ProjectStatus;
 };

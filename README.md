@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KN Portfolio
 
-## Getting Started
+Komron Nazarov’s portfolio, built with Next.js App Router, TypeScript and pnpm. The public site covers engineering projects, professional experience and a printable résumé in English, Russian and Tajik.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Use a Node.js version supported by the pinned Next.js version and pnpm 10.
+
+```sh
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the local site](http://localhost:3000). Public pages use the checked-in catalog when Supabase is unavailable.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify a production build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+pnpm start --hostname 127.0.0.1 --port 3100
+```
 
-## Learn More
+In another terminal, run `node --test tests/portfolio.test.mjs` against the local server with no provider credentials. The tests use a local catalog and do not send mail.
 
-To learn more about Next.js, take a look at the following resources:
+## Content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Edit project facts and links in `app/data/projects.ts` and evidence-backed case content in `app/data/project-cases.ts`.
+- Edit the English, Russian and Tajik professional profile, career milestones and social links in `app/data/profile.ts`. The profile, résumé and timeline draw from the same source.
+- Use the existing Supabase admin to manage database-backed projects if it is configured. The public iOS FinTech case is managed in source.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Provider configuration
 
-## Deploy on Vercel
+The existing admin uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus Supabase authentication and role policies. The contact endpoint uses `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and optionally `CONTACT_FROM_EMAIL` for a verified sender. Store credentials in the deployment environment.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Before deploying, review the [audit](docs/KN_PORTFOLIO_AUDIT.md), [changelog](docs/KN_PORTFOLIO_V2_CHANGELOG.md), [content review](docs/CONTENT_TODO.md) and [QA report](docs/QA_REPORT.md).

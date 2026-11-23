@@ -1,7 +1,60 @@
 "use client";
+
 import Link from "next/link";
 import { useLang } from "@/src/hooks/useLang";
-import type { Project } from "../types/project";
+import type { Localized } from "../data/project-cases";
+import { categoryLabels, projectCategories, projectStatus, projectSummary } from "../data/project-explorer";
+import type { CaseStudy, Project } from "../types/project";
+import ProjectCover from "./ProjectCover";
 
-const c={en:{back:"PROJECT INDEX",case:"VERIFIED PROJECT",role:"ROLE",stack:"STACK",year:"YEAR",overview:"OVERVIEW",source:"SOURCE CODE",live:"LIVE PRODUCT",next:"ALL PROJECTS",pending:"PROJECT VISUAL WILL BE ADDED"},ru:{back:"КАТАЛОГ ПРОЕКТОВ",case:"ПОДТВЕРЖДЁННЫЙ ПРОЕКТ",role:"РОЛЬ",stack:"СТЕК",year:"ГОД",overview:"ОБЗОР",source:"ИСХОДНЫЙ КОД",live:"ЖИВОЙ ПРОДУКТ",next:"ВСЕ ПРОЕКТЫ",pending:"ВИЗУАЛ ПРОЕКТА БУДЕТ ДОБАВЛЕН"},tj:{back:"ФЕҲРИСТИ ЛОИҲАҲО",case:"ЛОИҲАИ ТАСДИҚШУДА",role:"НАҚШ",stack:"СТЕК",year:"СОЛ",overview:"ШАРҲ",source:"КОДИ МАНБАЪ",live:"МАҲСУЛОТИ ЗИНДА",next:"ҲАМАИ ЛОИҲАҲО",pending:"НАМОИ ЛОИҲА ИЛОВА МЕШАВАД"}} as const;
-export default function ProjectCaseClient({project}:{project:Project}){const{lang}=useLang();const t=c[lang];const desc=lang==="ru"?project.ruDescription||project.description:lang==="tj"?project.tjDescription||project.description:project.description;return <article className="case-study shell"><header className="case-header"><Link href="/projects" className="case-back">← {t.back}</Link><p className="eyebrow">{t.case} / {project.kind}</p><h1>{project.title.toUpperCase()}</h1><p className="case-intro">{desc}</p></header><div className="case-layout"><aside className="case-facts"><div><span>{t.role}</span><strong>{project.role}</strong></div><div><span>{t.stack}</span><strong>{project.stack.join(" · ")}</strong></div><div><span>{t.year}</span><strong>{project.year}</strong></div><div><span>{t.overview}</span><p>{desc}</p></div>{project.github&&<div><a href={project.github} target="_blank" rel="noreferrer">{t.source} ↗</a></div>}{project.demo&&<div><a href={project.demo} target="_blank" rel="noreferrer">{t.live} ↗</a></div>}</aside><div className="case-visual case-placeholder"><span>{project.title}</span><small>{t.pending}</small></div></div><div className="case-next"><p>{t.next}</p><Link href="/projects">{t.back} ↗</Link></div></article>}
+const copy = {
+  en: { back: "All projects", problem: "The problem", contribution: "My contribution", implementation: "Implementation", decision: "Engineering decision", architecture: "Architecture", scope: "Public scope", stack: "Technologies", source: "View source code", demo: "Open demo", status: "Status", year: "Year" },
+  ru: { back: "Все проекты", problem: "Задача", contribution: "Мой вклад", implementation: "Реализация", decision: "Инженерное решение", architecture: "Архитектура", scope: "Публичная информация", stack: "Технологии", source: "Открыть исходный код", demo: "Открыть демо", status: "Статус", year: "Год" },
+  tj: { back: "Ҳамаи лоиҳаҳо", problem: "Масъала", contribution: "Саҳми ман", implementation: "Татбиқ", decision: "Қарори муҳандисӣ", architecture: "Меъморӣ", scope: "Маълумоти оммавӣ", stack: "Технологияҳо", source: "Кушодани коди манбаъ", demo: "Кушодани намоиш", status: "Вазъият", year: "Сол" },
+};
+
+export default function ProjectCaseClient({ project, content }: { project: Project; content?: Localized<CaseStudy> }) {
+  const { lang } = useLang();
+  const t = copy[lang];
+  const detail = content?.[lang];
+  const tags = projectCategories(project).map((category) => categoryLabels[lang][category]);
+  const sections = [
+    [t.problem, detail?.problem || project.challenge],
+    [t.contribution, detail?.contribution || project.contribution],
+    [t.implementation, detail?.implementation || project.solution || project.longDescription],
+    [t.decision, detail?.decision],
+    [t.scope, detail?.privacy],
+  ] as const;
+
+  return (
+    <article className="shell kn-page">
+      <header className="kn-page-header">
+        <Link href="/projects" className="kn-back">{t.back}</Link>
+        {tags.length > 0 && <p className="kn-meta">{tags.join(" / ")}</p>}
+        <h1>{project.title}</h1>
+        <p>{projectSummary(project, lang)}</p>
+      </header>
+      <div className="kn-case-layout">
+        <div className="kn-case-body">
+          <ProjectCover project={project} category={tags[0] || project.kind} sizes="(max-width: 820px) 100vw, 65vw" />
+          {sections.map(([title, text]) => text && <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+          {detail?.architecture && (
+            <figure className="kn-architecture">
+              <figcaption><h2>{t.architecture}</h2></figcaption>
+              <ol>
+                {detail.architecture.map((node) => <li key={node}>{node}</li>)}
+              </ol>
+            </figure>
+          )}
+        </div>
+        <aside className="kn-case-facts">
+          {project.stack.length > 0 && <section><h2>{t.stack}</h2><ul className="kn-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+          {project.status && <section><h2>{t.status}</h2><p>{projectStatus[lang][project.status]}</p></section>}
+          {project.year && <section><h2>{t.year}</h2><p>{project.year}</p></section>}
+          {project.github && <a href={project.github} className="kn-action">{t.source}</a>}
+          {project.demo && <a href={project.demo} className="kn-action">{t.demo}</a>}
+        </aside>
+      </div>
+    </article>
+  );
+}

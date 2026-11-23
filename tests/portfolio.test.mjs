@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const base = new URL(process.env.PORTFOLIO_TEST_URL || "http://127.0.0.1:3100");
+if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname)) {
+  throw new Error("Run portfolio smoke tests against a local server.");
+}
+
+const request = (path, options) => fetch(new URL(path, base), options);
+
+async function page(path) {
+  const response = await request(path);
+  assert.equal(response.status, 200, path);
+  const html = await response.text();
+  // The flight payload also contains unfiltered data. Inspect rendered HTML.
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+}
+
+test("home retains its public anchors and timeline", async () => {
+  const html = await page("/");
+  for (const id of ["work", "about", "system", "journey", "contact"]) {
+    assert.ok(html.includes(`id="${id}"`), id);
+  }
+  assert.match(html, /Since 2023/);
+  assert.match(html, /Innovation Capital/);
+});
+
+test("explorer supports direct filter URLs and an empty state", async () => {
+  const mobile = await page("/projects?category=mobile");
+  assert.match(mobile, /href="\/projects\/ios-fintech"/);
+  assert.doesNotMatch(mobile, /href="\/projects\/processcanvas"/);
+  const ai = await page("/projects?category=ai");
+  assert.match(ai, /There are no published cases/);
+  const all = await page("/projects?category=unknown");
+  for (const slug of ["ios-fintech", "processcanvas", "discipline-os", "tg-cargo-bot"]) {
+    assert.match(all, new RegExp(`href="/projects/${slug}"`));
+  }
+});
+
+test("case routes render distinct evidence and privacy-safe diagrams", async () => {
+  for (const [slug, proof] of [
+    ["processcanvas", "Next.js API proxy"],
+    ["discipline-os", "Browser local storage"],
+    ["tg-cargo-bot", "Python / aiogram handlers"],
+    ["ios-fintech", "Financial services via REST API"],
+  ]) {
+    const html = await page(`/projects/${slug}`);
+    assert.ok(html.includes(proof), slug);
+    assert.match(html, /My contribution/);
+    if (slug === "ios-fintech") {
+      assert.match(html, /Commercial · private/);
+      assert.doesNotMatch(html, /View source code|Open demo|PostgreSQL/);
+    }
+  }
+  assert.equal((await request("/projects/missing-case")).status, 404);
+});
+
+test("profile, résumé and sitemap have working direct routes", async () => {
+  assert.match(await page("/profile"), /href="\/cv"/);
+  assert.match(await page("/cv"), /Print or save as PDF/);
+  const sitemap = await (await request("/sitemap.xml")).text();
+  for (const path of ["/profile", "/cv", "/projects/ios-fintech"]) {
+    assert.ok(sitemap.includes(`https://kn-portfolio-one.vercel.app${path}</loc>`));
+  }
+});
+
+test("admin remains protected and contact rejects incomplete messages", async () => {
+  const admin = await request("/admin", { redirect: "manual" });
+  assert.equal(admin.status, 307);
+  assert.equal(new URL(admin.headers.get("location"), base).pathname, "/login");
+  const response = await request("/api/contact", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+  });
+  assert.equal(response.status, 400);
+});
+
+test("contact enforces JSON and a bounded request body", async () => {
+  const plain = await request("/api/contact", { method: "POST", body: "message" });
+  assert.equal(plain.status, 415);
+
+  const oversized = await request("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "x".repeat(12_000) }),
+  });
+  assert.equal(oversized.status, 413);
+});
+
+test("social preview is served as a PNG", async () => {
+  const response = await request("/opengraph-image");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/png");
+});

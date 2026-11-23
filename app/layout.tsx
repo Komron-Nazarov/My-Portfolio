@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./public-experience.css";
+import "./kn-portfolio.css";
 import Navbar from "./components/Navbar";
+import { socialLinks } from "./data/profile";
 import Footer from "./components/Footer";
-import { Toaster } from "sonner";
 
 const siteUrl = "https://kn-portfolio-one.vercel.app";
 const geologica = localFont({ src: "../public/Geologica-variable.ttf", weight: "100 900", variable: "--font-geologica", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Komron Nazarov — Software & Product Engineer", template: "%s — Komron Nazarov" },
-  description: "Software and product engineer building full-stack systems, native iOS applications, backend services and business automation.",
+  title: { default: "Komron Nazarov — Software Developer · FinTech", template: "%s — Komron Nazarov" },
+  description: "Komron Nazarov, software developer in Dushanbe focused on iOS and FinTech. Explore engineering case studies, experience and résumé.",
   applicationName: "Komron Nazarov Portfolio",
   authors: [{ name: "Komron Nazarov", url: siteUrl }],
   creator: "Komron Nazarov",
@@ -25,31 +25,31 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Komron Nazarov",
-    title: "Komron Nazarov — Software & Product Engineer",
-    description: "Full-stack systems, native iOS, backend and delivery — engineered as one product.",
+    title: "Komron Nazarov — Software Developer · FinTech",
+    description: "Explore iOS, FinTech, web, backend and automation projects by Komron Nazarov.",
     locale: "en_US",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Komron Nazarov — Software & Product Engineer" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Komron Nazarov — Software Developer · FinTech" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Komron Nazarov — Software & Product Engineer",
-    description: "Full-stack systems, native iOS, backend and delivery — engineered as one product.",
-    images: ["/og.png"],
+    title: "Komron Nazarov — Software Developer · FinTech",
+    description: "Explore iOS, FinTech, web, backend and automation projects by Komron Nazarov.",
+    images: ["/opengraph-image"],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   category: "technology",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#050505", colorScheme: "dark" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#080808", colorScheme: "dark" };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Komron Nazarov",
   url: siteUrl,
-  jobTitle: "Software and Product Engineer",
-  email: "mailto:komron7nazarov@gmail.com",
-  sameAs: ["https://github.com/Komron-Nazarov", "https://www.instagram.com/komron.n7/", "https://t.me/KNazarov_7", "https://t.me/KN7_Life", "https://www.linkedin.com/in/komron-nazarov-0aa193361/"],
+  jobTitle: "Software Developer",
+  email: socialLinks.email,
+  sameAs: [socialLinks.github, socialLinks.linkedin, socialLinks.telegram, socialLinks.instagram],
   knowsAbout: ["Next.js", "React", "TypeScript", "Swift", "SwiftUI", "UIKit", "Go", "Python", "PostgreSQL", "Product engineering", "Telegram bots"],
 };
 
@@ -57,12 +57,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={geologica.variable}>
-        <a href="#main-content" className="fixed left-4 top-4 z-[200] -translate-y-24 bg-white px-4 py-3 text-sm font-bold text-black focus:translate-y-0">Skip to content</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Navbar />
-        <main id="main-content">{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
-        <Toaster position="top-right" richColors />
       </body>
     </html>
   );

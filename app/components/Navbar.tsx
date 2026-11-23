@@ -3,41 +3,75 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang, type Lang } from "@/src/hooks/useLang";
 
 const labels = {
-  en: { work: "WORK", about: "ABOUT", stack: "SYSTEM", journey: "JOURNEY", contact: "CONTACT", talk: "LET'S TALK", menu: "MENU", close: "CLOSE" },
-  ru: { work: "ПРОЕКТЫ", about: "ОБО МНЕ", stack: "СИСТЕМА", journey: "ПУТЬ", contact: "КОНТАКТ", talk: "ОБСУДИТЬ", menu: "МЕНЮ", close: "ЗАКРЫТЬ" },
-  tj: { work: "ЛОИҲАҲО", about: "ДАР БОРАМ", stack: "СИСТЕМА", journey: "МАСИР", contact: "ТАМОС", talk: "ГУФТУГӮ", menu: "МЕНЮ", close: "ПӮШИДАН" },
-} as const;
+  en: { work: "Projects", about: "About", stack: "Expertise", journey: "Experience", contact: "Contact", profile: "Profile", menu: "Menu", close: "Close", nav: "Main navigation", language: "Language", home: "Komron Nazarov, home", skip: "Skip to content" },
+  ru: { work: "Проекты", about: "Обо мне", stack: "Специализация", journey: "Опыт", contact: "Контакты", profile: "Профиль", menu: "Меню", close: "Закрыть", nav: "Основная навигация", language: "Язык", home: "Комрон Назаров, главная", skip: "Перейти к содержимому" },
+  tj: { work: "Лоиҳаҳо", about: "Дар бораи ман", stack: "Самтҳои кор", journey: "Таҷриба", contact: "Тамос", profile: "Маълумоти касбӣ", menu: "Меню", close: "Пӯшидан", nav: "Паймоиши асосӣ", language: "Забон", home: "Комрон Назаров, саҳифаи асосӣ", skip: "Гузаштан ба муҳтаво" },
+};
+
+const languages: { id: Lang; tag: string; name: string }[] = [
+  { id: "en", tag: "en", name: "English" },
+  { id: "ru", tag: "ru", name: "Русский" },
+  { id: "tj", tag: "tg", name: "Тоҷикӣ" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const firstLink = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (open) firstLink.current?.focus();
+  }, [open]);
   const { lang, changeLang } = useLang();
   const t = labels[lang];
-  if (pathname === "/login" || pathname.startsWith("/admin")) return null;
 
-  const links = [["/#work", t.work], ["/#about", t.about], ["/#system", t.stack], ["/#journey", t.journey], ["/#contact", t.contact]];
+  const linkItems = [
+    { href: "/projects", label: t.work, active: pathname === "/projects" || pathname.startsWith("/projects/") },
+    { href: "/#system", label: t.stack, active: false },
+    { href: "/#journey", label: t.journey, active: false },
+    { href: "/#about", label: t.about, active: false },
+    { href: "/profile", label: t.profile, active: pathname === "/profile" || pathname === "/cv" },
+    { href: "/#contact", label: t.contact, active: false },
+  ];
+
+  function closeMenu() {
+    setOpen(false);
+    if (open) menuButton.current?.focus();
+  }
+
   return (
-    <header className="site-header">
-      <nav className="site-nav shell" aria-label="Primary navigation">
-        <Link className="brand-mark" href="/" aria-label="Komron Nazarov — home">
-          <Image src="/logo-kn.jpg" alt="" width={737} height={726} loading="eager" style={{ width: 42, height: "auto" }} />
-          <span>KOMRON<br />NAZAROV</span>
-        </Link>
-        <div className={`nav-links ${open ? "is-open" : ""}`}>
-          {links.map(([href, label]) => <Link key={href} href={href} onClick={() => setOpen(false)}>{label}</Link>)}
-        </div>
-        <div className="nav-tools">
-          <div className="language-switch" aria-label="Language">
-            {(["ru", "en", "tj"] as Lang[]).map((item) => <button key={item} className={lang === item ? "active" : ""} onClick={() => changeLang(item)} aria-pressed={lang === item}>{item.toUpperCase()}</button>)}
-          </div>
-          <Link className="nav-cta" href="/#contact">{t.talk} <span>↗</span></Link>
-          <button className="nav-menu" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t.close : t.menu}</button>
-        </div>
-      </nav>
-    </header>
+    <>
+      <a className="kn-skip" href="#main-content">{t.skip}</a>
+      {pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin") ? null : (
+        <header className="site-header kn-header">
+          <nav className="site-nav shell" aria-label={t.nav} onKeyDown={(event) => {
+            if (event.key === "Escape" && open) closeMenu();
+          }}>
+            <Link className="brand-mark" href="/" aria-label={t.home} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
+              <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
+              <span>KOMRON<br />NAZAROV</span>
+            </Link>
+            <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
+              {linkItems.map(({ href, label, active }) => (
+                <Link key={href} href={href} ref={href === "/projects" ? firstLink : undefined} className={active ? "kn-current" : ""} aria-current={active ? (href === pathname ? "page" : "location") : undefined} onClick={closeMenu}>{label}</Link>
+              ))}
+            </div>
+            <div className="nav-tools">
+              <div className="language-switch" role="group" aria-label={t.language}>
+                {languages.map(({ id, tag, name }) => (
+                  <button key={id} type="button" lang={tag} aria-label={name} className={lang === id ? "active" : ""} aria-pressed={lang === id} onClick={() => changeLang(id)}>{id.toUpperCase()}</button>
+                ))}
+              </div>
+              <button ref={menuButton} className="nav-menu" type="button" aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t.close : t.menu}</button>
+            </div>
+          </nav>
+        </header>
+      )}
+    </>
   );
 }

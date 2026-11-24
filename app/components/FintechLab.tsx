@@ -30,6 +30,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   const labels = launcherCopy[lang];
   const [app, setApp] = useState<App>("bank");
   const [locked, setLocked] = useState(false);
+  const [frontFacing, setFrontFacing] = useState(false);
   const [screen, setScreen] = useState<Screen>("overview");
   const [amount, setAmount] = useState("125");
   const [transfers, setTransfers] = useState<number[]>([]);
@@ -103,6 +104,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   }
 
   useImperativeHandle(startRef, () => () => {
+    setFrontFacing(true);
     setLocked(false);
     setApp("bank");
     reactToPress(true);
@@ -110,6 +112,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
 
   function tiltPhone(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || window.matchMedia(reducedMotion).matches) return;
+    if (frontFacing) return;
     const phone = event.currentTarget;
     const rect = phone.getBoundingClientRect();
     const clamp = (value: number) => Math.min(1, Math.max(-1, value));
@@ -148,8 +151,11 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
       <figure className="studio-portrait">
         <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
       </figure>
-      <div id="lab" className="lab-device" ref={device} tabIndex={-1}
-        onPointerMove={tiltPhone} onPointerLeave={resetTilt} onClick={() => reactToPress()}>
+      <div id="lab" className="lab-device" data-view={frontFacing ? "front" : "angled"} ref={device} tabIndex={-1}
+        onPointerMove={tiltPhone} onPointerLeave={resetTilt} onClick={() => reactToPress()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setFrontFacing(false);
+        }}>
         <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
         <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
         <div className="lab-chassis" aria-hidden="true">

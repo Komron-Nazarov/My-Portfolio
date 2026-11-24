@@ -20,6 +20,7 @@
     rotateX(calc(var(--phone-base-x) + var(--phone-tip-x, 0deg)))
     rotateY(calc(var(--phone-base-y) + var(--phone-tip-y, 0deg)))
     rotateZ(var(--phone-base-z));
+  transition: transform .38s cubic-bezier(.22,.72,.24,1);
 }
 .lab-device::before {
   content: "";
@@ -202,9 +203,6 @@
 .lab-app-icon-profile i::after { width: .65rem; height: .27rem; border-radius: 100% 100% 30% 30%; bottom: .17rem; }
 
 @media (hover: hover) and (pointer: fine) {
-  .lab-device {
-    transition: transform .28s cubic-bezier(.22,.72,.24,1);
-  }
   .lab-apps button:hover .lab-app-icon { transform: translateY(-2px); }
 }
 @media (max-width: 680px) {
@@ -215,6 +213,9 @@
     --phone-base-y: -16deg;
     --phone-base-z: 1deg;
   }
+}
+.lab-device[data-view="front"] {
+  transform: perspective(1050px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
 }
 @media (prefers-reduced-motion: reduce) {
   .lab-device { --phone-tip-x: 0deg !important; --phone-tip-y: 0deg !important; transition: none; }

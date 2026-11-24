@@ -69,42 +69,6 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 }
 
 .kn-home, .kn-page { padding-top: var(--kn-header); }
-.kn-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, .9fr);
-  align-items: center;
-  gap: clamp(1.75rem, 5vw, 5rem);
-  padding-block: clamp(2.5rem, 7vw, 7rem);
-}
-.kn-hero h1 {
-  margin: .8rem 0 1.25rem;
-  font-size: clamp(2.25rem, 6vw, 6.25rem);
-  line-height: .99;
-  letter-spacing: -.062em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.kn-hero p.kn-hero-specialty { color: var(--white); font-weight: 600; }
-.kn-hero-intro { max-width: 42ch; margin-top: .75rem; }
-.kn-hero-portrait {
-  position: relative;
-  min-width: 0;
-  aspect-ratio: 1;
-  border: 1px solid var(--line);
-  overflow: hidden;
-  border-radius: var(--kn-radius);
-  background: var(--ink);
-}
-.kn-hero-portrait::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto auto 0;
-  z-index: 1;
-  width: 3rem;
-  height: .2rem;
-  background: var(--red);
-}
-.kn-hero-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .kn-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1.25rem; color: var(--muted); font-size: .875rem; }
 .kn-hero-links a, .kn-back, .kn-profile-links a { color: var(--white); text-decoration: underline; text-underline-offset: .25em; }
 
@@ -361,8 +325,7 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 @media (max-width: 680px) {
   :root { --kn-header: 64px; --page: clamp(1rem, 5vw, 1.5rem); }
   .kn-header .brand-mark span { display: none; }
-  .kn-hero, .explorer-grid, .kn-expertise-grid { grid-template-columns: minmax(0, 1fr); }
-  .kn-hero-portrait { max-width: 28rem; }
+  .explorer-grid, .kn-expertise-grid { grid-template-columns: minmax(0, 1fr); }
   .kn-architecture ol { flex-direction: column; gap: .8rem; }
   .kn-architecture li + li::before {
     top: auto;

@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./kn-portfolio.css";
+import "./studio.css";
 import Navbar from "./components/Navbar";
 import { socialLinks } from "./data/profile";
 import Footer from "./components/Footer";
 
 const siteUrl = "https://kn-portfolio-one.vercel.app";
+const plexCondensed = localFont({ src: "../public/IBMPlexSansCondensed-Bold.ttf", weight: "700", variable: "--font-studio-display", display: "swap", preload: false });
 const geologica = localFont({ src: "../public/Geologica-variable.ttf", weight: "100 900", variable: "--font-geologica", display: "swap" });
 
 export const metadata: Metadata = {
@@ -56,7 +58,7 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={geologica.variable}>
+      <body className={`${geologica.variable} ${plexCondensed.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <Navbar />
         <main id="main-content" tabIndex={-1}>{children}</main>

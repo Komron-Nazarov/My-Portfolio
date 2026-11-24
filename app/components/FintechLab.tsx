@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "../types/project";
-import { useRef, useState, type PointerEvent } from "react";
+import { useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from "react";
 import type { Lang } from "@/src/hooks/useLang";
 
 const copy = {
@@ -21,10 +21,11 @@ type App = "home" | "bank" | "work" | "profile";
 
 type Screen = "overview" | "transfer" | "activity";
 type Result = { kind: "complete"; amount: number } | { kind: "declined" | "invalid" };
+const reducedMotion = "(prefers-reduced-motion: reduce)";
 const openingBalance = 248000;
 const screenKeys: Screen[] = ["overview", "transfer", "activity"];
 
-export default function FintechLab({ lang, portrait, portraitAlt, role, projects }: { lang: Lang; portrait: string; portraitAlt: string; role: string; projects: Project[] }) {
+export default function FintechLab({ lang, portrait, portraitAlt, role, projects, startRef }: { lang: Lang; portrait: string; portraitAlt: string; role: string; projects: Project[]; startRef: Ref<() => void> }) {
   const t = copy[lang];
   const labels = launcherCopy[lang];
   const [app, setApp] = useState<App>("bank");
@@ -35,6 +36,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   const [result, setResult] = useState<Result | null>(null);
   const [trace, setTrace] = useState<Result["kind"] | null>(null);
   const device = useRef<HTMLDivElement>(null);
+  const playing = useRef<Animation | null>(null);
   const balance = openingBalance - transfers.reduce((total, value) => total + value, 0);
   const number = new Intl.NumberFormat(lang === "tj" ? "tg" : lang, {
     minimumFractionDigits: 2,
@@ -84,8 +86,46 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     focusControl(".lab-body .lab-primary");
   }
 
+  function reactToPress(intro = false) {
+    if (!device.current || window.matchMedia(reducedMotion).matches) return;
+    playing.current?.cancel();
+    playing.current = device.current.animate(
+      intro
+        ? [
+            { translate: "0 0", scale: 1 },
+            { translate: "0 -11px", scale: 1.022, offset: .36 },
+            { translate: "0 2px", scale: .995, offset: .7 },
+            { translate: "0 0", scale: 1 },
+          ]
+        : [{ scale: 1 }, { scale: .978, offset: .32 }, { scale: 1 }],
+      { duration: intro ? 540 : 240, easing: "cubic-bezier(.22,.72,.24,1)" },
+    );
+  }
+
+  useImperativeHandle(startRef, () => () => {
+    setLocked(false);
+    setApp("bank");
+    reactToPress(true);
+  });
+
+  function tiltPhone(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || window.matchMedia(reducedMotion).matches) return;
+    const phone = event.currentTarget;
+    const rect = phone.getBoundingClientRect();
+    const clamp = (value: number) => Math.min(1, Math.max(-1, value));
+    const x = clamp((event.clientX - rect.left) / rect.width * 2 - 1);
+    const y = clamp((event.clientY - rect.top) / rect.height * 2 - 1);
+    phone.style.setProperty("--phone-tip-x", `${-y * 7}deg`);
+    phone.style.setProperty("--phone-tip-y", `${x * 9}deg`);
+  }
+
+  function resetTilt(event: PointerEvent<HTMLDivElement>) {
+    event.currentTarget.style.removeProperty("--phone-tip-x");
+    event.currentTarget.style.removeProperty("--phone-tip-y");
+  }
+
   function moveLight(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (event.pointerType !== "mouse" || window.matchMedia(reducedMotion).matches) return;
     const stage = event.currentTarget;
     const rect = stage.getBoundingClientRect();
     stage.style.setProperty("--lab-x", `${(event.clientX - rect.left) / rect.width * 100}%`);
@@ -108,7 +148,8 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
       <figure className="studio-portrait">
         <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
       </figure>
-      <div id="lab" className="lab-device" ref={device} tabIndex={-1}>
+      <div id="lab" className="lab-device" ref={device} tabIndex={-1}
+        onPointerMove={tiltPhone} onPointerLeave={resetTilt} onClick={() => reactToPress()}>
         <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
         <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
         <div className="lab-chassis-details" aria-hidden="true"><i /><i /><i /></div>

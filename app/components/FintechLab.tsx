@@ -111,8 +111,13 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
       <div id="lab" className="lab-device" ref={device} tabIndex={-1}>
         <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
         <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
+        <div className="lab-chassis-details" aria-hidden="true"><i /><i /><i /></div>
         <div className={`lab-screen ${locked || app === "home" ? "lab-screen-dark" : ""}`}>
-          <div className="lab-status-bar" aria-hidden="true"><span>KN</span><i /></div>
+          <div className="lab-island" aria-hidden="true" />
+          <div className="lab-status-bar" aria-hidden="true">
+            <span>9:41</span>
+            <span className="lab-status-icons"><i className="lab-signal" /><i className="lab-battery" /></span>
+          </div>
           {locked ? (
             <div className="lab-locked"><button className="lab-primary" type="button" onClick={() => { setLocked(false); focusControl(".lab-home-key"); }}>{labels.wake}</button></div>
           ) : (
@@ -120,8 +125,8 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
               {app === "home" && <div className="lab-launcher">
                 <h2>{labels.home}</h2>
                 <div className="lab-apps">
-                  {(["bank", "work", "profile"] as const).map((item, index) => <button type="button" key={item} onClick={() => { setApp(item); focusControl(".lab-home-key"); }}>
-                    <span aria-hidden="true">{["▤", "▦", "◉"][index]}</span>{labels[item]}
+                  {(["bank", "work", "profile"] as const).map((item) => <button type="button" key={item} onClick={() => { setApp(item); focusControl(".lab-home-key"); }}>
+                    <span className={`lab-app-icon lab-app-icon-${item}`} aria-hidden="true"><i /></span>{labels[item]}
                   </button>)}
                 </div>
               </div>}

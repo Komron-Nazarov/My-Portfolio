@@ -4,6 +4,7 @@ import "./globals.css";
 import "./kn-portfolio.css";
 import "./studio.css";
 import "./interactions.css";
+import "./lab-phone.css";
 import { getSiteContent } from "@/lib/site-content";
 import Navbar from "./components/Navbar";
 import { socialLinks } from "./data/profile";

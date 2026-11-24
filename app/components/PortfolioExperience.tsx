@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { useLang } from "@/src/hooks/useLang";
 import { profile } from "../data/profile";
 import type { SiteContent } from "../data/site-content";
@@ -18,6 +19,7 @@ const copy = {
 
 export default function PortfolioExperience({ projectItems, content }: { projectItems: Project[]; content: SiteContent }) {
   const { lang } = useLang();
+  const startDemo = useRef<() => void>(null);
   const t = copy[lang];
   const labels = profile[lang];
   const p = content.locales[lang];
@@ -33,7 +35,7 @@ export default function PortfolioExperience({ projectItems, content }: { project
             <p className="studio-specialty">{p.tagline}</p>
             <p className="studio-description">{p.heroIntro}</p>
             <div className="kn-profile-actions">
-              <a href="#lab" className="kn-action kn-primary">{t.lab}</a>
+              <a href="#lab" className="kn-action kn-primary" onClick={() => startDemo.current?.()}>{t.lab}</a>
               <Link href="#work" className="kn-action">{t.explore}</Link>
             </div>
             <div className="kn-hero-links">
@@ -42,7 +44,7 @@ export default function PortfolioExperience({ projectItems, content }: { project
               {content.contacts.linkedin && <a href={content.contacts.linkedin}>LinkedIn</a>}
             </div>
           </div>
-          <FintechLab lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} />
+          <FintechLab startRef={startDemo} lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} />
         </section>
       </div>
 

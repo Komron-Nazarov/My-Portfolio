@@ -18,6 +18,8 @@
   transform: rotate(2deg);
 }
 
+.lab-device:target { scroll-margin-top: .75rem; }
+
 .lab-screen {
   position: absolute;
   inset: var(--phone-bezel);
@@ -130,6 +132,10 @@
 .lab-app-icon-profile i::after { width: .65rem; height: .27rem; border-radius: 100% 100% 30% 30%; bottom: .17rem; }
 
 @media (hover: hover) and (pointer: fine) {
+  .lab-device {
+    transform: perspective(1050px) rotateX(var(--phone-tip-x, 0deg)) rotateY(var(--phone-tip-y, 0deg)) rotateZ(2deg);
+    transition: transform .28s cubic-bezier(.22,.72,.24,1);
+  }
   .lab-apps button:hover .lab-app-icon { transform: translateY(-2px); }
 }
 @media (max-width: 680px) {
@@ -140,7 +146,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab-device { transform: none; }
+  .lab-device { transform: none; transition: none; }
   .lab-app-icon { transition: none; }
   .lab-apps button:hover .lab-app-icon { transform: none; }
 }

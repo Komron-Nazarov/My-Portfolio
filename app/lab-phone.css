@@ -3,20 +3,82 @@
   --phone-width: clamp(14.4rem, 19.6vw, 17.15rem);
   --phone-radius: calc(var(--phone-width) * .153);
   --phone-bezel: clamp(.37rem, .6vw, .51rem);
+  --phone-depth: calc(var(--phone-width) * .1154);
+  --phone-base-x: 5deg;
+  --phone-base-y: -24deg;
+  --phone-base-z: 2deg;
   position: relative;
-  isolation: isolate;
+  transform-style: preserve-3d;
   z-index: 2;
   container-type: inline-size;
   width: min(100% - 2.75rem, var(--phone-width));
   aspect-ratio: 71.5 / 149.6;
   margin-inline-end: 5%;
-  border: 1px solid #8e9092;
+  border: 1px solid transparent;
   border-radius: var(--phone-radius);
-  background: linear-gradient(122deg, #b3b4b7, #55575b 21%, #242527 51%, #46474a 79%, #8e9093);
-  box-shadow: inset 0 0 0 1px #bfc1c486, inset 0 0 0 3px #1b1c1e,
-    2px 3px 0 1px #202122, 0 1.4rem 2.9rem #000a;
-  transform: rotate(2deg);
+  transform: perspective(1050px)
+    rotateX(calc(var(--phone-base-x) + var(--phone-tip-x, 0deg)))
+    rotateY(calc(var(--phone-base-y) + var(--phone-tip-y, 0deg)))
+    rotateZ(var(--phone-base-z));
 }
+.lab-device::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid #acafb4;
+  border-radius: inherit;
+  background: linear-gradient(130deg, #bfc1c5, #515257 22%, #17191d 53%, #555961 86%, #d3d6dc);
+  box-shadow: inset 0 0 0 3px #17181a, inset 0 0 0 1px #eff1f57d;
+  pointer-events: none;
+}
+.lab-chassis { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.lab-backplate, .lab-depth-layer {
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--phone-radius);
+  border: 1px solid #75777d;
+}
+.lab-backplate {
+  background: linear-gradient(135deg, #6b7077, #373940 36%, #1b1c20 70%, #565b64);
+  transform: translateZ(calc(-1 * var(--phone-depth)));
+  box-shadow: 0 1.7rem 2.7rem #000b, 0 .35rem .7rem #0009;
+}
+.lab-depth-layer { background: #4f5259; }
+.lab-depth-front { transform: translateZ(calc(-.25 * var(--phone-depth))); }
+.lab-depth-mid { transform: translateZ(calc(-.5 * var(--phone-depth))); }
+.lab-depth-rear { transform: translateZ(calc(-.75 * var(--phone-depth))); }
+.lab-sidewall {
+  position: absolute;
+  top: calc(var(--phone-radius) * .76);
+  bottom: calc(var(--phone-radius) * .76);
+  width: var(--phone-depth);
+  border-block: 1px solid #a1a4ab;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, #191b1e 0%, #43464d 9%, #a4a8af 24%, #777c86 49%, #41464f 80%, #18191d 100%);
+  box-shadow: inset 0 1px 2px #e4e7ef90, inset 0 -1px 2px #0009;
+}
+.lab-sidewall-right { left: 100%; transform-origin: left center; transform: rotateY(90deg); }
+.lab-sidewall-left { right: 100%; transform-origin: right center; transform: rotateY(-90deg); }
+.lab-sidewall i {
+  position: absolute;
+  inset-inline: 1px;
+  height: 2px;
+  background: #26282d;
+  box-shadow: 0 1px 0 #adb2bd55;
+}
+.lab-sidewall i:first-child { top: 8%; }
+.lab-sidewall i:last-child { bottom: 8%; }
+.lab-endcap {
+  position: absolute;
+  left: calc(var(--phone-radius) * .75);
+  right: calc(var(--phone-radius) * .75);
+  height: var(--phone-depth);
+  border-radius: 8px;
+  background: linear-gradient(#292c31, #888c94 26%, #626872 53%, #282b31);
+}
+.lab-endcap-top { bottom: 100%; transform-origin: bottom center; transform: rotateX(90deg); }
+.lab-endcap-bottom { top: 100%; transform-origin: top center; transform: rotateX(-90deg); }
 
 .lab-device:target { scroll-margin-top: .75rem; }
 
@@ -34,8 +96,19 @@
   color: #171717;
   color-scheme: light;
   box-shadow: 0 0 0 3px #101011;
+  transform: translateZ(1px);
 }
 
+.lab-screen::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 1px 1px 1px #fff8, inset -1px -1px 1px #14161755;
+  background: linear-gradient(127deg, #fff2 0%, transparent 24%);
+}
 .lab-island {
   position: absolute;
   z-index: 1;
@@ -93,8 +166,9 @@
   min-height: 1.5rem;
   cursor: pointer;
   border-radius: .3rem;
+  transform: translateZ(3px);
 }
-.lab-hardware::before, .lab-chassis-details i {
+.lab-hardware::before {
   position: absolute;
   width: 3px;
   border-radius: 2px;
@@ -105,10 +179,6 @@
 .lab-hardware-lock::before { left: 0; }
 .lab-hardware-home { top: 13%; left: -1.31rem; height: 4.5%; }
 .lab-hardware-home::before { right: 0; }
-.lab-chassis-details { pointer-events: none; }
-.lab-chassis-details i:nth-child(1) { left: -2px; top: 20%; height: 6.8%; }
-.lab-chassis-details i:nth-child(2) { left: -2px; top: 29%; height: 6.8%; }
-.lab-chassis-details i:nth-child(3) { right: -1px; top: 63%; width: 2px; height: 7.8%; }
 
 .lab-home-key {
   display: grid;
@@ -133,7 +203,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   .lab-device {
-    transform: perspective(1050px) rotateX(var(--phone-tip-x, 0deg)) rotateY(var(--phone-tip-y, 0deg)) rotateZ(2deg);
     transition: transform .28s cubic-bezier(.22,.72,.24,1);
   }
   .lab-apps button:hover .lab-app-icon { transform: translateY(-2px); }
@@ -142,11 +211,13 @@
   .lab-device {
     --phone-width: clamp(14.35rem, 66vw, 16.75rem);
     margin-inline-end: 0;
-    transform: none;
+    --phone-base-x: 2deg;
+    --phone-base-y: -16deg;
+    --phone-base-z: 1deg;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab-device { transform: none; transition: none; }
+  .lab-device { --phone-tip-x: 0deg !important; --phone-tip-y: 0deg !important; transition: none; }
   .lab-app-icon { transition: none; }
   .lab-apps button:hover .lab-app-icon { transform: none; }
 }

@@ -152,7 +152,16 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
         onPointerMove={tiltPhone} onPointerLeave={resetTilt} onClick={() => reactToPress()}>
         <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
         <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
-        <div className="lab-chassis-details" aria-hidden="true"><i /><i /><i /></div>
+        <div className="lab-chassis" aria-hidden="true">
+          <span className="lab-backplate" />
+          <span className="lab-depth-layer lab-depth-front" />
+          <span className="lab-depth-layer lab-depth-mid" />
+          <span className="lab-depth-layer lab-depth-rear" />
+          <span className="lab-sidewall lab-sidewall-right"><i /><i /></span>
+          <span className="lab-sidewall lab-sidewall-left"><i /><i /></span>
+          <span className="lab-endcap lab-endcap-top" />
+          <span className="lab-endcap lab-endcap-bottom" />
+        </div>
         <div className={`lab-screen ${locked || app === "home" ? "lab-screen-dark" : ""}`}>
           <div className="lab-island" aria-hidden="true" />
           <div className="lab-status-bar" aria-hidden="true">

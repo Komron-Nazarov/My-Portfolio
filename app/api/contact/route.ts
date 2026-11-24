@@ -1,4 +1,6 @@
 import { Resend } from "resend";
+import { readBody } from "@/lib/read-body";
+import { isSameOriginRequest } from "@/lib/same-origin";
 
 const requests = new Map<string, { count: number; resetAt: number }>();
 const WINDOW_MS = 10 * 60 * 1000;
@@ -25,39 +27,15 @@ function withinRateLimit(client: string, now: number) {
   return true;
 }
 
-async function readBody(req: Request) {
-  const reader = req.body?.getReader();
-  if (!reader) return "";
-  const decoder = new TextDecoder();
-  let size = 0;
-  let text = "";
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) return text + decoder.decode();
-      size += value.byteLength;
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 function field(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
 export async function POST(req: Request) {
   const contentType = req.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  const origin = req.headers.get("origin");
   if (contentType !== "application/json") return Response.json({ error: "Unsupported content type." }, { status: 415 });
   if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) return Response.json({ error: "Request is too large." }, { status: 413 });
-  if (origin && origin !== new URL(req.url).origin) return Response.json({ error: "Origin is not allowed." }, { status: 403 });
+  if (!isSameOriginRequest(req)) return Response.json({ error: "Origin is not allowed." }, { status: 403 });
 
   const clientKey = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!withinRateLimit(clientKey, Date.now())) {
@@ -66,7 +44,7 @@ export async function POST(req: Request) {
 
   let body: Record<string, unknown>;
   try {
-    const text = await readBody(req);
+    const text = await readBody(req, MAX_BODY_BYTES);
     if (text === null) return Response.json({ error: "Request is too large." }, { status: 413 });
     const value: unknown = JSON.parse(text);
     if (!value || typeof value !== "object" || Array.isArray(value)) {

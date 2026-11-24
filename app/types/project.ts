@@ -1,3 +1,5 @@
+import type { Lang } from "@/src/hooks/useLang";
+
 export type ProjectCategory = "mobile" | "web" | "backend" | "ai" | "automation" | "fintech" | "tools";
 
 export type ProjectStatus = "public-source" | "private";
@@ -32,4 +34,5 @@ export type Project = {
   featured: boolean;
   categories?: ProjectCategory[];
   status?: ProjectStatus;
+  cases?: Record<Lang, CaseStudy>;
 };

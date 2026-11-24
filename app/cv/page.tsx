@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import ProfessionalProfile from "../components/ProfessionalProfile";
+import ResumeDocument from "../components/ResumeDocument";
+import { getSiteContent } from "@/lib/site-content";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Résumé",
@@ -8,6 +11,6 @@ export const metadata: Metadata = {
   openGraph: { url: "/cv", title: "Résumé — Komron Nazarov", description: "Printable résumé for Komron Nazarov, software developer focused on iOS and financial technology." },
 };
 
-export default function ResumePage() {
-  return <ProfessionalProfile resume />;
+export default async function ResumePage() {
+  return <ResumeDocument content={await getSiteContent()} />;
 }

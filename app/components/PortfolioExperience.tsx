@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useLang } from "@/src/hooks/useLang";
-import { profile, professionalStack, socialLinks } from "../data/profile";
+import { profile } from "../data/profile";
+import type { SiteContent } from "../data/site-content";
 import type { Project } from "../types/project";
 import ContactSection from "./ContactSection";
 import EngineeringTimeline from "./EngineeringTimeline";
@@ -10,46 +11,17 @@ import FintechLab from "./FintechLab";
 import WorkShowcase from "./WorkShowcase";
 
 const copy = {
-  en: {
-    firstName: "Komron", lastName: "Nazarov", lab: "Try the lab",
-    specialty: "iOS · FinTech · Web · AI & Automation",
-    intro: "I build software and connect engineering decisions with product needs and business processes.",
-    explore: "Explore projects", about: "Technology & Management", expertise: "Expertise",
-    practice: ["Professional focus", "Project experience", "Applied practices"],
-    technology: ["iOS development", "Web and backend", "Automation and AI"],
-    automation: ["Telegram bots", "Workflow integration", "AI-assisted development"],
-    aboutText: "Studying Management helps me understand how teams use the software I build. I’m interested in making complex operations easier to follow through clear interfaces and reliable workflows.",
-    portrait: "Portrait of Komron Nazarov",
-  },
-  ru: {
-    firstName: "Комрон", lastName: "Назаров", lab: "Попробовать демо",
-    specialty: "iOS · Финтех · Веб · ИИ и автоматизация",
-    intro: "Создаю программное обеспечение и связываю инженерные решения с задачами продукта и рабочими процессами.",
-    explore: "Смотреть проекты", about: "Технологии и менеджмент", expertise: "Специализация",
-    practice: ["Профессиональный фокус", "Проектный опыт", "Прикладные практики"],
-    technology: ["Разработка под iOS", "Веб и серверная часть", "Автоматизация и ИИ"],
-    automation: ["Боты Telegram", "Интеграция рабочих процессов", "Разработка с помощью ИИ"],
-    aboutText: "Изучаю менеджмент, чтобы лучше понимать, как команды используют программное обеспечение. Мне интересно упрощать сложные операции с помощью понятных интерфейсов и надёжных рабочих процессов.",
-    portrait: "Портрет Комрона Назарова",
-  },
-  tj: {
-    firstName: "Комрон", lastName: "Назаров", lab: "Санҷидани намоиш",
-    specialty: "iOS · Финтех · Веб · Зеҳни сунъӣ ва автоматикунонӣ",
-    intro: "Нармафзор месозам ва қарорҳои муҳандисиро ба ниёзҳои маҳсулот ва равандҳои корӣ мепайвандам.",
-    explore: "Дидани лоиҳаҳо", about: "Технология ва менеҷмент", expertise: "Самтҳои кор",
-    practice: ["Самти асосии кор", "Таҷрибаи лоиҳавӣ", "Усулҳои амалӣ"],
-    technology: ["Таҳияи барнома барои iOS", "Веб ва қисми серверӣ", "Автоматикунонӣ ва зеҳни сунъӣ"],
-    automation: ["Ботҳои Telegram", "Пайвастани равандҳои корӣ", "Таҳия бо ёрии зеҳни сунъӣ"],
-    aboutText: "Менеҷментро меомӯзам, то беҳтар фаҳмам, ки гурӯҳҳо нармафзорро чӣ гуна истифода мекунанд. Ба содда кардани амалиёти мураккаб тавассути интерфейсҳои фаҳмо ва равандҳои боэътимод таваҷҷуҳ дорам.",
-    portrait: "Акси Комрон Назаров",
-  },
+  en: { lab: "Try the lab", explore: "Explore projects", about: "Technology & Management", expertise: "Expertise" },
+  ru: { lab: "Попробовать демо", explore: "Смотреть проекты", about: "Технологии и менеджмент", expertise: "Специализация" },
+  tj: { lab: "Санҷидани намоиш", explore: "Дидани лоиҳаҳо", about: "Технология ва менеҷмент", expertise: "Самтҳои кор" },
 };
 
-export default function PortfolioExperience({ projectItems }: { projectItems: Project[] }) {
+export default function PortfolioExperience({ projectItems, content }: { projectItems: Project[]; content: SiteContent }) {
   const { lang } = useLang();
   const t = copy[lang];
-  const p = profile[lang];
-  const skills = [professionalStack, ["TypeScript", "React", "Next.js", "Go", "Python", "PostgreSQL", "Docker"], t.automation];
+  const labels = profile[lang];
+  const p = content.locales[lang];
+  const [first, ...surname] = p.name.split(/\s+/);
 
   return (
     <div className="kn-home studio-home">
@@ -57,20 +29,20 @@ export default function PortfolioExperience({ projectItems }: { projectItems: Pr
         <section className="shell studio-hero" aria-labelledby="hero-title">
           <div className="studio-intro">
             <p className="kn-meta studio-role">{p.role}</p>
-            <h1 id="hero-title">{t.firstName} <span>{t.lastName}</span></h1>
-            <p className="studio-specialty">{t.specialty}</p>
-            <p className="studio-description">{t.intro}</p>
+            <h1 id="hero-title">{first} {surname.length > 0 && <span>{surname.join(" ")}</span>}</h1>
+            <p className="studio-specialty">{p.tagline}</p>
+            <p className="studio-description">{p.heroIntro}</p>
             <div className="kn-profile-actions">
               <a href="#lab" className="kn-action kn-primary">{t.lab}</a>
               <Link href="#work" className="kn-action">{t.explore}</Link>
             </div>
             <div className="kn-hero-links">
               <span>{p.location}</span>
-              <a href={socialLinks.github}>GitHub</a>
-              <a href={socialLinks.linkedin}>LinkedIn</a>
+              {content.contacts.github && <a href={content.contacts.github}>GitHub</a>}
+              {content.contacts.linkedin && <a href={content.contacts.linkedin}>LinkedIn</a>}
             </div>
           </div>
-          <FintechLab lang={lang} portraitAlt={t.portrait} />
+          <FintechLab lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} />
         </section>
       </div>
 
@@ -81,10 +53,10 @@ export default function PortfolioExperience({ projectItems }: { projectItems: Pr
           <div className="studio-monogram" aria-hidden="true">KN</div>
           <div className="studio-profile-copy">
             <h2 id="home-about">{t.about}</h2>
-            <p>{t.aboutText}</p>
+            <p>{p.about}</p>
             <div className="kn-profile-actions">
-              <Link href="/profile" className="kn-action kn-primary">{p.profile}</Link>
-              <Link href="/cv" className="kn-action">{p.openCv}</Link>
+              <Link href="/profile" className="kn-action kn-primary">{labels.profile}</Link>
+              <Link href="/cv" className="kn-action">{labels.openCv}</Link>
             </div>
           </div>
         </div>
@@ -93,18 +65,25 @@ export default function PortfolioExperience({ projectItems }: { projectItems: Pr
       <section id="system" className="shell kn-section" aria-labelledby="home-expertise">
         <header className="kn-section-heading"><h2 id="home-expertise">{t.expertise}</h2></header>
         <div className="kn-expertise-grid">
-          {skills.map((items, index) => (
-            <article key={t.technology[index]}>
-              <p className="kn-meta">{t.practice[index]}</p>
-              <h3>{t.technology[index]}</h3>
-              <ul className="kn-tags">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+          {p.expertise.map((item, index) => (
+            <article className="studio-expertise" key={index}>
+              <details>
+                <summary>
+                  {item.label && <span className="kn-meta">{item.label}</span>}
+                  <strong>{item.title}</strong>
+                </summary>
+                <div className="studio-expertise-detail">
+                  <p>{item.detail}</p>
+                  <ul className="kn-tags">{item.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                </div>
+              </details>
             </article>
           ))}
         </div>
       </section>
 
-      <EngineeringTimeline lang={lang} />
-      <ContactSection lang={lang} />
+      <EngineeringTimeline lang={lang} entries={p.entries} />
+      <ContactSection lang={lang} intro={p.contactIntro} contacts={content.contacts} />
     </div>
   );
 }

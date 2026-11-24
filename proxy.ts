@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const ADMIN_EMAIL = "komron7nazarov@gmail.com";
+import { adminEmail } from "./lib/admin-session";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -23,7 +22,7 @@ export async function proxy(request: NextRequest) {
 
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
-  if (error || !claims?.sub || String(claims.email || "").toLowerCase() !== ADMIN_EMAIL) {
+  if (error || !claims?.sub || String(claims.email || "").toLowerCase() !== adminEmail) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 

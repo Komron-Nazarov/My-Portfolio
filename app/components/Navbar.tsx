@@ -18,7 +18,7 @@ const languages: { id: Lang; tag: string; name: string }[] = [
   { id: "tj", tag: "tg", name: "Тоҷикӣ" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ names }: { names: Record<Lang, string> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -29,14 +29,16 @@ export default function Navbar() {
   }, [open]);
   const { lang, changeLang } = useLang();
   const t = labels[lang];
+  const name = names[lang];
 
   const linkItems = [
     { href: "/projects", label: t.work, active: pathname === "/projects" || pathname.startsWith("/projects/") },
     { href: "/#system", label: t.stack, active: false },
     { href: "/#journey", label: t.journey, active: false },
     { href: "/#about", label: t.about, active: false },
-    { href: "/profile", label: t.profile, active: pathname === "/profile" || pathname === "/cv" },
-    { href: "/#contact", label: t.contact, active: false },
+    { href: "/profile", label: t.profile, active: pathname === "/profile" },
+    { href: "/cv", label: "CV", active: pathname === "/cv" },
+    { href: "/contact", label: t.contact, active: pathname === "/contact" },
   ];
 
   function closeMenu() {
@@ -52,9 +54,9 @@ export default function Navbar() {
           <nav className="site-nav shell" aria-label={t.nav} onKeyDown={(event) => {
             if (event.key === "Escape" && open) closeMenu();
           }}>
-            <Link className="brand-mark" href="/" aria-label={t.home} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
+            <Link className="brand-mark" href="/" aria-label={name} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
               <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
-              <span>KOMRON<br />NAZAROV</span>
+              <span className="nav-brand-name">{name}</span>
             </Link>
             <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
               {linkItems.map(({ href, label, active }) => (
@@ -67,7 +69,7 @@ export default function Navbar() {
                   <button key={id} type="button" lang={tag} aria-label={`${id.toUpperCase()} — ${name}`} className={lang === id ? "active" : ""} aria-pressed={lang === id} onClick={() => changeLang(id)}>{id.toUpperCase()}</button>
                 ))}
               </div>
-              <button ref={menuButton} className="nav-menu" type="button" aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t.close : t.menu}</button>
+              <button ref={menuButton} className="nav-menu" type="button" aria-label={open ? t.close : t.menu} aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}><span className="kn-burger" aria-hidden="true"><i /><i /><i /></span></button>
             </div>
           </nav>
         </header>

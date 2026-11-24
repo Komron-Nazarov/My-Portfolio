@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import type { Project } from "../types/project";
 import { useRef, useState, type PointerEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
 
@@ -10,13 +12,23 @@ const copy = {
   tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", action: "Санҷидани интиқол", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш", trace: "Ҷараёни амалиёт", local: "Симулятсияи маҳаллӣ", validate: "Санҷиши интиқол", debit: "Навсозии бақия", record: "Сабт дар таърих", done: "Иҷро шуд", blocked: "Қатъ шуд" },
 } as const;
 
+const launcherCopy = {
+  en: { home: "Home screen", bank: "Bank", work: "Projects", profile: "Profile", sleep: "Lock screen", wake: "Wake screen", resume: "Open CV", all: "All projects" },
+  ru: { home: "Домашний экран", bank: "Банк", work: "Проекты", profile: "Профиль", sleep: "Заблокировать экран", wake: "Включить экран", resume: "Открыть CV", all: "Все проекты" },
+  tj: { home: "Экрани асосӣ", bank: "Бонк", work: "Лоиҳаҳо", profile: "Маълумоти касбӣ", sleep: "Қулф кардани экран", wake: "Фаъол кардани экран", resume: "Кушодани ҳолнома", all: "Ҳамаи лоиҳаҳо" },
+};
+type App = "home" | "bank" | "work" | "profile";
+
 type Screen = "overview" | "transfer" | "activity";
 type Result = { kind: "complete"; amount: number } | { kind: "declined" | "invalid" };
 const openingBalance = 248000;
 const screenKeys: Screen[] = ["overview", "transfer", "activity"];
 
-export default function FintechLab({ lang, portraitAlt }: { lang: Lang; portraitAlt: string }) {
+export default function FintechLab({ lang, portrait, portraitAlt, role, projects }: { lang: Lang; portrait: string; portraitAlt: string; role: string; projects: Project[] }) {
   const t = copy[lang];
+  const labels = launcherCopy[lang];
+  const [app, setApp] = useState<App>("bank");
+  const [locked, setLocked] = useState(false);
   const [screen, setScreen] = useState<Screen>("overview");
   const [amount, setAmount] = useState("125");
   const [transfers, setTransfers] = useState<number[]>([]);
@@ -91,62 +103,91 @@ export default function FintechLab({ lang, portraitAlt }: { lang: Lang; portrait
   }
 
   return (
-    <section className="lab-stage" aria-labelledby="lab-title" onPointerMove={moveLight}>
+    <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight}>
       <div className="lab-orbit" aria-hidden="true" />
       <figure className="studio-portrait">
-        <Image src="/images/KN777.webp" alt={portraitAlt} fill sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
+        <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
       </figure>
       <div id="lab" className="lab-device" ref={device} tabIndex={-1}>
-        <div className="lab-screen">
-          <header className="lab-top">
-            <div className="lab-mark" aria-hidden="true">K</div>
-            <div><h2 id="lab-title">{t.title}</h2><p>{t.demo}</p></div>
-          </header>
-          <div className="lab-body" key={screen}>
-            {screen === "overview" && (
-              <>
-                <div className="lab-balance">
-                  <p>{t.balance}</p>
-                  <div><strong>{money(balance)}</strong><span>TJS</span></div>
-                  <div className="lab-card-art" aria-hidden="true" />
+        <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
+        <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
+        <div className={`lab-screen ${locked || app === "home" ? "lab-screen-dark" : ""}`}>
+          <div className="lab-status-bar" aria-hidden="true"><span>KN</span><i /></div>
+          {locked ? (
+            <div className="lab-locked"><button className="lab-primary" type="button" onClick={() => { setLocked(false); focusControl(".lab-home-key"); }}>{labels.wake}</button></div>
+          ) : (
+            <>
+              {app === "home" && <div className="lab-launcher">
+                <h2>{labels.home}</h2>
+                <div className="lab-apps">
+                  {(["bank", "work", "profile"] as const).map((item, index) => <button type="button" key={item} onClick={() => { setApp(item); focusControl(".lab-home-key"); }}>
+                    <span aria-hidden="true">{["▤", "▦", "◉"][index]}</span>{labels[item]}
+                  </button>)}
                 </div>
-                <button className="lab-primary" type="button" onClick={openTransfer}>{t.action}</button>
-                {transactionList(false)}
-              </>
-            )}
-            {screen === "transfer" && (
-              result?.kind === "complete" ? (
-                <div className="lab-receipt">
-                  <span aria-hidden="true">✓</span>
-                  <p role="status" tabIndex={-1}>{t.complete}</p>
-                  <strong>{money(result.amount)} TJS</strong>
-                  <button className="lab-primary" type="button" onClick={() => { changeScreen("activity"); focusControl(".lab-activity h3"); }}>{t.activity}</button>
-                  <button className="lab-text-button" type="button" onClick={() => { setResult(null); focusControl("#lab-amount"); }}>{t.retry}</button>
+              </div>}
+              {app === "work" && <div className="lab-body lab-mini-app">
+                <h2>{labels.work}</h2>
+                {projects.slice(0, 3).map((project) => <Link key={project.slug} href={`/projects/${project.slug}`}>{project.title}</Link>)}
+                <Link href="/projects">{labels.all}</Link>
+              </div>}
+              {app === "profile" && <div className="lab-body lab-mini-app">
+                <h2>{portraitAlt}</h2><p>{role}</p>
+                <Link href="/profile">{labels.profile}</Link><Link href="/cv">{labels.resume}</Link>
+              </div>}
+              {app === "bank" && <>
+                <header className="lab-top">
+                  <div className="lab-mark" aria-hidden="true">K</div>
+                  <div><h2>{t.title}</h2><p>{t.demo}</p></div>
+                </header>
+                <div className="lab-body" key={screen}>
+                  {screen === "overview" && (
+                    <>
+                      <div className="lab-balance">
+                        <p>{t.balance}</p>
+                        <div><strong>{money(balance)}</strong><span>TJS</span></div>
+                        <div className="lab-card-art" aria-hidden="true" />
+                      </div>
+                      <button className="lab-primary" type="button" onClick={openTransfer}>{t.action}</button>
+                      {transactionList(false)}
+                    </>
+                  )}
+                  {screen === "transfer" && (
+                    result?.kind === "complete" ? (
+                      <div className="lab-receipt">
+                        <span aria-hidden="true">✓</span>
+                        <p role="status" tabIndex={-1}>{t.complete}</p>
+                        <strong>{money(result.amount)} TJS</strong>
+                        <button className="lab-primary" type="button" onClick={() => { changeScreen("activity"); focusControl(".lab-activity h3"); }}>{t.activity}</button>
+                        <button className="lab-text-button" type="button" onClick={() => { setResult(null); focusControl("#lab-amount"); }}>{t.retry}</button>
+                      </div>
+                    ) : (
+                      <form className="lab-transfer" onSubmit={submit}>
+                        <p>{t.recipient}</p>
+                        <label htmlFor="lab-amount">{t.amount}</label>
+                        <input id="lab-amount" value={amount} inputMode="decimal" maxLength={12} onChange={(event) => {
+                          setAmount(event.target.value);
+                          setResult(null);
+                        }} />
+                        {result && <p className="lab-error" role="alert">{t[result.kind]}</p>}
+                        <button className="lab-primary" type="submit">{t.send}</button>
+                      </form>
+                    )
+                  )}
+                  {screen === "activity" && (
+                    <div className="lab-activity">
+                      <h3 tabIndex={-1}>{t.recent}</h3>
+                      {transactionList(true)}
+                      <button className="lab-text-button" type="button" onClick={reset}>{t.reset}</button>
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <form className="lab-transfer" onSubmit={submit}>
-                  <p>{t.recipient}</p>
-                  <label htmlFor="lab-amount">{t.amount}</label>
-                  <input id="lab-amount" value={amount} inputMode="decimal" maxLength={12} onChange={(event) => {
-                    setAmount(event.target.value);
-                    setResult(null);
-                  }} />
-                  {result && <p className="lab-error" role="alert">{t[result.kind]}</p>}
-                  <button className="lab-primary" type="submit">{t.send}</button>
-                </form>
-              )
-            )}
-            {screen === "activity" && (
-              <div className="lab-activity">
-                <h3 tabIndex={-1}>{t.recent}</h3>
-                {transactionList(true)}
-                <button className="lab-text-button" type="button" onClick={reset}>{t.reset}</button>
-              </div>
-            )}
-          </div>
-          <div className="lab-controls" role="group" aria-label={t.title}>
-            {screenKeys.map((key) => <button type="button" key={key} aria-pressed={screen === key} onClick={() => changeScreen(key)}>{t[key]}</button>)}
-          </div>
+                <div className="lab-controls" role="group" aria-label={t.title}>
+                  {screenKeys.map((key) => <button type="button" key={key} aria-pressed={screen === key} onClick={() => changeScreen(key)}>{t[key]}</button>)}
+                </div>
+              </>}
+              <button className="lab-home-key" type="button" aria-label={labels.home} onClick={() => { setApp("home"); focusControl(".lab-launcher button"); }}><i aria-hidden="true" /></button>
+            </>
+          )}
         </div>
       </div>
       <div className="lab-trace">

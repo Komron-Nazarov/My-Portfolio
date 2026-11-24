@@ -35,3 +35,11 @@ In another terminal, run `node --test tests/portfolio.test.mjs` against the loca
 The existing admin uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus Supabase authentication and role policies. The contact endpoint uses `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and optionally `CONTACT_FROM_EMAIL` for a verified sender. Store credentials in the deployment environment.
 
 Before deploying, review the [audit](docs/KN_PORTFOLIO_AUDIT.md), [changelog](docs/KN_PORTFOLIO_V2_CHANGELOG.md), [content review](docs/CONTENT_TODO.md) and [QA report](docs/QA_REPORT.md).
+
+### Publish portfolio updates through the admin
+
+Apply `supabase/migrations/202611240001_portfolio_editor.sql` to the same Supabase project configured by `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. It extends the existing `profiles` and `projects` setup while preserving public project read policies. The project list in a configured environment reflects the database, including an intentionally empty list. Repository sample projects remain available for credential-free local previews.
+
+Sign in at `/login` with the portfolio owner account, then open `/admin`. Profile, CV, portrait URL, career, education, specializations, and public contact links share one publish revision. The editor offers separate language fields. Educational milestones appear in the engineering journey and printable CV. A conflicting save requests a reload before publishing. Projects have their own editor for images, localized descriptions, categories, and case studies.
+
+The content editor uses authenticated `GET` and `PUT` at `/api/admin/content`. Projects use Supabase's authenticated table API under row-level security. The contact form still uses `POST /api/contact` and the deployment's Resend recipient setting. The public email address and the verified Resend recipient are configured separately.

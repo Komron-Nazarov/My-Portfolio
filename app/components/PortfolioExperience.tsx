@@ -1,21 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/src/hooks/useLang";
-import { categoryLabels, projectCategories, projectSummary } from "../data/project-explorer";
 import { profile, professionalStack, socialLinks } from "../data/profile";
 import type { Project } from "../types/project";
 import ContactSection from "./ContactSection";
 import EngineeringTimeline from "./EngineeringTimeline";
-import ProjectCover from "./ProjectCover";
+import FintechLab from "./FintechLab";
+import WorkShowcase from "./WorkShowcase";
 
 const copy = {
   en: {
-    headline: "Engineering digital products.",
+    firstName: "Komron", lastName: "Nazarov", lab: "Try the lab",
     specialty: "iOS · FinTech · Web · AI & Automation",
     intro: "I build software and connect engineering decisions with product needs and business processes.",
-    explore: "Explore projects", work: "Selected projects", about: "Technology & Management", expertise: "Expertise",
+    explore: "Explore projects", about: "Technology & Management", expertise: "Expertise",
     practice: ["Professional focus", "Project experience", "Applied practices"],
     technology: ["iOS development", "Web and backend", "Automation and AI"],
     automation: ["Telegram bots", "Workflow integration", "AI-assisted development"],
@@ -23,10 +22,10 @@ const copy = {
     portrait: "Portrait of Komron Nazarov",
   },
   ru: {
-    headline: "Разрабатываю цифровые продукты.",
+    firstName: "Комрон", lastName: "Назаров", lab: "Попробовать демо",
     specialty: "iOS · Финтех · Веб · ИИ и автоматизация",
     intro: "Создаю программное обеспечение и связываю инженерные решения с задачами продукта и рабочими процессами.",
-    explore: "Смотреть проекты", work: "Избранные проекты", about: "Технологии и менеджмент", expertise: "Специализация",
+    explore: "Смотреть проекты", about: "Технологии и менеджмент", expertise: "Специализация",
     practice: ["Профессиональный фокус", "Проектный опыт", "Прикладные практики"],
     technology: ["Разработка под iOS", "Веб и серверная часть", "Автоматизация и ИИ"],
     automation: ["Боты Telegram", "Интеграция рабочих процессов", "Разработка с помощью ИИ"],
@@ -34,10 +33,10 @@ const copy = {
     portrait: "Портрет Комрона Назарова",
   },
   tj: {
-    headline: "Маҳсулоти рақамӣ таҳия мекунам.",
+    firstName: "Комрон", lastName: "Назаров", lab: "Санҷидани намоиш",
     specialty: "iOS · Финтех · Веб · Зеҳни сунъӣ ва автоматикунонӣ",
     intro: "Нармафзор месозам ва қарорҳои муҳандисиро ба ниёзҳои маҳсулот ва равандҳои корӣ мепайвандам.",
-    explore: "Дидани лоиҳаҳо", work: "Лоиҳаҳои баргузида", about: "Технология ва менеҷмент", expertise: "Самтҳои кор",
+    explore: "Дидани лоиҳаҳо", about: "Технология ва менеҷмент", expertise: "Самтҳои кор",
     practice: ["Самти асосии кор", "Таҷрибаи лоиҳавӣ", "Усулҳои амалӣ"],
     technology: ["Таҳияи барнома барои iOS", "Веб ва қисми серверӣ", "Автоматикунонӣ ва зеҳни сунъӣ"],
     automation: ["Ботҳои Telegram", "Пайвастани равандҳои корӣ", "Таҳия бо ёрии зеҳни сунъӣ"],
@@ -53,48 +52,42 @@ export default function PortfolioExperience({ projectItems }: { projectItems: Pr
   const skills = [professionalStack, ["TypeScript", "React", "Next.js", "Go", "Python", "PostgreSQL", "Docker"], t.automation];
 
   return (
-    <div className="kn-home">
-      <section className="shell kn-hero" aria-labelledby="hero-title">
-        <div>
-          <p className="kn-meta">{p.name} / {p.role}</p>
-          <h1 id="hero-title">{t.headline}</h1>
-          <p className="kn-hero-specialty">{t.specialty}</p>
-          <p className="kn-hero-intro">{t.intro}</p>
-          <div className="kn-profile-actions">
-            <Link href="/projects" className="kn-action kn-primary">{t.explore}</Link>
-            <Link href="/profile" className="kn-action">{p.profile}</Link>
+    <div className="kn-home studio-home">
+      <div className="studio-hero-wrap">
+        <section className="shell studio-hero" aria-labelledby="hero-title">
+          <div className="studio-intro">
+            <p className="kn-meta studio-role">{p.role}</p>
+            <h1 id="hero-title">{t.firstName} <span>{t.lastName}</span></h1>
+            <p className="studio-specialty">{t.specialty}</p>
+            <p className="studio-description">{t.intro}</p>
+            <div className="kn-profile-actions">
+              <a href="#lab" className="kn-action kn-primary">{t.lab}</a>
+              <Link href="#work" className="kn-action">{t.explore}</Link>
+            </div>
+            <div className="kn-hero-links">
+              <span>{p.location}</span>
+              <a href={socialLinks.github}>GitHub</a>
+              <a href={socialLinks.linkedin}>LinkedIn</a>
+            </div>
           </div>
-          <div className="kn-hero-links">
-            <span>{p.location}</span>
-            <a href={socialLinks.github}>GitHub</a>
-            <a href={socialLinks.linkedin}>LinkedIn</a>
+          <FintechLab lang={lang} portraitAlt={t.portrait} />
+        </section>
+      </div>
+
+      <WorkShowcase projects={projectItems.slice(0, 6)} lang={lang} />
+
+      <section id="about" className="studio-profile" aria-labelledby="home-about">
+        <div className="shell studio-profile-inner">
+          <div className="studio-monogram" aria-hidden="true">KN</div>
+          <div className="studio-profile-copy">
+            <h2 id="home-about">{t.about}</h2>
+            <p>{t.aboutText}</p>
+            <div className="kn-profile-actions">
+              <Link href="/profile" className="kn-action kn-primary">{p.profile}</Link>
+              <Link href="/cv" className="kn-action">{p.openCv}</Link>
+            </div>
           </div>
         </div>
-        <div className="kn-hero-portrait">
-          <Image src="/images/KN777.webp" alt={t.portrait} width={1254} height={1254} sizes="(max-width: 680px) 90vw, (max-width: 1120px) 38vw, 460px" preload />
-        </div>
-      </section>
-
-      <section id="work" className="shell kn-section" aria-labelledby="home-work">
-        <header className="kn-section-heading"><h2 id="home-work">{t.work}</h2><Link href="/projects" className="kn-action">{t.explore}</Link></header>
-        <div className="explorer-grid" id="evidence">
-          {projectItems.slice(0, 3).map((project) => (
-            <article key={project.slug} className="explorer-card">
-              <Link href={`/projects/${project.slug}`} className="explorer-card-link">
-                <ProjectCover project={project} category={projectCategories(project).map((category) => categoryLabels[lang][category])[0] || project.kind} sizes="(max-width: 680px) 100vw, 33vw" />
-                <div className="explorer-card-body">
-                  <h3>{project.title}</h3>
-                  <p>{projectSummary(project, lang)}</p>
-                </div>
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="about" className="shell kn-section kn-about" aria-labelledby="home-about">
-        <h2 id="home-about">{t.about}</h2>
-        <div><p>{t.aboutText}</p><Link href="/profile" className="kn-back">{p.profile}</Link></div>
       </section>
 
       <section id="system" className="shell kn-section" aria-labelledby="home-expertise">

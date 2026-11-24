@@ -2,15 +2,16 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
-import { socialLinks } from "../data/profile";
+import type { SiteContent } from "../data/site-content";
+import ContactLinks from "./ContactLinks";
 
 const copy = {
-  en: { title: "Contact", intro: "Get in touch about iOS, FinTech and software projects.", name: "Name", email: "Email", message: "Message", send: "Send message", sending: "Sending…", sent: "Message sent.", failed: "The message could not be sent. Try again or contact me directly." },
-  ru: { title: "Контакты", intro: "Свяжитесь со мной, чтобы обсудить iOS, финтех и разработку ПО.", name: "Имя", email: "Электронная почта", message: "Сообщение", send: "Отправить сообщение", sending: "Отправка…", sent: "Сообщение отправлено.", failed: "Не удалось отправить сообщение. Повторите попытку или свяжитесь со мной напрямую." },
-  tj: { title: "Тамос", intro: "Барои суҳбат дар бораи iOS, финтех ва таҳияи нармафзор бо ман дар тамос шавед.", name: "Ном", email: "Почтаи электронӣ", message: "Паём", send: "Фиристодани паём", sending: "Ирсол идома дорад…", sent: "Паём фиристода шуд.", failed: "Паём фиристода нашуд. Бори дигар кӯшиш кунед ё мустақиман бо ман тамос гиред." },
+  en: { title: "Contact", name: "Name", email: "Email", message: "Message", send: "Send message", sending: "Sending…", sent: "Message sent.", failed: "The message could not be sent. Try again or contact me directly." },
+  ru: { title: "Контакты", name: "Имя", email: "Электронная почта", message: "Сообщение", send: "Отправить сообщение", sending: "Отправка…", sent: "Сообщение отправлено.", failed: "Не удалось отправить сообщение. Повторите попытку или свяжитесь со мной напрямую." },
+  tj: { title: "Тамос", name: "Ном", email: "Почтаи электронӣ", message: "Паём", send: "Фиристодани паём", sending: "Ирсол идома дорад…", sent: "Паём фиристода шуд.", failed: "Паём фиристода нашуд. Бори дигар кӯшиш кунед ё мустақиман бо ман тамос гиред." },
 };
 
-export default function ContactSection({ lang }: { lang: Lang }) {
+export default function ContactSection({ lang, intro, contacts, page = false }: { lang: Lang; intro: string; contacts: SiteContent["contacts"]; page?: boolean }) {
   const t = copy[lang];
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const sending = useRef(false);
@@ -40,15 +41,9 @@ export default function ContactSection({ lang }: { lang: Lang }) {
   return (
     <section id="contact" className="shell kn-section kn-contact" aria-labelledby="home-contact">
       <div>
-        <h2 id="home-contact">{t.title}</h2>
-        <p>{t.intro}</p>
-        <ul className="kn-profile-links">
-          <li><a href={socialLinks.email}>{socialLinks.email.slice("mailto:".length)}</a></li>
-          <li><a href={socialLinks.github}>GitHub</a></li>
-          <li><a href={socialLinks.linkedin}>LinkedIn</a></li>
-          <li><a href={socialLinks.telegram}>Telegram</a></li>
-          <li><a href={socialLinks.instagram}>Instagram</a></li>
-        </ul>
+        {page ? <h1 id="home-contact">{t.title}</h1> : <h2 id="home-contact">{t.title}</h2>}
+        <p>{intro}</p>
+        <ContactLinks contacts={contacts} lang={lang} />
       </div>
       <form className="kn-contact-form" onSubmit={submit}>
         <input className="contact-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

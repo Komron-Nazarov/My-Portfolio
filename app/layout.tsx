@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./kn-portfolio.css";
 import "./studio.css";
+import "./interactions.css";
+import { getSiteContent } from "@/lib/site-content";
 import Navbar from "./components/Navbar";
 import { socialLinks } from "./data/profile";
 import Footer from "./components/Footer";
@@ -55,14 +57,18 @@ const jsonLd = {
   knowsAbout: ["Next.js", "React", "TypeScript", "Swift", "SwiftUI", "UIKit", "Go", "Python", "PostgreSQL", "Product engineering", "Telegram bots"],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const content = await getSiteContent();
+  const names = { en: content.locales.en.name, ru: content.locales.ru.name, tj: content.locales.tj.name };
+  const contact = content.contacts;
+  const person = { ...jsonLd, name: names.en, jobTitle: content.locales.en.role, email: contact.email, sameAs: [contact.github, contact.linkedin, contact.telegram, contact.instagram].filter(Boolean) };
   return (
     <html lang="en">
       <body className={`${geologica.variable} ${plexCondensed.variable}`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <Navbar />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
+        <Navbar names={names} />
         <main id="main-content" tabIndex={-1}>{children}</main>
-        <Footer />
+        <Footer names={names} />
       </body>
     </html>
   );

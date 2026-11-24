@@ -16,7 +16,8 @@ const copy = {
 export default function ProjectCaseClient({ project, content }: { project: Project; content?: Localized<CaseStudy> }) {
   const { lang } = useLang();
   const t = copy[lang];
-  const detail = content?.[lang];
+  const detail = content?.[lang] ?? content?.en;
+  const architecture = detail?.architecture?.filter((node) => node.trim());
   const tags = projectCategories(project).map((category) => categoryLabels[lang][category]);
   const sections = [
     [t.problem, detail?.problem || project.challenge],
@@ -38,11 +39,11 @@ export default function ProjectCaseClient({ project, content }: { project: Proje
         <div className="kn-case-body">
           <ProjectCover project={project} category={tags[0] || project.kind} sizes="(max-width: 820px) 100vw, 65vw" />
           {sections.map(([title, text]) => text && <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
-          {detail?.architecture && (
+          {!!architecture?.length && (
             <figure className="kn-architecture">
               <figcaption><h2>{t.architecture}</h2></figcaption>
               <ol>
-                {detail.architecture.map((node) => <li key={node}>{node}</li>)}
+                {architecture.map((node, index) => <li key={index}>{node}</li>)}
               </ol>
             </figure>
           )}

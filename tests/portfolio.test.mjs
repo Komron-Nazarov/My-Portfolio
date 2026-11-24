@@ -69,7 +69,7 @@ test("admin remains protected and contact rejects incomplete messages", async ()
   assert.equal(admin.status, 307);
   assert.equal(new URL(admin.headers.get("location"), base).pathname, "/login");
   const response = await request("/api/contact", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    method: "POST", headers: { "Content-Type": "application/json", Origin: base.origin }, body: "{}",
   });
   assert.equal(response.status, 400);
 });
@@ -90,4 +90,31 @@ test("social preview is served as a PNG", async () => {
   const response = await request("/opengraph-image");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "image/png");
+});
+
+test("profile, CV and contact render distinct public experiences", async () => {
+  const professional = await page("/profile");
+  assert.match(professional, /studio-profile-hero/);
+  assert.doesNotMatch(professional, /studio-resume-sheet/);
+  const cv = await page("/cv");
+  assert.match(cv, /studio-resume-sheet/);
+  assert.match(cv, /Education/);
+  assert.doesNotMatch(cv, /studio-profile-hero/);
+  const contact = await page("/contact");
+  assert.match(contact, /Copy email/);
+  assert.match(contact, /kn-contact-form/);
+});
+
+test("the content editor API is private and enforces the request boundary", async () => {
+  const anonymous = await request("/api/admin/content");
+  assert.ok([401, 503].includes(anonymous.status));
+  assert.equal(anonymous.headers.get("cache-control"), "private, no-store");
+  const wrongOrigin = await request("/api/admin/content", {
+    method: "PUT",
+    headers: { Origin: "https://example.com", "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(wrongOrigin.status, 403);
+  const wrongType = await request("/api/admin/content", { method: "PUT", body: "content" });
+  assert.equal(wrongType.status, 415);
 });

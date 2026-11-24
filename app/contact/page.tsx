@@ -1,5 +1,10 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { getSiteContent } from "@/lib/site-content";
+import ContactPageContent from "../components/ContactPageContent";
 
-export default function ContactPage() {
-  redirect("/#contact");
+export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/contact" } };
+export const dynamic = "force-dynamic";
+
+export default async function ContactPage() {
+  return <ContactPageContent content={await getSiteContent()} />;
 }

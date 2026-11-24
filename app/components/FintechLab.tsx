@@ -37,7 +37,6 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   const [result, setResult] = useState<Result | null>(null);
   const [trace, setTrace] = useState<Result["kind"] | null>(null);
   const device = useRef<HTMLDivElement>(null);
-  const playing = useRef<Animation | null>(null);
   const balance = openingBalance - transfers.reduce((total, value) => total + value, 0);
   const number = new Intl.NumberFormat(lang === "tj" ? "tg" : lang, {
     minimumFractionDigits: 2,
@@ -87,27 +86,10 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     focusControl(".lab-body .lab-primary");
   }
 
-  function reactToPress(intro = false) {
-    if (!device.current || window.matchMedia(reducedMotion).matches) return;
-    playing.current?.cancel();
-    playing.current = device.current.animate(
-      intro
-        ? [
-            { translate: "0 0", scale: 1 },
-            { translate: "0 -11px", scale: 1.022, offset: .36 },
-            { translate: "0 2px", scale: .995, offset: .7 },
-            { translate: "0 0", scale: 1 },
-          ]
-        : [{ scale: 1 }, { scale: .978, offset: .32 }, { scale: 1 }],
-      { duration: intro ? 540 : 240, easing: "cubic-bezier(.22,.72,.24,1)" },
-    );
-  }
-
   useImperativeHandle(startRef, () => () => {
     setFrontFacing(true);
     setLocked(false);
     setApp("bank");
-    reactToPress(true);
   });
 
   function tiltPhone(event: PointerEvent<HTMLDivElement>) {
@@ -152,7 +134,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
         <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
       </figure>
       <div id="lab" className="lab-device" data-view={frontFacing ? "front" : "angled"} ref={device} tabIndex={-1}
-        onPointerMove={tiltPhone} onPointerLeave={resetTilt} onClick={() => reactToPress()}
+        onPointerMove={tiltPhone} onPointerLeave={resetTilt}
         onKeyDown={(event) => {
           if (event.key === "Escape") setFrontFacing(false);
         }}>

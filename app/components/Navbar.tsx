@@ -18,6 +18,8 @@ const languages: { id: Lang; tag: string; name: string }[] = [
   { id: "tj", tag: "tg", name: "Тоҷикӣ" },
 ];
 
+const pagesWithName = new Set(["/", "/profile", "/cv"]);
+
 export default function Navbar({ names }: { names: Record<Lang, string> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -56,7 +58,7 @@ export default function Navbar({ names }: { names: Record<Lang, string> }) {
           }}>
             <Link className="brand-mark" href="/" aria-label={name} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
               <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
-              {pathname !== "/" && <span className="nav-brand-name">{name}</span>}
+              {!pagesWithName.has(pathname) && <span className="nav-brand-name">{name}</span>}
             </Link>
             <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
               {linkItems.map(({ href, label, active }) => (

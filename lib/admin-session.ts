@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export const adminEmail = "komron7nazarov@gmail.com";
+import { adminEmail } from "./admin-account";
 
 export async function getAdminSession() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

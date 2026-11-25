@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { adminEmail } from "./lib/admin-session";
+import { adminEmail } from "./lib/admin-account";
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

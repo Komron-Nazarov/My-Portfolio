@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSupabase } from "@/lib/supabase";
@@ -33,13 +34,16 @@ export default function AdminPage() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <div className="admin-brand"><strong>KN</strong><span>ADMIN</span></div>
+        <Link href="/" className="admin-brand">
+          <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
+          <span>KN Portfolio<small>Admin</small></span>
+        </Link>
         <nav aria-label="Content sections">{sections.map((item) => <button type="button" key={item} className={section === item ? "active" : ""} aria-pressed={section === item} onClick={() => select(item)}>{item}</button>)}</nav>
         <div className="admin-side-foot"><Link href="/" target="_blank" rel="noopener">View site</Link><button type="button" onClick={logout}>Log out</button></div>
       </aside>
       <section className="admin-main">
-        <header className="admin-top"><div><p>Portfolio content</p><h1>{section}</h1></div></header>
-        {error && <p role="alert">{error}</p>}
+        <header className="admin-top"><h1>{section}</h1></header>
+        {error && <p className="admin-editor-error" role="alert">{error}</p>}
         <div hidden={section !== "Projects"}><ProjectsEditor /></div>
         <div hidden={section === "Projects"}><ContentEditor section={contentSection} /></div>
       </section>

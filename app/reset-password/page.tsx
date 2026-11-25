@@ -1,40 +1,88 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import AdminAccessFrame from "../components/AdminAccessFrame";
+import { adminEmail } from "@/lib/admin-account";
 import { getSupabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [ready, setReady] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("Verifying recovery link…");
+  const [confirmation, setConfirmation] = useState("");
+  const [state, setState] = useState<"checking" | "ready" | "invalid" | "unavailable">("checking");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.resolve().then(() => getSupabase().auth.getSession()).then(({ data }) => {
-      const valid = Boolean(data.session);
-      setReady(valid);
-      setMessage(valid ? "Create a new password for the admin account." : "Recovery session is missing or expired. Request a new link from the login page.");
-    }).catch(() => setMessage("Password recovery is temporarily unavailable."));
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const { data: { subscription } } = getSupabase().auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          setState(session?.user.email?.toLowerCase() === adminEmail ? "ready" : "invalid");
+        } else if (event === "INITIAL_SESSION") {
+          setState((previous) => previous === "checking" ? "invalid" : previous);
+        } else if (event === "SIGNED_OUT") {
+          setState("invalid");
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
+    }).catch(() => { if (active) setState("unavailable"); });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   async function updatePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (password.length < 10) { setMessage("Use at least 10 characters."); return; }
-    if (password !== confirm) { setMessage("Passwords do not match."); return; }
-    setLoading(true);
-    const { error } = await getSupabase().auth.updateUser({ password });
-    setLoading(false);
-    if (error) { setMessage("Password could not be updated. Request a fresh recovery link."); return; }
-    await getSupabase().auth.signOut();
-    router.replace("/login?reset=success");
+    if (state !== "ready" || pending) return;
+    if (password !== confirmation) {
+      setError("Пароли не совпадают.");
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      const supabase = getSupabase();
+      const result = await supabase.auth.updateUser({ password });
+      if (result.error) {
+        setError("Пароль не обновлён. Проверь требования к паролю или запроси новую ссылку.");
+        return;
+      }
+      await supabase.auth.signOut({ scope: "local" });
+      router.replace("/login?reset=success");
+      router.refresh();
+    } catch {
+      setError("Не удалось завершить восстановление. Попробуй снова.");
+    } finally {
+      setPending(false);
+    }
   }
 
-  return <div className="auth-screen auth-reset-screen">
-    <section className="auth-intro"><div className="auth-logo"><Image src="/logo-kn.jpg" alt="KN" width={737} height={726} priority style={{width:72,height:"auto"}}/><span>SECURE RECOVERY</span></div><p className="eyebrow">PORTFOLIO / ADMIN</p><h1>RESTORE ACCESS.<br/>KEEP CONTROL.</h1><p>Only a recovery link delivered by Supabase can open this password update screen.</p><div><span>KN</span><small>CONTENT SYSTEM / V6</small></div></section>
-    <section className="auth-panel"><div className="auth-panel-head"><span>NEW PASSWORD</span><i>02</i></div><p className={ready?"auth-success":"auth-error"} role="status">{message}</p>{ready&&<form onSubmit={updatePassword}><label htmlFor="new-password">NEW PASSWORD</label><input id="new-password" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/><label htmlFor="confirm-password">CONFIRM PASSWORD</label><input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/><button type="submit" disabled={loading}>{loading?"UPDATING…":"UPDATE PASSWORD ↗"}</button></form>}<a className="auth-back" href="/login">← RETURN TO LOGIN</a></section>
-  </div>;
+  return (
+    <AdminAccessFrame title="Новый пароль" description="Восстановление доступа к админке портфолио.">
+      {state === "ready" ? (
+        <form className="auth-form" onSubmit={updatePassword}>
+          <label>Новый пароль
+            <input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} required />
+          </label>
+          <label>Повтори пароль
+            <input type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
+          </label>
+          <p className="auth-status">Минимум 10 символов.</p>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-primary" type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить пароль"}</button>
+        </form>
+      ) : (
+        <p className="auth-status" role="status">
+          {state === "checking" ? "Проверяем ссылку…" : state === "unavailable" ? "Сервис восстановления недоступен." : "Открой ссылку из письма в браузере, где ты её запросил. Если срок ссылки истёк, запроси новую на странице входа."}
+        </p>
+      )}
+      <Link href="/login" className="auth-secondary auth-back">Вернуться ко входу</Link>
+    </AdminAccessFrame>
+  );
 }

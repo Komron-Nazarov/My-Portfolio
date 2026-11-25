@@ -1,62 +1,87 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { Suspense, useState, type FormEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import AdminAccessFrame from "../components/AdminAccessFrame";
+import { adminEmail } from "@/lib/admin-account";
 import { getSupabase } from "@/lib/supabase";
 
-const ADMIN_EMAIL = "komron7nazarov@gmail.com";
-
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
-  const [email] = useState(ADMIN_EMAIL);
+  const passwordReset = useSearchParams().get("reset") === "success";
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState<"login" | "recovery" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   async function login(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setNotice("");
-    if (!email.trim() || !password) { setError("Enter your email and password."); return; }
-    setLoading(true);
+    event.preventDefault();
+    if (pending) return;
+    setError("");
+    setNotice("");
+    setPending("login");
     try {
-      const result = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
-      if (result.error) { setError("Access denied. Check your credentials."); return; }
-      if (result.data.user.email?.toLowerCase() !== ADMIN_EMAIL) { await getSupabase().auth.signOut(); setError("This account is not authorized for the portfolio admin."); return; }
-      router.replace("/admin"); router.refresh();
-    } catch { setError("Authentication is temporarily unavailable."); }
-    finally { setLoading(false); }
+      const supabase = getSupabase();
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: adminEmail, password });
+      if (signInError) {
+        setError("Войти не удалось. Проверь пароль или запроси ссылку для восстановления.");
+        return;
+      }
+      if (data.user.email?.toLowerCase() !== adminEmail) {
+        await supabase.auth.signOut({ scope: "local" });
+        setError("У этой учётной записи нет доступа к админке.");
+        return;
+      }
+      router.replace("/admin");
+      router.refresh();
+    } catch {
+      setError("Сервис входа недоступен. Проверь подключение Supabase.");
+    } finally {
+      setPending(null);
+    }
   }
 
   async function recoverAccess() {
-    setError(""); setNotice("");
-    if (!email.trim()) { setError("Enter the admin email first."); return; }
-    setLoading(true);
+    if (pending) return;
+    setError("");
+    setNotice("");
+    setPending("recovery");
     try {
-      const { error: recoveryError } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
+      const { error: recoveryError } = await getSupabase().auth.resetPasswordForEmail(adminEmail, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (recoveryError) { setError("Recovery email could not be sent. Check the address and Supabase redirect settings."); return; }
-      setNotice("Recovery link sent. Open the email and return through that link.");
-    } catch { setError("Password recovery is temporarily unavailable."); }
-    finally { setLoading(false); }
+      if (recoveryError) {
+        setError("Запросить письмо не удалось. Попробуй позже или проверь настройки восстановления в Supabase.");
+        return;
+      }
+      setNotice("Запрос принят. Проверь почту и спам. Открой письмо в том же браузере, где запросил ссылку.");
+    } catch {
+      setError("Сервис восстановления недоступен. Проверь подключение Supabase.");
+    } finally {
+      setPending(null);
+    }
   }
 
   return (
-    <div className="auth-screen">
-      <section className="auth-intro"><div className="auth-logo"><Image src="/logo-kn.jpg" alt="KN" width={737} height={726} loading="eager" style={{width:72,height:"auto"}}/><span>PRIVATE CONTROL</span></div><p className="eyebrow">PORTFOLIO / ADMIN</p><h1>CONTROL THE CONTENT.<br />KEEP THE FRONT-END CLEAN.</h1><p>Private access for portfolio content, projects, media and site settings.</p><div><span>KN</span><small>CONTENT SYSTEM / V6</small></div></section>
-      <section className="auth-panel">
-        <div className="auth-panel-head"><span>ADMIN ACCESS</span><i>01</i></div>
-        <form onSubmit={login}>
-          <label htmlFor="email">ADMIN EMAIL</label><input id="email" type="email" autoComplete="username" value={email} readOnly aria-readonly="true" />
-          <label htmlFor="password">PASSWORD</label><input id="password" type="password" autoComplete="current-password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="••••••••" />
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          {notice && <p className="auth-success" role="status">{notice}</p>}
-          <button type="submit" disabled={loading}>{loading ? "SIGNING IN…" : "ENTER DASHBOARD ↗"}</button>
-          <button className="auth-recover" type="button" disabled={loading} onClick={recoverAccess}>FORGOT PASSWORD / RESTORE ACCESS</button>
-        </form>
-        <p className="auth-note">RESTRICTED AREA / AUTHORIZED ACCESS ONLY</p>
-      </section>
-    </div>
+    <form className="auth-form" onSubmit={login}>
+      <label>Почта администратора
+        <input type="email" name="email" autoComplete="username" value={adminEmail} readOnly />
+      </label>
+      <label>Пароль
+        <input type="password" name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+      </label>
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      {(notice || (passwordReset && !error && !pending)) && <p className="auth-status" role="status">{notice || "Пароль обновлён. Войди с новым паролем."}</p>}
+      <button className="auth-primary" type="submit" disabled={Boolean(pending)}>{pending === "login" ? "Входим…" : "Войти в админку"}</button>
+      <button className="auth-secondary" type="button" disabled={Boolean(pending)} onClick={recoverAccess}>{pending === "recovery" ? "Отправляем запрос…" : "Забыли пароль?"}</button>
+    </form>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <AdminAccessFrame title="Вход в админку" description="Редактируй проекты, специализации, инженерный путь и остальные материалы портфолио.">
+      <Suspense fallback={<p className="auth-status" role="status">Загрузка формы…</p>}><LoginForm /></Suspense>
+    </AdminAccessFrame>
   );
 }

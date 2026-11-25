@@ -41,7 +41,7 @@ export default function PortfolioExperience({ projectItems, content }: { project
         <section className="shell studio-hero" aria-labelledby="hero-title">
           <div className="studio-intro">
             <p className="kn-meta studio-role">{p.role}</p>
-            <h1 id="hero-title">{first} {surname.length > 0 && <span>{surname.join(" ")}</span>}</h1>
+            <h1 id="hero-title" data-owner-name>{first} {surname.length > 0 && <span>{surname.join(" ")}</span>}</h1>
             <p className="studio-specialty">{p.tagline}</p>
             <p className="studio-description">{p.heroIntro}</p>
             <div className="kn-profile-actions">

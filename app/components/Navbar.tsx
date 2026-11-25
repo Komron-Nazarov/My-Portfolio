@@ -23,12 +23,40 @@ const pagesWithName = new Set(["/", "/profile", "/cv"]);
 export default function Navbar({ names }: { names: Record<Lang, string> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [nameViewport, setNameViewport] = useState<{ pathname: string; visible: boolean } | null>(null);
+  const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const nameInView = nameViewport?.pathname === pathname ? nameViewport.visible : pagesWithName.has(pathname);
 
   useEffect(() => {
     if (open) firstLink.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (!pagesWithName.has(pathname)) return;
+    const title = document.querySelector("#main-content [data-owner-name]");
+    const toolbar = header.current;
+    if (!title || !toolbar) return;
+
+    let observer: IntersectionObserver;
+    const measure = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        setNameViewport({ pathname, visible: entry.isIntersecting });
+      }, { rootMargin: `-${toolbar.offsetHeight}px 0px 0px` });
+      observer.observe(title);
+    };
+    measure();
+
+    const resize = new ResizeObserver(measure);
+    resize.observe(toolbar);
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+    };
+  }, [pathname]);
+
   const { lang, changeLang } = useLang();
   const t = labels[lang];
   const name = names[lang];
@@ -52,13 +80,13 @@ export default function Navbar({ names }: { names: Record<Lang, string> }) {
     <>
       <a className="kn-skip" href="#main-content">{t.skip}</a>
       {pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin") ? null : (
-        <header className="site-header kn-header">
+        <header className="site-header kn-header" ref={header}>
           <nav className="site-nav shell" aria-label={t.nav} onKeyDown={(event) => {
             if (event.key === "Escape" && open) closeMenu();
           }}>
             <Link className="brand-mark" href="/" aria-label={name} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
               <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
-              {!pagesWithName.has(pathname) && <span className="nav-brand-name">{name}</span>}
+              <span className="nav-brand-name" data-visible={!nameInView} aria-hidden="true">{name}</span>
             </Link>
             <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
               {linkItems.map(({ href, label, active }) => (

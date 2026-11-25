@@ -13,7 +13,10 @@ body {
 h1, h2, h3 { font-variation-settings: "SHRP" 76; }
 @media (hover: hover) and (pointer: fine) {
   /* Keep the portfolio pointer consistent over content and controls. */
-  html, body * { cursor: url("/kn-dart.png") 4 3, auto !important; }
+  html, body * {
+    cursor: url("/kn-cursor.png") 4 4, auto !important;
+    cursor: image-set(url("/kn-cursor.png") 1x, url("/kn-cursor@2x.png") 2x) 4 4, auto !important;
+  }
 }
 ::selection { background: var(--red); color: var(--white); }
 .shell { width: min(100%, 1440px); margin-inline: auto; padding-inline: var(--page); }

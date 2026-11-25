@@ -60,6 +60,20 @@
   font-size: 1rem;
 }
 .auth-form input[readonly] { color: #c7c7c7; }
+.auth-password-field { display: grid; gap: .38rem; }
+.auth-password-control { position: relative; }
+.auth-password-control input { padding-inline-end: 3rem; }
+.auth-password-control button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  border-radius: .38rem;
+  color: #c7c7c7;
+}
+.auth-password-control button:hover { color: var(--white); background: #ffffff0a; }
+.auth-password-control button svg { width: 1.2rem; height: 1.2rem; }
 .auth-primary, .auth-secondary {
   display: grid;
   place-items: center;

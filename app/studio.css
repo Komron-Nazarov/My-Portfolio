@@ -13,8 +13,20 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
 .kn-case-facts { border-top: 2px solid var(--red); }
 
 .studio-hero-wrap {
+  position: relative;
+  isolation: isolate;
   border-bottom: 1px solid var(--line);
   background: radial-gradient(ellipse at 82% 43%, #202020 0%, #101010 52%, var(--black) 80%);
+}
+.studio-hero-wrap::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 28% 57% at min(93%, 50% + 40rem) 51%, color-mix(in srgb, var(--red) 34%, transparent), color-mix(in srgb, var(--red) 12%, transparent) 46%, transparent 86%);
+  opacity: 0;
+  transition: opacity .45s ease;
 }
 .studio-hero {
   display: grid;
@@ -95,6 +107,19 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   from { transform: translate(-5%, -9%) scale(.96); opacity: .6; }
   to { transform: translate(6%, 4%) scale(1.08); opacity: .9; }
 }
+.lab-backdrop-hotspot {
+  position: absolute;
+  z-index: -3;
+  inset: 0 0 0 43%;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lab-backdrop-hotspot {
+    pointer-events: auto;
+    cursor: url("/lab-crosshair.png") 16 16, crosshair;
+  }
+  .studio-hero-wrap:has(.lab-backdrop-hotspot:hover)::before { opacity: 1; }
+}
 .lab-orbit {
   position: absolute;
   z-index: -2;
@@ -103,8 +128,13 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
+  pointer-events: none;
   background: repeating-conic-gradient(from 0deg, #cfcfcf37 0deg .45deg, transparent .55deg 3deg);
   mask-image: radial-gradient(circle, transparent 0 54%, black 54.1% 55.15%, transparent 55.25% 64%, black 64.1% 66.1%, transparent 66.3%);
+  animation: lab-orbit-turn 92s linear infinite;
+}
+@keyframes lab-orbit-turn {
+  to { transform: translate(-50%, -50%) rotate(1turn); }
 }
 .lab-stage::before, .lab-stage::after {
   content: "";
@@ -120,7 +150,7 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
 .lab-stage::before { transform: rotateX(16deg) rotateY(10deg); box-shadow: 0 0 0 21px #dadada11, inset 0 0 0 22px #d5d5d514; }
 .lab-stage::after { transform: scale(.76); border: 1px dashed #a5a5a557; }
 .lab-top { display: flex; min-width: 0; align-items: center; gap: .65rem; }
-.lab-mark { flex: 0 0 2.35rem; height: 2.35rem; display: grid; place-items: center; border-radius: .55rem; background: #1c1c1c; color: #fff0f0; font: 700 1.55rem/1 var(--studio-display); }
+.lab-mark { flex: 0 0 2.35rem; width: 2.35rem; height: 2.35rem; object-fit: cover; border-radius: 50%; }
 .studio-home .lab-top h2 { font-size: 1rem; letter-spacing: -.02em; }
 .studio-home .lab-top p { color: #505050; font-size: .75rem; }
 .lab-body { display: flex; flex-direction: column; gap: .7rem; flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: .2rem; margin: -.2rem; animation: studio-enter .28s ease both; }
@@ -357,7 +387,8 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   .studio-home .studio-intro h1 { font-size: clamp(3.45rem, 15vw, 4rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lab-body, .studio-feature-content, .lab-light span:first-child { animation: none; }
+  .lab-body, .studio-feature-content, .lab-light span:first-child, .lab-orbit { animation: none; }
+  .studio-hero-wrap::before { transition: none; }
   .lab-light span:last-child { transition: none; transform: none; }
 }
 

@@ -274,9 +274,7 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
   list-style: none;
   cursor: pointer;
 }
-.kn-timeline-list summary::-webkit-details-marker { display: none; }
-.kn-timeline-list summary::after { content: "+"; position: absolute; right: 1rem; top: .75rem; color: var(--kn-accent-text); font-size: 1.25rem; }
-.kn-timeline-list details[open] summary::after { content: "−"; }
+.kn-timeline-list summary::marker, .kn-timeline-list summary::-webkit-details-marker { display: none; }
 .kn-timeline-list h3 { font-size: 1.125rem; }
 .kn-timeline-list summary > span:last-child:not(.kn-meta) { color: var(--muted); }
 .kn-timeline-detail { padding: 0 1rem 1rem; }

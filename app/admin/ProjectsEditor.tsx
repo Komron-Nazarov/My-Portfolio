@@ -7,7 +7,8 @@ import { categories } from "../data/project-explorer";
 import type { ProjectEditorial } from "../data/project-editorial";
 import { findProjectCase } from "../data/project-cases";
 import { projects as sampleProjects } from "../data/projects";
-import type { Lang } from "@/src/hooks/useLang";
+import { adminText } from "./copy";
+import { useLang, type Lang } from "@/src/hooks/useLang";
 import type { CaseStudy } from "../types/project";
 import ProjectCover, { isRasterDataUrl } from "../components/ProjectCover";
 
@@ -44,6 +45,8 @@ async function readProjects(): Promise<Row[]> {
 }
 
 export default function ProjectsEditor() {
+  const { lang: interfaceLang } = useLang();
+  const t = (text: string) => adminText(interfaceLang, text);
   const [rows, setRows] = useState<Row[]>();
   const [form, setForm] = useState<Form>();
   const [id, setId] = useState<number>();
@@ -157,53 +160,53 @@ export default function ProjectsEditor() {
 
   return (
     <section className="admin-block admin-content-editor">
-      <div className="admin-content-toolbar"><h2>Project catalog</h2><button type="button" className="admin-primary" onClick={() => edit()} disabled={busy || loadingFile || !!form}>New project</button></div>
-      {notice && <p role="status">{notice}</p>}
-      {error && <p className="admin-editor-error" role="alert">{error}</p>}
+      <div className="admin-content-toolbar"><h2>{t("Project catalog")}</h2><button type="button" className="admin-primary" onClick={() => edit()} disabled={busy || loadingFile || !!form}>{t("New project")}</button></div>
+      {notice && <p role="status">{t(notice)}</p>}
+      {error && <p className="admin-editor-error" role="alert">{t(error)}</p>}
       {form ? (
         <form onSubmit={save}>
           <fieldset disabled={busy}>
-            <div className="admin-content-toolbar"><h3>{id ? "Edit project" : "New project"}</h3><button type="button" disabled={loadingFile} onClick={() => { setForm(undefined); setError(""); }}>Close editor</button></div>
-            {(["title","slug","stack","github","demo"] as const).map((key) => <label key={key} className="admin-capitalize">{key}<input required={key === "title" || key === "slug"} maxLength={2048} value={form[key]} onChange={(event) => {
+            <div className="admin-content-toolbar"><h3>{id ? t("Edit project") : t("New project")}</h3><button type="button" disabled={loadingFile} onClick={() => { setForm(undefined); setError(""); }}>{t("Close editor")}</button></div>
+            {(["title","slug","stack","github","demo"] as const).map((key) => <label key={key} className="admin-capitalize">{t(key)}<input required={key === "title" || key === "slug"} maxLength={2048} value={form[key]} onChange={(event) => {
               const value = event.target.value;
               setForm((previous) => previous && { ...previous, [key]: value });
             }} /></label>)}
-            <label>Image URL or local path<input
+            <label>{t("Image URL or local path")}<input
               value={isRasterDataUrl(form.image) ? "" : form.image}
-              placeholder={isRasterDataUrl(form.image) ? "Image uploaded" : "https://"}
+              placeholder={isRasterDataUrl(form.image) ? t("Image uploaded") : "https://"}
               maxLength={2048}
               onChange={(event) => { const image = event.target.value; setForm((previous) => previous && { ...previous, image }); }}
             /></label>
-            <label>Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" onChange={upload} /></label>
-            {form.image && <button type="button" disabled={loadingFile} onClick={() => setForm((previous) => previous && { ...previous, image: "" })}>Remove image</button>}
+            <label>{t("Upload image")}<input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" onChange={upload} /></label>
+            {form.image && <button type="button" disabled={loadingFile} onClick={() => setForm((previous) => previous && { ...previous, image: "" })}>{t("Remove image")}</button>}
             <div className="admin-project-preview"><ProjectCover project={{ image: form.image, title: form.title }} category={form.editorial.kind} sizes="23rem" /></div>
-            <label>Project type<input value={form.editorial.kind} onChange={(event) => setEditorial({ kind: event.target.value })} /></label>
-            <label>Year<input value={form.editorial.year} onChange={(event) => setEditorial({ year: event.target.value })} /></label>
-            <label>Status<select value={form.editorial.status ?? ""} onChange={(event) => {
+            <label>{t("Project type")}<input value={form.editorial.kind} onChange={(event) => setEditorial({ kind: event.target.value })} /></label>
+            <label>{t("Year")}<input value={form.editorial.year} onChange={(event) => setEditorial({ year: event.target.value })} /></label>
+            <label>{t("Status")}<select value={form.editorial.status ?? ""} onChange={(event) => {
               const value = event.target.value;
               setEditorial({ status: value === "private" || value === "public-source" ? value : undefined });
-            }}><option value="">Unspecified</option><option value="public-source">Public source</option><option value="private">Private</option></select></label>
-            <div className="admin-project-actions" role="group" aria-label="Categories">
+            }}><option value="">{t("Unspecified")}</option><option value="public-source">{t("Public source")}</option><option value="private">{t("Private")}</option></select></label>
+            <div className="admin-project-actions" role="group" aria-label={t("Categories")}>
               {categories.map((category) => <label key={category}><input type="checkbox" checked={form.editorial.categories.includes(category)} onChange={(event) => setEditorial({ categories: event.target.checked ? [...form.editorial.categories, category] : form.editorial.categories.filter((value) => value !== category) })} />{category}</label>)}
             </div>
-            <label className="admin-checkbox"><input type="checkbox" checked={form.featured} onChange={(event) => { const featured = event.target.checked; setForm((previous) => previous && { ...previous, featured }); }} /> Featured on homepage</label>
-            <div className="admin-lang" role="group" aria-label="Project language">
+            <label className="admin-checkbox"><input type="checkbox" checked={form.featured} onChange={(event) => { const featured = event.target.checked; setForm((previous) => previous && { ...previous, featured }); }} /> {t("Featured on homepage")}</label>
+            <div className="admin-lang" role="group" aria-label={t("Project language")}>
               {contentLanguages.map((item) => <button key={item} type="button" aria-pressed={item === lang} onClick={() => setLang(item)}>{item.toUpperCase()}</button>)}
             </div>
-            <label>Description<textarea rows={3} value={form.editorial.descriptions[lang]} onChange={(event) => setEditorial({ descriptions: { ...form.editorial.descriptions, [lang]: event.target.value } })} /></label>
-            {caseFields.map(([key, label]) => <label key={key}>{label}<textarea rows={3}
+            <label>{t("Description")}<textarea rows={3} value={form.editorial.descriptions[lang]} onChange={(event) => setEditorial({ descriptions: { ...form.editorial.descriptions, [lang]: event.target.value } })} /></label>
+            {caseFields.map(([key, label]) => <label key={key}>{t(label)}<textarea rows={3}
               value={key === "architecture" ? form.editorial.cases[lang].architecture?.join("\n") ?? "" : form.editorial.cases[lang][key] ?? ""}
               onChange={(event) => setEditorial({ cases: { ...form.editorial.cases, [lang]: { ...form.editorial.cases[lang], [key]: key === "architecture" ? event.target.value.split("\n") : event.target.value } } })}
             /></label>)}
-            <button type="submit" className="admin-primary" disabled={loadingFile}>{busy ? "Saving…" : "Publish project"}</button>
+            <button type="submit" className="admin-primary" disabled={loadingFile}>{busy ? t("Saving…") : t("Publish project")}</button>
           </fieldset>
         </form>
       ) : rows ? (
         rows.length ? <ul className="admin-project-list">{rows.map((row) => <li className="admin-editable-item" key={row.id}>
-          <strong>{row.title}</strong><span>/{row.slug}{row.featured ? " · Featured" : ""}</span>
-          <div className="admin-project-actions"><button type="button" disabled={busy} onClick={() => edit(row)}>Edit</button><button type="button" disabled={busy} onClick={() => void remove(row)}>Delete</button></div>
-        </li>)}</ul> : <p>No published projects yet.</p>
-      ) : !error ? <p role="status">Loading projects…</p> : <button type="button" onClick={() => { setError(""); void load(); }}>Retry</button>}
+          <strong>{row.title}</strong><span>/{row.slug}{row.featured ? ` · ${t("Featured")}` : ""}</span>
+          <div className="admin-project-actions"><button type="button" disabled={busy} onClick={() => edit(row)}>{t("Edit")}</button><button type="button" disabled={busy} onClick={() => void remove(row)}>{t("Delete")}</button></div>
+        </li>)}</ul> : <p>{t("No published projects yet.")}</p>
+      ) : !error ? <p role="status">{t("Loading projects…")}</p> : <button type="button" onClick={() => { setError(""); void load(); }}>{t("Retry")}</button>}
     </section>
   );
 }

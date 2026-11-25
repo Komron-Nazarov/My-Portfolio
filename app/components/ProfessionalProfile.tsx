@@ -18,7 +18,7 @@ export default function ProfessionalProfile({ content }: { content: SiteContent 
       <header className="kn-page-header studio-profile-hero">
         <div>
           <p className="kn-meta">{t.profile}</p>
-          <h1>{p.name}</h1>
+          <h1 data-owner-name>{p.name}</h1>
           <p className="kn-profile-role">{p.role} · {p.location}</p>
           <p>{p.summary}</p>
           <div className="kn-profile-actions">

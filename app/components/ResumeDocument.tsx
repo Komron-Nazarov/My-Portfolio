@@ -19,7 +19,7 @@ export default function ResumeDocument({ content }: { content: SiteContent }) {
       <article className="studio-resume-sheet">
         <header>
           <p>{t.cv}</p>
-          <h1>{p.name}</h1>
+          <h1 data-owner-name>{p.name}</h1>
           <p><strong>{p.role}</strong> · {p.location}</p>
           <ul className="kn-profile-links">
             <li><a href={content.contacts.email}>{content.contacts.email.replace(/^mailto:/, "")}</a></li>

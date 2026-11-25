@@ -79,12 +79,12 @@ export default function PortfolioExperience({ projectItems, content }: { project
         <div className="kn-expertise-grid">
           {p.expertise.map((item, index) => (
             <article className="studio-expertise" key={index}>
-              <details>
+              <details className="studio-disclosure">
                 <summary>
                   {item.label && <span className="kn-meta">{item.label}</span>}
                   <strong>{item.title}</strong>
                 </summary>
-                <div className="studio-expertise-detail">
+                <div className="studio-expertise-detail studio-disclosure-body">
                   <p>{item.detail}</p>
                   <ul className="kn-tags">{item.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
                 </div>

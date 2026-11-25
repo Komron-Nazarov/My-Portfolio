@@ -12,15 +12,17 @@ export default function EngineeringTimeline({ lang, entries }: { lang: Lang; ent
       <ol className="kn-timeline-list">
         {entries.map((entry, index) => (
           <li key={entry.id}>
-            <details name="engineering-journey" open={index === 0 ? true : undefined}>
+            <details className="studio-disclosure" name="engineering-journey" open={index === 0 ? true : undefined}>
               <summary>
                 <span className="kn-meta">{entry.period}</span>
                 <h3>{entry.title}</h3>
                 {entry.organization && <span>{entry.organization}</span>}
               </summary>
-              <div className="kn-timeline-detail">
-                <p>{entry.detail}</p>
-                {entry.id === "ios" && <Link href="/projects/ios-fintech" className="kn-back">{t.openCase}</Link>}
+              <div className="studio-disclosure-body">
+                <div className="kn-timeline-detail">
+                  <p>{entry.detail}</p>
+                  {entry.id === "ios" && <Link href="/projects/ios-fintech" className="kn-back">{t.openCase}</Link>}
+                </div>
               </div>
             </details>
           </li>

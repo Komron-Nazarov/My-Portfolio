@@ -1,8 +1,12 @@
 "use client";
 
+import { useLang } from "@/src/hooks/useLang";
+import { accessCopy } from "./admin-access-copy";
 import { useId, useState, type ComponentProps } from "react";
 
 export default function PasswordField({ label, ...input }: Omit<ComponentProps<"input">, "id" | "type"> & { label: string }) {
+  const { lang } = useLang();
+  const t = accessCopy[lang];
   const id = useId();
   const [visible, setVisible] = useState(false);
 
@@ -11,7 +15,7 @@ export default function PasswordField({ label, ...input }: Omit<ComponentProps<"
       <label htmlFor={id}>{label}</label>
       <div className="auth-password-control">
         <input {...input} id={id} type={visible ? "text" : "password"} />
-        <button type="button" aria-controls={id} aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+        <button type="button" aria-controls={id} aria-label={visible ? t.hide : t.show}
           onClick={() => setVisible((previous) => !previous)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {visible ? <>

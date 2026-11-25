@@ -5,16 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminAccessFrame from "../components/AdminAccessFrame";
 import PasswordField from "../components/PasswordField";
+import { accessCopy } from "../components/admin-access-copy";
+import { useLang } from "@/src/hooks/useLang";
 import { adminEmail } from "@/lib/admin-account";
 import { getSupabase } from "@/lib/supabase";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const { lang } = useLang();
+  const t = accessCopy[lang];
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [state, setState] = useState<"checking" | "ready" | "invalid" | "unavailable">("checking");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof typeof t | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -42,44 +46,44 @@ export default function ResetPasswordPage() {
     event.preventDefault();
     if (state !== "ready" || pending) return;
     if (password !== confirmation) {
-      setError("Пароли не совпадают.");
+      setError("mismatch");
       return;
     }
     setPending(true);
-    setError("");
+    setError(null);
     try {
       const supabase = getSupabase();
       const result = await supabase.auth.updateUser({ password });
       if (result.error) {
-        setError("Пароль не обновлён. Проверь требования к паролю или запроси новую ссылку.");
+        setError("updateError");
         return;
       }
       await supabase.auth.signOut({ scope: "local" });
       router.replace("/login?reset=success");
       router.refresh();
     } catch {
-      setError("Не удалось завершить восстановление. Попробуй снова.");
+      setError("resetError");
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <AdminAccessFrame title="Новый пароль" description="Восстановление доступа к админке портфолио.">
+    <AdminAccessFrame lang={lang} title={t.newPassword} description={t.resetDescription}>
       {state === "ready" ? (
         <form className="auth-form" onSubmit={updatePassword}>
-          <PasswordField label="Новый пароль" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} required />
-          <PasswordField label="Повтори пароль" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
-          <p className="auth-status">Минимум 10 символов.</p>
-          {error && <p className="auth-error" role="alert">{error}</p>}
-          <button className="auth-primary" type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить пароль"}</button>
+          <PasswordField label={t.newPassword} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} required />
+          <PasswordField label={t.repeat} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
+          <p className="auth-status">{t.minimum}</p>
+          {error && <p className="auth-error" role="alert">{t[error]}</p>}
+          <button className="auth-primary" type="submit" disabled={pending}>{pending ? t.saving : t.save}</button>
         </form>
       ) : (
         <p className="auth-status" role="status">
-          {state === "checking" ? "Проверяем ссылку…" : state === "unavailable" ? "Сервис восстановления недоступен." : "Открой ссылку из письма в браузере, где ты её запросил. Если срок ссылки истёк, запроси новую на странице входа."}
+          {state === "checking" ? t.checking : state === "unavailable" ? t.recoveryDown : t.invalid}
         </p>
       )}
-      <Link href="/login" className="auth-secondary auth-back">Вернуться ко входу</Link>
+      <Link href="/login" className="auth-secondary auth-back">{t.back}</Link>
     </AdminAccessFrame>
   );
 }

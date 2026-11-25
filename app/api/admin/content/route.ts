@@ -13,7 +13,13 @@ export async function GET() {
   const session = await getAdminSession();
   if (session.status !== 200) return reply({ error: session.error }, session.status);
   const { data, error } = await session.db.from("site_content").select("content, revision").eq("id", 1).maybeSingle();
-  if (error) return reply({ error: "Content storage is unavailable. Check the Supabase migration." }, 503);
+  if (error) {
+    const missing = error.code === "PGRST205" || error.code === "42P01";
+    return reply({
+      error: "Content storage is unavailable. Check the Supabase migration.",
+      ...(missing && { code: "CONTENT_SCHEMA_MISSING" }),
+    }, 503);
+  }
   return reply(data ?? { content: defaultSiteContent, revision: 0 });
 }
 

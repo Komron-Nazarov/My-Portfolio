@@ -7,9 +7,9 @@ import { useImperativeHandle, useRef, useState, type PointerEvent, type Ref } fr
 import type { Lang } from "@/src/hooks/useLang";
 
 const copy = {
-  en: { title: "FinTech lab", demo: "Simulation · demo data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", action: "Try a transfer", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo", trace: "Execution trace", local: "Local simulation", validate: "Validate transfer", debit: "Update balance", record: "Record activity", done: "Done", blocked: "Blocked" },
-  ru: { title: "Финтех-лаборатория", demo: "Симуляция · демоданные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", action: "Попробовать перевод", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо", trace: "Ход операции", local: "Локальная симуляция", validate: "Проверка перевода", debit: "Обновление баланса", record: "Запись в историю", done: "Выполнено", blocked: "Остановлено" },
-  tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", action: "Санҷидани интиқол", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш", trace: "Ҷараёни амалиёт", local: "Симулятсияи маҳаллӣ", validate: "Санҷиши интиқол", debit: "Навсозии бақия", record: "Сабт дар таърих", done: "Иҷро шуд", blocked: "Қатъ шуд" },
+  en: { title: "FinTech lab", demo: "Simulation · demo data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", action: "Try a transfer", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo", trace: "Execution trace", waiting: "Ready for a transfer", editing: "Enter a test amount", start: "Start a test transfer", history: "See activity", validate: "Validate transfer", debit: "Update balance", record: "Record activity", done: "Done", blocked: "Blocked" },
+  ru: { title: "Финтех-лаборатория", demo: "Симуляция · демоданные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", action: "Попробовать перевод", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо", trace: "Ход операции", waiting: "Ожидает перевода", editing: "Введите тестовую сумму", start: "Начать демоперевод", history: "Открыть историю", validate: "Проверка перевода", debit: "Обновление баланса", record: "Запись в историю", done: "Выполнено", blocked: "Остановлено" },
+  tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", action: "Санҷидани интиқол", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш", trace: "Ҷараёни амалиёт", waiting: "Интизори интиқол", editing: "Маблағи озмоиширо ворид кунед", start: "Оғози интиқоли озмоишӣ", history: "Дидани таърих", validate: "Санҷиши интиқол", debit: "Навсозии бақия", record: "Сабт дар таърих", done: "Иҷро шуд", blocked: "Қатъ шуд" },
 } as const;
 
 const launcherCopy = {
@@ -43,10 +43,14 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     maximumFractionDigits: 2,
   });
   const money = (cents: number) => number.format(cents / 100);
+  const awaitingAmount = !locked && app === "bank" && screen === "transfer" && !trace;
+  const traceStatus = trace ? t[trace] : awaitingAmount ? t.editing : t.waiting;
+  const traceMode = trace ? (trace === "complete" ? "done" : "blocked") : awaitingAmount ? "active" : "idle";
 
   function changeScreen(next: Screen) {
     setScreen(next);
     setResult(null);
+    if (next === "transfer") setTrace(null);
   }
 
   function focusControl(selector: string) {
@@ -56,6 +60,19 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   function openTransfer() {
     changeScreen("transfer");
     focusControl("#lab-amount");
+  }
+
+  function showActivity() {
+    changeScreen("activity");
+    focusControl(".lab-activity h3");
+  }
+
+  function guideTransfer() {
+    setLocked(false);
+    setApp("bank");
+    if (trace === "complete") showActivity();
+    else openTransfer();
+    device.current?.scrollIntoView({ block: "nearest" });
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -113,8 +130,18 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     if (event.pointerType !== "mouse" || window.matchMedia(reducedMotion).matches) return;
     const stage = event.currentTarget;
     const rect = stage.getBoundingClientRect();
-    stage.style.setProperty("--lab-x", `${(event.clientX - rect.left) / rect.width * 100}%`);
-    stage.style.setProperty("--lab-y", `${(event.clientY - rect.top) / rect.height * 100}%`);
+    const x = (event.clientX - rect.left) / rect.width - .5;
+    const y = (event.clientY - rect.top) / rect.height - .5;
+    stage.style.setProperty("--lab-light-x", `${x * 33}%`);
+    stage.style.setProperty("--lab-light-y", `${y * 29}%`);
+    stage.style.setProperty("--lab-photo-x", `${x * -11}px`);
+    stage.style.setProperty("--lab-photo-y", `${y * -9}px`);
+  }
+
+  function resetLight(event: PointerEvent<HTMLElement>) {
+    for (const property of ["--lab-light-x", "--lab-light-y", "--lab-photo-x", "--lab-photo-y"]) {
+      event.currentTarget.style.removeProperty(property);
+    }
   }
 
   function transactionList(all: boolean) {
@@ -128,10 +155,13 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   }
 
   return (
-    <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight}>
+    <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight} onPointerLeave={resetLight}>
+      <div className="lab-light" aria-hidden="true"><span /><span /></div>
       <div className="lab-orbit" aria-hidden="true" />
       <figure className="studio-portrait">
-        <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
+        <div className="studio-portrait-image">
+          <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
+        </div>
       </figure>
       <div id="lab" className="lab-device" data-view={frontFacing ? "front" : "angled"} ref={device} tabIndex={-1}
         onPointerMove={tiltPhone} onPointerLeave={resetTilt}
@@ -200,8 +230,8 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
                         <span aria-hidden="true">✓</span>
                         <p role="status" tabIndex={-1}>{t.complete}</p>
                         <strong>{money(result.amount)} TJS</strong>
-                        <button className="lab-primary" type="button" onClick={() => { changeScreen("activity"); focusControl(".lab-activity h3"); }}>{t.activity}</button>
-                        <button className="lab-text-button" type="button" onClick={() => { setResult(null); focusControl("#lab-amount"); }}>{t.retry}</button>
+                        <button className="lab-primary" type="button" onClick={showActivity}>{t.activity}</button>
+                        <button className="lab-text-button" type="button" onClick={openTransfer}>{t.retry}</button>
                       </div>
                     ) : (
                       <form className="lab-transfer" onSubmit={submit}>
@@ -233,16 +263,24 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
           )}
         </div>
       </div>
-      <div className="lab-trace">
-        <h3>{t.trace}</h3>
-        <p>{t.local}</p>
+      <aside className="lab-trace" aria-labelledby="lab-trace-title" data-mode={traceMode}>
+        <h3 id="lab-trace-title">{t.trace}</h3>
+        <p className="lab-trace-status"><span aria-hidden="true" />{traceStatus}</p>
         <ol>
           {[t.validate, t.debit, t.record].map((step, index) => {
-            const phase = trace === "complete" ? "done" : index === 0 && trace ? "blocked" : "idle";
-            return <li key={step} data-phase={phase}><span aria-hidden="true">{phase === "done" ? "✓" : phase === "blocked" ? "×" : "◇"}</span>{step}{phase !== "idle" && <span className="sr-only"> — {t[phase]}</span>}</li>;
+            const phase = trace === "complete" ? "done" : index !== 0 ? "idle" : trace ? "blocked" : awaitingAmount ? "active" : "idle";
+            return (
+              <li key={step} data-phase={phase}>
+                <span className="lab-trace-step" aria-hidden="true">{phase === "done" ? "✓" : phase === "blocked" ? "×" : index + 1}</span>
+                {step}{(phase === "done" || phase === "blocked") && <span className="sr-only"> — {t[phase]}</span>}
+              </li>
+            );
           })}
         </ol>
-      </div>
+        <button className="lab-trace-action" type="button" onClick={guideTransfer}>
+          {trace === "complete" ? t.history : awaitingAmount ? t.amount : t.start}
+        </button>
+      </aside>
     </section>
   );
 }

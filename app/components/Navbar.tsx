@@ -56,7 +56,7 @@ export default function Navbar({ names }: { names: Record<Lang, string> }) {
           }}>
             <Link className="brand-mark" href="/" aria-label={name} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
               <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
-              <span className="nav-brand-name">{name}</span>
+              {pathname !== "/" && <span className="nav-brand-name">{name}</span>}
             </Link>
             <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
               {linkItems.map(({ href, label, active }) => (

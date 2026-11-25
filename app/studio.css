@@ -24,9 +24,11 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 28% 57% at min(93%, 50% + 40rem) 51%, color-mix(in srgb, var(--red) 34%, transparent), color-mix(in srgb, var(--red) 12%, transparent) 46%, transparent 86%);
-  opacity: 0;
-  transition: opacity .45s ease;
+  background:
+    radial-gradient(ellipse at 88% 48%, color-mix(in srgb, var(--red) 26%, transparent), transparent 48%),
+    linear-gradient(90deg, transparent 42%, color-mix(in srgb, var(--red) 9%, transparent) 68%, color-mix(in srgb, var(--red) 22%, transparent));
+  opacity: var(--studio-glow, 0);
+  transition: opacity .36s ease-out;
 }
 .studio-hero {
   display: grid;
@@ -107,19 +109,6 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   from { transform: translate(-5%, -9%) scale(.96); opacity: .6; }
   to { transform: translate(6%, 4%) scale(1.08); opacity: .9; }
 }
-.lab-backdrop-hotspot {
-  position: absolute;
-  z-index: -3;
-  inset: 0 0 0 43%;
-  pointer-events: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .lab-backdrop-hotspot {
-    pointer-events: auto;
-    cursor: url("/lab-crosshair.png") 16 16, crosshair;
-  }
-  .studio-hero-wrap:has(.lab-backdrop-hotspot:hover)::before { opacity: 1; }
-}
 .lab-orbit {
   position: absolute;
   z-index: -2;
@@ -169,7 +158,6 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
 .lab-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .18rem; border-radius: .6rem; padding: .2rem; background: #dedede; }
 .lab-controls button { min-height: 2.75rem; border-radius: .42rem; padding: .15rem; overflow-wrap: anywhere; font-size: .76rem; font-weight: 650; cursor: pointer; }
 .lab-controls button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px #0002; }
-.lab-controls button:nth-child(2):not([aria-pressed="true"]) { box-shadow: inset 0 -2px var(--red); }
 .lab-screen :focus-visible { outline-color: #a00d19; outline-offset: 1px; }
 .lab-transfer { display: grid; gap: .65rem; padding: .4rem 0; }
 .studio-home :is(.lab-transfer,.lab-receipt) p { color: #363636; }
@@ -218,30 +206,40 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
   content: "";
   position: absolute;
   z-index: -1;
-  inset: .2rem 12.5% auto;
+  inset: .56rem 12.5% auto;
   height: 1px;
   background: #575757;
 }
-.lab-guide-rail li {
+.lab-guide-rail li { min-width: 0; }
+.lab-guide-rail button {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: .33rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .36rem .05rem .25rem;
+  border-radius: .35rem;
   color: #aaa;
   font-size: .62rem;
   line-height: 1.2;
   text-align: center;
   overflow-wrap: anywhere;
+  transition: color .2s ease, background-color .2s ease;
 }
-.lab-guide-rail li::before {
+.lab-guide-rail button::before {
   content: "";
   width: .44rem;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #222;
   border: 1px solid #808080;
+  transition: background-color .2s ease, box-shadow .2s ease;
 }
-.lab-guide-rail li[aria-current] { color: #fff; font-weight: 700; }
-.lab-guide-rail li[aria-current]::before {
+.lab-guide-rail button:hover { background: #ffffff0e; color: #fff; }
+.lab-guide-rail button:hover::before { border-color: #fff; }
+.lab-guide-rail button[aria-current] { color: #fff; font-weight: 700; }
+.lab-guide-rail button[aria-current]::before {
   background: #fff;
   border-color: #fff;
   box-shadow: 0 0 0 .16rem #fff2;
@@ -389,6 +387,7 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
 @media (prefers-reduced-motion: reduce) {
   .lab-body, .studio-feature-content, .lab-light span:first-child, .lab-orbit { animation: none; }
   .studio-hero-wrap::before { transition: none; }
+  .lab-guide-rail button, .lab-guide-rail button::before { transition: none; }
   .lab-light span:last-child { transition: none; transform: none; }
 }
 

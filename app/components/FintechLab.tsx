@@ -109,6 +109,11 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     requestAnimationFrame(() => device.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }));
   }
 
+  function openApp(next: App) {
+    setLocked(false);
+    setApp(next);
+  }
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = amount.trim().replace(",", ".");
@@ -135,8 +140,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
 
   useImperativeHandle(startRef, () => () => {
     setFrontFacing(true);
-    setLocked(false);
-    setApp("bank");
+    openApp("bank");
   });
 
   function tiltPhone(event: PointerEvent<HTMLDivElement>) {
@@ -192,7 +196,6 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   return (
     <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight} onPointerLeave={resetLight}>
       <div className="lab-light" aria-hidden="true"><span /><span /></div>
-      <div className="lab-backdrop-hotspot" aria-hidden="true" />
       <div className="lab-orbit" aria-hidden="true" />
       <figure className="studio-portrait" onPointerMove={movePortraitLight}>
         <div className="studio-portrait-image">
@@ -205,7 +208,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
           if (event.key === "Escape") setFrontFacing(false);
         }}>
         <button className="lab-hardware lab-hardware-lock" type="button" aria-label={locked ? labels.wake : labels.sleep} onClick={() => setLocked((value) => !value)} />
-        <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { setLocked(false); setApp("home"); focusControl(".lab-launcher button"); }} />
+        <button className="lab-hardware lab-hardware-home" type="button" aria-label={labels.home} onClick={() => { openApp("home"); focusControl(".lab-launcher button"); }} />
         <div className="lab-chassis" aria-hidden="true">
           <span className="lab-backplate" />
           <span className="lab-depth-layer lab-depth-front" />
@@ -229,7 +232,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
               {app === "home" && <div className="lab-launcher">
                 <h2>{labels.home}</h2>
                 <div className="lab-apps">
-                  {(["bank", "work", "profile"] as const).map((item) => <button type="button" key={item} onClick={() => { setApp(item); focusControl(".lab-home-key"); }}>
+                  {(["bank", "work", "profile"] as const).map((item) => <button type="button" key={item} onClick={() => { openApp(item); focusControl(".lab-home-key"); }}>
                     <span className={`lab-app-icon lab-app-icon-${item}`} aria-hidden="true"><i /></span>{labels[item]}
                   </button>)}
                 </div>
@@ -292,7 +295,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
                   {screenKeys.map((key) => <button type="button" key={key} aria-pressed={screen === key} onClick={() => { if (screen !== key) changeScreen(key); }}>{t[key]}</button>)}
                 </div>
               </>}
-              <button className="lab-home-key" type="button" aria-label={labels.home} onClick={() => { setApp("home"); focusControl(".lab-launcher button"); }}><i aria-hidden="true" /></button>
+              <button className="lab-home-key" type="button" aria-label={labels.home} onClick={() => { openApp("home"); focusControl(".lab-launcher button"); }}><i aria-hidden="true" /></button>
             </>
           )}
         </div>
@@ -301,7 +304,15 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
         <h3 id="lab-guide-title">{guide.title}</h3>
         <ul className="lab-guide-rail" role="list">
           {appKeys.map((item) => (
-            <li key={item} aria-current={!locked && app === item ? "location" : undefined}>{appLabels[item]}</li>
+            <li key={item}>
+              <button type="button" aria-controls="lab" aria-current={!locked && app === item ? "location" : undefined}
+                onClick={() => {
+                  openApp(item);
+                  device.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}>
+                {appLabels[item]}
+              </button>
+            </li>
           ))}
         </ul>
         <div className="lab-guide-context" aria-live="polite">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, type PointerEvent } from "react";
 import { useLang } from "@/src/hooks/useLang";
 import { profile } from "../data/profile";
 import type { SiteContent } from "../data/site-content";
@@ -17,6 +17,15 @@ const copy = {
   tj: { lab: "Санҷидани намоиш", explore: "Дидани лоиҳаҳо", about: "Технология ва менеҷмент", expertise: "Самтҳои кор" },
 };
 
+function lightHero(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse") return;
+  const hero = event.currentTarget;
+  const rect = hero.getBoundingClientRect();
+  const position = (event.clientX - rect.left) / rect.width;
+  const intensity = Math.min(1, Math.max(0, (position - .46) * 5));
+  hero.style.setProperty("--studio-glow", String(intensity));
+}
+
 export default function PortfolioExperience({ projectItems, content }: { projectItems: Project[]; content: SiteContent }) {
   const { lang } = useLang();
   const startDemo = useRef<() => void>(null);
@@ -27,7 +36,8 @@ export default function PortfolioExperience({ projectItems, content }: { project
 
   return (
     <div className="kn-home studio-home">
-      <div className="studio-hero-wrap">
+      <div className="studio-hero-wrap" onPointerMove={lightHero}
+        onPointerLeave={(event) => event.currentTarget.style.removeProperty("--studio-glow")}>
         <section className="shell studio-hero" aria-labelledby="hero-title">
           <div className="studio-intro">
             <p className="kn-meta studio-role">{p.role}</p>

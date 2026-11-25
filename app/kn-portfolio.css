@@ -324,7 +324,10 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 }
 @media (max-width: 680px) {
   :root { --kn-header: 64px; --page: clamp(1rem, 5vw, 1.5rem); }
-  .kn-header .brand-mark span { display: none; }
+  .kn-header .site-nav { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+  .kn-header .brand-mark { width: fit-content; max-width: 100%; gap: .35rem; font-size: .65rem; }
+  .kn-header .brand-mark img { flex: none; width: 2rem; height: 2rem; }
+  .kn-header .nav-tools { gap: .35rem; }
   .explorer-grid, .kn-expertise-grid { grid-template-columns: minmax(0, 1fr); }
   .kn-architecture ol { flex-direction: column; gap: .8rem; }
   .kn-architecture li + li::before {

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AdminAccessFrame from "../components/AdminAccessFrame";
+import PasswordField from "../components/PasswordField";
 import { adminEmail } from "@/lib/admin-account";
 import { getSupabase } from "@/lib/supabase";
 
@@ -67,12 +68,8 @@ export default function ResetPasswordPage() {
     <AdminAccessFrame title="Новый пароль" description="Восстановление доступа к админке портфолио.">
       {state === "ready" ? (
         <form className="auth-form" onSubmit={updatePassword}>
-          <label>Новый пароль
-            <input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} required />
-          </label>
-          <label>Повтори пароль
-            <input type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
-          </label>
+          <PasswordField label="Новый пароль" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} required />
+          <PasswordField label="Повтори пароль" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
           <p className="auth-status">Минимум 10 символов.</p>
           {error && <p className="auth-error" role="alert">{error}</p>}
           <button className="auth-primary" type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить пароль"}</button>

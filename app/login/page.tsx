@@ -3,6 +3,7 @@
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AdminAccessFrame from "../components/AdminAccessFrame";
+import PasswordField from "../components/PasswordField";
 import { adminEmail } from "@/lib/admin-account";
 import { getSupabase } from "@/lib/supabase";
 
@@ -24,7 +25,10 @@ function LoginForm() {
       const supabase = getSupabase();
       const { data, error: signInError } = await supabase.auth.signInWithPassword({ email: adminEmail, password });
       if (signInError) {
-        setError("Войти не удалось. Проверь пароль или запроси ссылку для восстановления.");
+        const unavailable = signInError.status === 0 || (signInError.status ?? 0) >= 500;
+        setError(unavailable
+          ? "Supabase сейчас не отвечает. Попробуй войти позже."
+          : "Войти не удалось. Проверь пароль или запроси ссылку для восстановления.");
         return;
       }
       if (data.user.email?.toLowerCase() !== adminEmail) {
@@ -67,9 +71,7 @@ function LoginForm() {
       <label>Почта администратора
         <input type="email" name="email" autoComplete="username" value={adminEmail} readOnly />
       </label>
-      <label>Пароль
-        <input type="password" name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-      </label>
+      <PasswordField label="Пароль" name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       {error && <p className="auth-error" role="alert">{error}</p>}
       {(notice || (passwordReset && !error && !pending)) && <p className="auth-status" role="status">{notice || "Пароль обновлён. Войди с новым паролем."}</p>}
       <button className="auth-primary" type="submit" disabled={Boolean(pending)}>{pending === "login" ? "Входим…" : "Войти в админку"}</button>

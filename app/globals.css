@@ -14,8 +14,8 @@ h1, h2, h3 { font-variation-settings: "SHRP" 76; }
 @media (hover: hover) and (pointer: fine) {
   /* Keep the portfolio pointer consistent over content and controls. */
   html, body * {
-    cursor: url("/kn-cursor.png?v=2") 14 3, auto !important;
-    cursor: image-set(url("/kn-cursor.png?v=2") 1x, url("/kn-cursor@2x.png?v=2") 2x) 14 3, auto !important;
+    cursor: url("/kn-cursor.png?v=3") 6 5, auto !important;
+    cursor: image-set(url("/kn-cursor.png?v=3") 1x, url("/kn-cursor@2x.png?v=3") 2x) 6 5, auto !important;
   }
 }
 ::selection { background: var(--red); color: var(--white); }

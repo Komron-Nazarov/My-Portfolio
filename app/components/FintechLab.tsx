@@ -192,6 +192,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   return (
     <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight} onPointerLeave={resetLight}>
       <div className="lab-light" aria-hidden="true"><span /><span /></div>
+      <div className="lab-backdrop-hotspot" aria-hidden="true" />
       <div className="lab-orbit" aria-hidden="true" />
       <figure className="studio-portrait" onPointerMove={movePortraitLight}>
         <div className="studio-portrait-image">
@@ -244,7 +245,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
               </div>}
               {app === "bank" && <>
                 <header className="lab-top">
-                  <div className="lab-mark" aria-hidden="true">K</div>
+                  <Image className="lab-mark" src="/logo-kn.jpg" alt="" width={40} height={40} />
                   <div><h2>{t.title}</h2><p>{t.demo}</p></div>
                 </header>
                 <div className="lab-body" key={screen}>

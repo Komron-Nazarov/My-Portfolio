@@ -12,6 +12,7 @@ import Footer from "./components/Footer";
 
 const siteUrl = "https://kn-portfolio-one.vercel.app";
 const plexCondensed = localFont({ src: "../public/IBMPlexSansCondensed-Bold.ttf", weight: "700", variable: "--font-studio-display", display: "swap", preload: false });
+const tektur = localFont({ src: "../public/Tektur-variable.ttf", weight: "400 900", variable: "--font-studio-cyrillic", display: "swap", preload: false });
 const geologica = localFont({ src: "../public/Geologica-variable.ttf", weight: "100 900", variable: "--font-geologica", display: "swap" });
 
 export const metadata: Metadata = {
@@ -65,7 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const person = { ...jsonLd, name: names.en, jobTitle: content.locales.en.role, email: contact.email, sameAs: [contact.github, contact.linkedin, contact.telegram, contact.instagram].filter(Boolean) };
   return (
     <html lang="en">
-      <body className={`${geologica.variable} ${plexCondensed.variable}`}>
+      <body className={`${geologica.variable} ${plexCondensed.variable} ${tektur.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
         <Navbar names={names} />
         <main id="main-content" tabIndex={-1}>{children}</main>

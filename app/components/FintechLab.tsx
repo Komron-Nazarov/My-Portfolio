@@ -7,9 +7,9 @@ import { useImperativeHandle, useRef, useState, type PointerEvent, type Ref } fr
 import type { Lang } from "@/src/hooks/useLang";
 
 const copy = {
-  en: { title: "FinTech lab", demo: "Simulation · demo data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo", trace: "Execution trace", waiting: "Ready for a transfer", editing: "Enter a test amount", validate: "Validate transfer", debit: "Update balance", record: "Record activity", done: "Done", blocked: "Blocked" },
-  ru: { title: "Финтех-лаборатория", demo: "Симуляция · демоданные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо", trace: "Ход операции", waiting: "Ожидает перевода", editing: "Введите тестовую сумму", validate: "Проверка перевода", debit: "Обновление баланса", record: "Запись в историю", done: "Выполнено", blocked: "Остановлено" },
-  tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш", trace: "Ҷараёни амалиёт", waiting: "Интизори интиқол", editing: "Маблағи озмоиширо ворид кунед", validate: "Санҷиши интиқол", debit: "Навсозии бақия", record: "Сабт дар таърих", done: "Иҷро шуд", blocked: "Қатъ шуд" },
+  en: { title: "FinTech lab", demo: "Simulation · demo data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo" },
+  ru: { title: "Финтех-лаборатория", demo: "Симуляция · демоданные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо" },
+  tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш" },
 } as const;
 
 const launcherCopy = {
@@ -17,17 +17,70 @@ const launcherCopy = {
   ru: { home: "Домашний экран", bank: "Банк", work: "Проекты", profile: "Профиль", sleep: "Заблокировать экран", wake: "Включить экран", resume: "Открыть CV", all: "Все проекты" },
   tj: { home: "Экрани асосӣ", bank: "Бонк", work: "Лоиҳаҳо", profile: "Маълумоти касбӣ", sleep: "Қулф кардани экран", wake: "Фаъол кардани экран", resume: "Кушодани ҳолнома", all: "Ҳамаи лоиҳаҳо" },
 };
+const phoneGuide = {
+  en: {
+    title: "Phone guide",
+    home: "Home",
+    profile: "Profile",
+    locked: "Lock screen",
+    hints: {
+      locked: "Press the side button to wake the phone.",
+      home: "Tap an app icon to open the bank, projects, or profile.",
+      overview: "Open Transfer to try a payment. Use the bottom bar to switch bank screens.",
+      transfer: "Enter an amount in TJS and send a simulated transfer.",
+      receipt: "Open Activity to see the payment, or start a new transfer.",
+      activity: "Review your demo payments. Reset the demo here to start over.",
+      work: "Open a project to read its case study. The home bar returns to your apps.",
+      profile: "Browse the professional profile or open the CV. Use the home bar to switch apps.",
+    },
+  },
+  ru: {
+    title: "Карта телефона",
+    home: "Главная",
+    profile: "Профиль",
+    locked: "Экран блокировки",
+    hints: {
+      locked: "Нажмите боковую кнопку, чтобы включить экран.",
+      home: "Нажмите на иконку, чтобы открыть банк, проекты или профиль.",
+      overview: "Чтобы испытать демо, откройте вкладку «Перевод» на телефоне.",
+      transfer: "Введите сумму в TJS и отправьте тестовый перевод.",
+      receipt: "Перевод появится в «Истории». Здесь же можно начать новый.",
+      activity: "Здесь видны тестовые операции. Сброс вернёт исходный баланс.",
+      work: "Откройте проект, чтобы прочитать кейс. Нижняя полоска вернёт к приложениям.",
+      profile: "Откройте профиль или CV. Нижняя полоска вернёт к приложениям.",
+    },
+  },
+  tj: {
+    title: "Харитаи телефон",
+    home: "Асосӣ",
+    profile: "Профил",
+    locked: "Экрани қулф",
+    hints: {
+      locked: "Барои фаъол кардани экран тугмаи паҳлӯиро пахш кунед.",
+      home: "Барои кушодани бонк, лоиҳаҳо ё профил нишонаи барномаро пахш кунед.",
+      overview: "Барои санҷидани намоиш бахши «Интиқол»-ро дар телефон кушоед.",
+      transfer: "Маблағро бо TJS ворид кунед ва интиқоли озмоиширо анҷом диҳед.",
+      receipt: "Интиқол дар «Таърих» пайдо мешавад. Метавонед интиқоли нав оғоз кунед.",
+      activity: "Амалиётҳои озмоишӣ дар ин ҷо ҳастанд. Бозсозӣ бақияи аввалияро бармегардонад.",
+      work: "Барои хондани шарҳи техникӣ лоиҳаро кушоед. Хати поён ба барномаҳо бармегардонад.",
+      profile: "Профил ё CV-ро кушоед. Хати поён ба барномаҳо бармегардонад.",
+    },
+  },
+} as const;
+
 type App = "home" | "bank" | "work" | "profile";
 
 type Screen = "overview" | "transfer" | "activity";
 type Result = { kind: "complete"; amount: number } | { kind: "declined" | "invalid" };
 const reducedMotion = "(prefers-reduced-motion: reduce)";
 const openingBalance = 248000;
+const appKeys: App[] = ["home", "bank", "work", "profile"];
 const screenKeys: Screen[] = ["overview", "transfer", "activity"];
 
 export default function FintechLab({ lang, portrait, portraitAlt, role, projects, startRef }: { lang: Lang; portrait: string; portraitAlt: string; role: string; projects: Project[]; startRef: Ref<() => void> }) {
   const t = copy[lang];
   const labels = launcherCopy[lang];
+  const guide = phoneGuide[lang];
   const [app, setApp] = useState<App>("bank");
   const [locked, setLocked] = useState(false);
   const [frontFacing, setFrontFacing] = useState(false);
@@ -35,7 +88,6 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   const [amount, setAmount] = useState("125");
   const [transfers, setTransfers] = useState<number[]>([]);
   const [result, setResult] = useState<Result | null>(null);
-  const [trace, setTrace] = useState<Result["kind"] | null>(null);
   const device = useRef<HTMLDivElement>(null);
   const balance = openingBalance - transfers.reduce((total, value) => total + value, 0);
   const number = new Intl.NumberFormat(lang === "tj" ? "tg" : lang, {
@@ -43,17 +95,14 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     maximumFractionDigits: 2,
   });
   const money = (cents: number) => number.format(cents / 100);
-  const awaitingAmount = !locked && app === "bank" && screen === "transfer" && !trace;
-  const traceStatus = trace ? t[trace] : awaitingAmount ? t.editing : t.waiting;
-  const traceMode = trace ? (trace === "complete" ? "done" : "blocked") : awaitingAmount ? "active" : "idle";
+  const appLabels = { home: guide.home, bank: labels.bank, work: labels.work, profile: guide.profile };
+  const location = locked ? guide.locked : app === "bank" ? `${labels.bank} / ${t[screen]}` : appLabels[app];
+  const hintKey = locked ? "locked" : app !== "bank" ? app : result?.kind === "complete" ? "receipt" : screen;
 
   function changeScreen(next: Screen) {
     setScreen(next);
     setResult(null);
-    if (next === "transfer") {
-      setTrace(null);
-      focusControl("#lab-amount");
-    }
+    if (next === "transfer") focusControl("#lab-amount");
   }
 
   function focusControl(selector: string) {
@@ -66,23 +115,19 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
     const cents = Math.round(Number(value) * 100);
     if (!/^\d+(?:\.\d{1,2})?$/.test(value) || !Number.isSafeInteger(cents) || cents <= 0) {
       setResult({ kind: "invalid" });
-      setTrace("invalid");
       return;
     }
     if (cents > balance) {
       setResult({ kind: "declined" });
-      setTrace("declined");
       return;
     }
     setTransfers((previous) => [cents, ...previous]);
     setResult({ kind: "complete", amount: cents });
-    setTrace("complete");
     focusControl(".lab-receipt [role=status]");
   }
 
   function reset() {
     setTransfers([]);
-    setTrace(null);
     setAmount("125");
     changeScreen("overview");
     focusControl(".lab-controls button[aria-pressed=true]");
@@ -228,7 +273,6 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
                         <input id="lab-amount" value={amount} inputMode="decimal" maxLength={12} onChange={(event) => {
                           setAmount(event.target.value);
                           setResult(null);
-                          setTrace(null);
                         }} />
                         {result && <p className="lab-error" role="alert">{t[result.kind]}</p>}
                         <button className="lab-primary" type="submit">{t.send}</button>
@@ -252,20 +296,17 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
           )}
         </div>
       </div>
-      <aside className="lab-trace" aria-labelledby="lab-trace-title" data-mode={traceMode}>
-        <h3 id="lab-trace-title">{t.trace}</h3>
-        <p className="lab-trace-status">{traceStatus}</p>
-        <ol>
-          {[t.validate, t.debit, t.record].map((step, index) => {
-            const phase = trace === "complete" ? "done" : index !== 0 ? "idle" : trace ? "blocked" : awaitingAmount ? "active" : "idle";
-            return (
-              <li key={step} data-phase={phase}>
-                <span className="lab-trace-step" aria-hidden="true">{phase === "done" ? "✓" : phase === "blocked" ? "×" : index + 1}</span>
-                {step}{(phase === "done" || phase === "blocked") && <span className="sr-only"> — {t[phase]}</span>}
-              </li>
-            );
-          })}
-        </ol>
+      <aside className="lab-guide" aria-labelledby="lab-guide-title">
+        <h3 id="lab-guide-title">{guide.title}</h3>
+        <ul className="lab-guide-rail" role="list">
+          {appKeys.map((item) => (
+            <li key={item} aria-current={!locked && app === item ? "location" : undefined}>{appLabels[item]}</li>
+          ))}
+        </ul>
+        <div className="lab-guide-context" aria-live="polite">
+          <p className="lab-guide-location">{location}</p>
+          <p className="lab-guide-hint">{guide.hints[hintKey]}</p>
+        </div>
       </aside>
     </section>
   );

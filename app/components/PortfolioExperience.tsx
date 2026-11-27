@@ -12,9 +12,9 @@ import FintechLab from "./FintechLab";
 import WorkShowcase from "./WorkShowcase";
 
 const copy = {
-  en: { lab: "Try the lab", explore: "Explore projects", about: "Technology & Public Administration", expertise: "Expertise" },
-  ru: { lab: "Попробовать демо", explore: "Смотреть проекты", about: "Технологии и государственное управление", expertise: "Специализация" },
-  tj: { lab: "Санҷидани намоиш", explore: "Дидани лоиҳаҳо", about: "Технология ва идоракунии давлатӣ", expertise: "Самтҳои кор" },
+  en: { lab: "Try the lab", explore: "Explore projects", about: "About me", expertise: "Expertise" },
+  ru: { lab: "Попробовать демо", explore: "Смотреть проекты", about: "Обо мне", expertise: "Специализация" },
+  tj: { lab: "Санҷидани намоиш", explore: "Дидани лоиҳаҳо", about: "Дар бораи ман", expertise: "Самтҳои кор" },
 };
 
 function lightHero(event: PointerEvent<HTMLDivElement>) {

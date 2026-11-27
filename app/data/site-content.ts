@@ -17,7 +17,7 @@ const writing = {
   en: {
     tagline: "iOS · FinTech · Web · AI & Automation",
     heroIntro: "I build software and connect engineering decisions with product needs and business processes.",
-    about: "Studying public administration helps me understand how teams use the software I build. I want complex operations to be easier to follow through clear interfaces and reliable workflows.",
+    about: "Studying public administration helps me understand how teams use the software I build. I want complex operations to be easier to follow through clear interfaces and reliable workflows.\n\nI hold the Candidate for Master of Sports rank in Kyokushin karate. During my school years, I earned 13 medals in competition, including silver at a national K-1 tournament.",
     cvSummary: "Software developer with experience in iOS, financial technology, API integration and business process automation.",
     contactIntro: "Get in touch about iOS, FinTech and software projects.",
     expertise: [
@@ -29,7 +29,7 @@ const writing = {
   ru: {
     tagline: "iOS · Финтех · Веб · ИИ и автоматизация",
     heroIntro: "Создаю программное обеспечение и связываю инженерные решения с задачами продукта и рабочими процессами.",
-    about: "Изучаю государственное управление, чтобы лучше понимать, как команды используют программное обеспечение. Мне интересно упрощать сложные операции с помощью понятных интерфейсов и надёжных рабочих процессов.",
+    about: "Изучаю государственное управление, чтобы лучше понимать, как команды используют программное обеспечение. Мне интересно упрощать сложные операции с помощью понятных интерфейсов и надёжных рабочих процессов.\n\nЯ кандидат в мастера спорта по киокушинкай карате. За школьные годы завоевал 13 медалей, в том числе серебро на республиканских соревнованиях по К-1.",
     cvSummary: "Разработчик ПО с опытом в iOS, финтехе, интеграции API и автоматизации бизнес-процессов.",
     contactIntro: "Свяжитесь со мной, чтобы обсудить iOS, финтех и разработку ПО.",
     expertise: [
@@ -41,7 +41,7 @@ const writing = {
   tj: {
     tagline: "iOS · Финтех · Веб · Зеҳни сунъӣ ва автоматикунонӣ",
     heroIntro: "Нармафзор месозам ва қарорҳои муҳандисиро ба ниёзҳои маҳсулот ва равандҳои корӣ мепайвандам.",
-    about: "Идоракунии давлатиро меомӯзам, то беҳтар фаҳмам, ки гурӯҳҳо нармафзорро чӣ гуна истифода мекунанд. Ба содда кардани амалиёти мураккаб тавассути интерфейсҳои фаҳмо ва равандҳои боэътимод таваҷҷуҳ дорам.",
+    about: "Идоракунии давлатиро меомӯзам, то беҳтар фаҳмам, ки гурӯҳҳо нармафзорро чӣ гуна истифода мекунанд. Ба содда кардани амалиёти мураккаб тавассути интерфейсҳои фаҳмо ва равандҳои боэътимод таваҷҷуҳ дорам.\n\nМан номзад ба устоди варзиш дар каратэи киокушинкай ҳастам. Дар солҳои мактабӣ 13 медал ба даст овардам, аз ҷумла медали нуқра дар мусобиқаи ҷумҳуриявии К-1.",
     cvSummary: "Таҳиягари нармафзор бо таҷрибаи iOS, финтех, ҳамгироии API ва автоматикунонии равандҳои корӣ.",
     contactIntro: "Барои суҳбат дар бораи iOS, финтех ва таҳияи нармафзор бо ман дар тамос шавед.",
     expertise: [

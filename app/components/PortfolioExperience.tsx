@@ -26,7 +26,11 @@ function lightHero(event: PointerEvent<HTMLDivElement>) {
   hero.style.setProperty("--studio-glow", String(intensity));
 }
 
-export default function PortfolioExperience({ projectItems, content }: { projectItems: Project[]; content: SiteContent }) {
+export default function PortfolioExperience({ projectItems, content, iosCaseAvailable }: {
+  projectItems: Project[];
+  content: SiteContent;
+  iosCaseAvailable: boolean;
+}) {
   const { lang } = useLang();
   const startDemo = useRef<() => void>(null);
   const t = copy[lang];
@@ -94,7 +98,7 @@ export default function PortfolioExperience({ projectItems, content }: { project
         </div>
       </section>
 
-      <EngineeringTimeline lang={lang} entries={p.entries} />
+      <EngineeringTimeline lang={lang} entries={p.entries} iosCaseAvailable={iosCaseAvailable} />
       <ContactSection lang={lang} intro={p.contactIntro} contacts={content.contacts} />
     </div>
   );

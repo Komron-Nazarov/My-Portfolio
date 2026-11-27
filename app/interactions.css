@@ -43,8 +43,6 @@
 }
 .studio-disclosure > summary::after { rotate: 90deg; transition: scale .24s ease; }
 .studio-disclosure[open] > summary::after { scale: 0 1; }
-.kn-timeline-list .studio-disclosure > summary::before,
-.kn-timeline-list .studio-disclosure > summary::after { inset: 1.2rem 1rem auto auto; }
 .studio-expertise summary strong { font-family: var(--studio-display); font-size: clamp(1.6rem, 3.25vw, 2.5rem); line-height: 1; overflow-wrap: anywhere; }
 .studio-expertise-detail p { padding-top: .8rem; margin-bottom: .75rem; }
 .studio-disclosure { overflow-wrap: anywhere; }
@@ -76,10 +74,6 @@
   }
 }
 .studio-home .studio-expertise:is(:focus-within,:has(details[open])) { border-color: var(--red); box-shadow: inset 0 7px 25px -18px #e5091499; }
-.studio-home .kn-timeline-list details { transition: background .28s ease, box-shadow .28s ease; }
-.studio-home .kn-timeline-list details:is(:hover,:focus-within) { background: #202020; }
-.studio-home .kn-timeline-list details[open] { box-shadow: inset 3px 0 var(--red); }
-.studio-home .kn-timeline-list > li:has(details[open])::before { box-shadow: 0 0 0 4px #e5091433; }
 .explorer-card { transition: border-color .25s ease, transform .25s ease; }
 .project-cover img, .studio-profile-hero figure img { transition: transform .4s cubic-bezier(.2,.8,.25,1); }
 .kn-case-body section { border-left: 2px solid transparent; padding-left: .8rem; transition: border-color .25s ease; }
@@ -133,7 +127,7 @@
   .studio-profile-hero figure { max-width: 23rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kn-burger i, .kn-header *, .kn-footer a, .kn-action, .kn-profile-links a, .studio-expertise, .studio-home .kn-timeline-list details, .explorer-card, .project-cover img, .studio-profile-hero figure img { transition: none; }
+  .kn-burger i, .kn-header *, .kn-footer a, .kn-action, .kn-profile-links a, .studio-expertise, .explorer-card, .project-cover img, .studio-profile-hero figure img { transition: none; }
   .studio-disclosure > summary::after, .studio-expertise .kn-tags li { transition: none; }
   .kn-action:hover, .explorer-card:hover, .explorer-card:hover img, .studio-profile-hero figure:hover img { transform: none; }
 }

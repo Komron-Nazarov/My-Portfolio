@@ -21,7 +21,7 @@ test("home retains its public anchors and timeline", async () => {
   for (const id of ["work", "about", "system", "journey", "contact"]) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
-  assert.match(html, /Since 2023/);
+  assert.match(html, /From 2023/);
   assert.match(html, /Innovation Capital/);
 });
 

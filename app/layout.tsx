@@ -18,7 +18,7 @@ const geologica = localFont({ src: "../public/Geologica-variable.ttf", weight: "
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Komron Nazarov — Software Developer · FinTech", template: "%s — Komron Nazarov" },
-  description: "Komron Nazarov, software developer in Dushanbe focused on iOS and FinTech. Explore engineering case studies, experience and résumé.",
+  description: "Komron Nazarov, software developer in Dushanbe focused on iOS and FinTech. Explore engineering case studies, experience and resume.",
   applicationName: "Komron Nazarov Portfolio",
   authors: [{ name: "Komron Nazarov", url: siteUrl }],
   creator: "Komron Nazarov",

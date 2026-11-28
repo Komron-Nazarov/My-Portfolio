@@ -1,1 +1,1 @@
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://kn-portfolio-one.vercel.app";
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://komron-kn.vercel.app";

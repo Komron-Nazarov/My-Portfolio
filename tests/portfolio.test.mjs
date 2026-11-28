@@ -60,7 +60,7 @@ test("profile, résumé and sitemap have working direct routes", async () => {
   assert.match(await page("/cv"), /Print or save as PDF/);
   const sitemap = await (await request("/sitemap.xml")).text();
   for (const path of ["/profile", "/cv", "/projects/ios-fintech"]) {
-    assert.ok(sitemap.includes(`https://kn-portfolio-one.vercel.app${path}</loc>`));
+    assert.ok(sitemap.includes(`${process.env.NEXT_PUBLIC_SITE_URL || "https://komron-kn.vercel.app"}${path}</loc>`));
   }
 });
 

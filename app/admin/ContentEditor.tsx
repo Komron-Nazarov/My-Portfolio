@@ -3,14 +3,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { adminText } from "./copy";
 import { useLang, type Lang } from "@/src/hooks/useLang";
-import { contentLanguages, milestoneKinds, parseSiteContent, type LocalContent, type SiteContent } from "../data/site-content";
+import { contentLanguages, getResume, milestoneKinds, parseSiteContent, type LocalContent, type SiteContent } from "../data/site-content";
+import ResumeEditor from "./ResumeEditor";
 
-export type EditorSection = "Profile & CV" | "Journey & Education" | "Specializations" | "Contacts";
+export type EditorSection = "Profile & CV" | "Resume" | "Journey & Education" | "Specializations" | "Contacts";
 type Snapshot = { content: SiteContent; revision: number };
 const profileFields = [
   ["name", "Full name"], ["role", "Professional title"], ["location", "Location"],
   ["tagline", "Hero specialty line"], ["heroIntro", "Hero introduction"],
-  ["about", "About section"], ["summary", "Professional profile introduction"], ["cvSummary", "CV summary"],
+  ["about", "About section"], ["summary", "Professional profile introduction"],
 ] as const;
 const contactFields = [["email", "Email address"], ["github", "GitHub URL"], ["linkedin", "LinkedIn URL"], ["telegram", "Telegram URL"], ["instagram", "Instagram URL"]] as const;
 
@@ -23,6 +24,7 @@ export default function ContentEditor({ section }: { section: EditorSection }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [photoUploads, setPhotoUploads] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -59,7 +61,7 @@ export default function ContentEditor({ section }: { section: EditorSection }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!snapshot || busy) return;
+    if (!snapshot || busy || photoUploads > 0) return;
     setError("");
     setNotice("");
     setBusy(true);
@@ -103,12 +105,17 @@ export default function ContentEditor({ section }: { section: EditorSection }) {
         <div className="admin-lang" role="group" aria-label={t("Content language")}>
           {contentLanguages.map((item) => <button key={item} type="button" aria-pressed={lang === item} onClick={() => setLang(item)}>{item.toUpperCase()}</button>)}
         </div>
-        <div><button type="button" onClick={refresh} disabled={busy}>{t("Reload")}</button><button type="submit" className="admin-primary" disabled={busy || !dirty}>{busy ? t("Publishing…") : t("Publish changes")}</button></div>
+        <div><button type="button" onClick={refresh} disabled={busy || photoUploads > 0}>{t("Reload")}</button><button type="submit" className="admin-primary" disabled={busy || photoUploads > 0 || !dirty}>{busy ? t("Publishing…") : t("Publish changes")}</button></div>
       </div>
       <p role="status">{t(notice || (dirty ? "Unsaved changes" : ""))}</p>
       {error && <p className="admin-editor-error" role="alert">{t(error)}</p>}
 
       <fieldset disabled={busy}>
+        {section === "Resume" && (
+          <ResumeEditor key={lang} content={content} lang={lang} interfaceLang={interfaceLang}
+            onChange={(change) => updateLocale((old) => ({ ...old, resume: change(getResume(old, lang)) }))}
+            onUploadActivity={(delta) => setPhotoUploads((value) => value + delta)} />
+        )}
         {section === "Profile & CV" && <>
           <label>{t("Portrait URL or local path")}<input value={content.portrait} onChange={(event) => {
             const portrait = event.target.value;

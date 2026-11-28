@@ -196,10 +196,10 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   return (
     <section className="lab-stage" aria-label={t.title} onPointerMove={moveLight} onPointerLeave={resetLight}>
       <div className="lab-light" aria-hidden="true"><span /><span /></div>
-      <div className="lab-orbit" aria-hidden="true" />
+      <div className="lab-orbit" aria-hidden="true"><span /></div>
       <figure className="studio-portrait" onPointerMove={movePortraitLight}>
         <div className="studio-portrait-image">
-          <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 760px) 92vw, (max-width: 1040px) 50vw, 34vw" preload />
+          <Image src={portrait} alt={portraitAlt} fill unoptimized={portrait.startsWith("https:")} sizes="(max-width: 450px) 80vw, (max-width: 680px) 368px, (max-width: 1040px) 52vw, 34vw" preload />
         </div>
       </figure>
       <div id="lab" className="lab-device" data-view={frontFacing ? "front" : "angled"} ref={device} tabIndex={-1}

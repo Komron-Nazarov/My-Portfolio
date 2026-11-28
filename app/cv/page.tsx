@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default async function ResumePage() {
-  return <ResumeDocument content={await getSiteContent()} />;
+  return <ResumeDocument content={await getSiteContent(true)} />;
 }

@@ -11,7 +11,7 @@ import AdminLanguageSwitch from "../components/AdminLanguageSwitch";
 import { useLang } from "@/src/hooks/useLang";
 import { adminText } from "./copy";
 
-const sections = ["Projects", "Profile & CV", "Journey & Education", "Specializations", "Contacts"] as const;
+const sections = ["Projects", "Profile & CV", "Resume", "Journey & Education", "Specializations", "Contacts"] as const;
 type Section = typeof sections[number];
 
 export default function AdminPage() {

@@ -568,7 +568,8 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
 .legal-document {
   max-width: 53rem;
   margin-inline: auto;
-  padding: clamp(2.6rem, 6vw, 5.5rem) clamp(1.2rem, 4vw, 2.5rem);
+  padding-inline: clamp(1.2rem, 4vw, 2.5rem);
+  padding-block: calc(var(--kn-header) + clamp(2rem, 4vw, 4rem)) clamp(2.6rem, 6vw, 5.5rem);
 }
 .legal-document h1 {
   font: 700 clamp(2.5rem, 7.2vw, 5.6rem)/.95 var(--studio-display);

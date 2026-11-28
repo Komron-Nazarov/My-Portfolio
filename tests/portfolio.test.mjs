@@ -118,3 +118,36 @@ test("the content editor API is private and enforces the request boundary", asyn
   const wrongType = await request("/api/admin/content", { method: "PUT", body: "content" });
   assert.equal(wrongType.status, 415);
 });
+
+test("public pages use a fresh CSP nonce and serve the legal pages", async () => {
+  const nonces = [];
+  for (const [path, title] of [["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/login", "Admin access"]]) {
+    const response = await request(path);
+    assert.equal(response.status, 200);
+    const policy = response.headers.get("content-security-policy");
+    assert.match(policy, /frame-ancestors 'none'/);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    const scriptPolicy = policy.match(/script-src[^;]+/)[0];
+    assert.doesNotMatch(scriptPolicy, /unsafe-inline|unsafe-eval/);
+    const nonce = scriptPolicy.match(/'nonce-([^']+)'/)[1];
+    nonces.push(nonce);
+    const html = await response.text();
+    assert.ok(html.includes(title));
+    for (const script of html.matchAll(/<script\b[^>]*>/g)) {
+      assert.ok(script[0].includes(`nonce="${nonce}"`), path);
+    }
+  }
+  assert.equal(new Set(nonces).size, nonces.length);
+});
+
+test("activity and deletion endpoints enforce administrator access", async () => {
+  const activity = await request("/api/admin/activity");
+  assert.ok([401, 503].includes(activity.status));
+  assert.equal(activity.headers.get("cache-control"), "private, no-store");
+  const deletion = await request("/api/admin/projects/1", { method: "DELETE" });
+  assert.ok([401, 503].includes(deletion.status));
+  const foreign = await request("/api/admin/projects/1", {
+    method: "DELETE", headers: { Origin: "https://example.com" },
+  });
+  assert.equal(foreign.status, 403);
+});

@@ -37,9 +37,12 @@ export async function POST(req: Request) {
   if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) return Response.json({ error: "Request is too large." }, { status: 413 });
   if (!isSameOriginRequest(req)) return Response.json({ error: "Origin is not allowed." }, { status: 403 });
 
-  const clientKey = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const clientAddress = req.headers.get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-forwarded-for");
+  const clientKey = clientAddress?.split(",")[0]?.trim() || "unknown";
   if (!withinRateLimit(clientKey, Date.now())) {
-    return Response.json({ error: "Too many requests. Try again later." }, { status: 429 });
+    return Response.json({ error: "Too many requests. Try again later." }, {
+      status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000), "Cache-Control": "no-store" },
+    });
   }
 
   let body: Record<string, unknown>;

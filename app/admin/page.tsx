@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import ContentEditor, { type EditorSection } from "./ContentEditor";
+import Activity from "./Activity";
 import ProjectsEditor from "./ProjectsEditor";
 import AdminLanguageSwitch from "../components/AdminLanguageSwitch";
 import { useLang } from "@/src/hooks/useLang";
 import { adminText } from "./copy";
 
-const sections = ["Projects", "Profile & CV", "Resume", "Journey & Education", "Specializations", "Contacts"] as const;
+const sections = ["Projects", "Profile & CV", "Resume", "Journey & Education", "Specializations", "Contacts", "Activity"] as const;
 type Section = typeof sections[number];
 
 export default function AdminPage() {
@@ -33,7 +34,7 @@ export default function AdminPage() {
 
   function select(value: Section) {
     setSection(value);
-    if (value !== "Projects") setContentSection(value);
+    if (value !== "Projects" && value !== "Activity") setContentSection(value);
   }
 
   return (
@@ -50,7 +51,8 @@ export default function AdminPage() {
         <header className="admin-top"><h1>{t(section)}</h1><AdminLanguageSwitch /></header>
         {error && <p className="admin-editor-error" role="alert">{t(error)}</p>}
         <div hidden={section !== "Projects"}><ProjectsEditor /></div>
-        <div hidden={section === "Projects"}><ContentEditor section={contentSection} /></div>
+        <div hidden={section === "Projects" || section === "Activity"}><ContentEditor section={contentSection} /></div>
+        {section === "Activity" && <Activity />}
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
 import type { SiteContent } from "../data/site-content";
@@ -10,17 +11,17 @@ const copy = {
   en: {
     title: "Contact", headline: "Let’s talk", form: "Write a message", name: "Name", email: "Your email",
     message: "Message", send: "Send message", sending: "Sending…", sent: "Message sent.",
-    failed: "Couldn’t send your message. Your draft is still here.", alternative: "Open draft in email",
+    failed: "Couldn’t send your message. Your draft is still here.", alternative: "Open draft in email", privacy: "How your message is handled",
   },
   ru: {
     title: "Контакты", headline: "На связи", form: "Написать через сайт", name: "Имя", email: "Твоя почта",
     message: "Сообщение", send: "Отправить сообщение", sending: "Отправляем…", sent: "Сообщение отправлено.",
-    failed: "Сообщение не отправилось. Черновик сохранён в форме.", alternative: "Открыть черновик в почте",
+    failed: "Сообщение не отправилось. Черновик сохранён в форме.", alternative: "Открыть черновик в почте", privacy: "Как обрабатываются сообщения",
   },
   tj: {
     title: "Тамос", headline: "Дар тамос", form: "Навиштан аз сомона", name: "Ном", email: "Почтаи шумо",
     message: "Паём", send: "Фиристодани паём", sending: "Паём фиристода мешавад…", sent: "Паём фиристода шуд.",
-    failed: "Паём фиристода нашуд. Пешнавис дар форма боқӣ монд.", alternative: "Кушодани пешнавис дар почта",
+    failed: "Паём фиристода нашуд. Пешнавис дар форма боқӣ монд.", alternative: "Кушодани пешнавис дар почта", privacy: "Паёмҳо чӣ гуна коркард мешаванд",
   },
 };
 const messageLimit = 3000;
@@ -82,6 +83,7 @@ export default function ContactSection({ lang, intro, contacts, page = false }: 
           const name = String(draft.get("name") ?? "").trim();
           event.currentTarget.href = `${contacts.email}?subject=${encodeURIComponent(t.title)}&body=${encodeURIComponent([text, name].filter(Boolean).join("\n\n"))}`;
         }}>{t.alternative} <span aria-hidden="true">↗</span></a>}
+        <Link className="contact-form-privacy" href="/privacy">{t.privacy}</Link>
       </div>
     </form>
   );

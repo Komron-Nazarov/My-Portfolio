@@ -1,281 +1,41 @@
-"use client";
+import LegalDocument from "../components/LegalDocument";
 
-import { motion } from "framer-motion";
-import { useLang } from "@/src/hooks/useLang";
+const copy = {
+  en: {
+    title: "Terms of Use",
+    intro: "KN Portfolio is Komron Nazarov’s personal portfolio. It describes my experience and shows public examples of my work.",
+    sections: [
+      ["Portfolio and simulations", "The FinTech lab uses sample data and makes no real payments or transfers. Project descriptions are for information only and do not constitute financial advice or an offer of banking services."],
+      ["Rights and licenses", "The license in each linked repository governs use of its code. Third-party names, logos and materials belong to their respective owners. For reuse of original portfolio text, photographs or artwork beyond what the law permits, ask for permission."],
+      ["Acceptable use", "Use the site and contact form lawfully. Avoid spam, impersonation, unauthorized access to restricted areas and interference with the site or its services."],
+      ["External services and availability", "Third-party links are provided for reference and are subject to the destination’s terms. Portfolio content and demos may change or be temporarily unavailable. Mandatory rights under applicable law still apply."],
+      ["Reporting a problem", "If you spot an error, material that may infringe your rights, or a security issue, email me privately using the link below. Send only the information necessary to explain the issue."],
+    ],
+  },
+  ru: {
+    title: "Условия использования",
+    intro: "KN Portfolio — личное портфолио Комрона Назарова с описанием опыта и публичными примерами работ.",
+    sections: [
+      ["Портфолио и симуляции", "Финтех-лаборатория использует демонстрационные данные. Реальные платежи и переводы в ней не выполняются. Описания проектов носят информационный характер и не являются финансовой рекомендацией или предложением банковских услуг."],
+      ["Права и лицензии", "Использование кода регулируется лицензией соответствующего репозитория. Названия, логотипы и материалы третьих лиц принадлежат их правообладателям. Для использования авторских текстов, фотографий или оформления портфолио за пределами разрешённого законом нужно согласие."],
+      ["Правила использования", "Пользуйтесь сайтом и формой связи законно. Запрещены спам, выдача себя за другое лицо, доступ к закрытым разделам без разрешения и вмешательство в работу сайта или его сервисов."],
+      ["Внешние ресурсы и доступность", "На сторонних ресурсах действуют их собственные условия. Материалы портфолио и демонстрации могут обновляться или быть временно недоступными. Обязательные права, предусмотренные применимым законодательством, сохраняются."],
+      ["Как сообщить о проблеме", "Если вы заметили ошибку, возможное нарушение ваших прав или проблему с безопасностью, напишите мне лично по ссылке ниже. Укажите только сведения, необходимые для описания проблемы."],
+    ],
+  },
+  tj: {
+    title: "Шартҳои истифода",
+    intro: "KN Portfolio портфолиои шахсии Комрон Назаров аст, ки таҷриба ва намунаҳои дастраси корро нишон медиҳад.",
+    sections: [
+      ["Портфолио ва симулятсияҳо", "Озмоишгоҳи финтех маълумоти намунавиро истифода мебарад ва пардохт ё интиқоли воқеиро анҷом намедиҳад. Тавсифи лоиҳаҳо хусусияти иттилоотӣ дорад ва машварати молиявӣ ё пешниҳоди хидмати бонкӣ нест."],
+      ["Ҳуқуқҳо ва иҷозатномаҳо", "Истифодаи рамзи барномавӣ аз рӯи иҷозатномаи анбори дахлдор танзим мешавад. Номҳо, нишонҳо ва маводи шахсони сеюм ба соҳибони ҳуқуқ тааллуқ доранд. Барои истифодаи матнҳо, аксҳо ё тарҳи аслии портфолио берун аз ҳудуди иҷозатдодаи қонун розигӣ лозим аст."],
+      ["Қоидаҳои истифода", "Сомона ва шакли тамосро мувофиқи қонун истифода баред. Спам, худро шахси дигар муаррифӣ кардан, дастрасии беиҷозат ба бахшҳои пӯшида ва халал расондан ба кори сомона ё хидматҳои он манъ аст."],
+      ["Манбаъҳои беруна ва дастрасӣ", "Манбаъҳои беруна шартҳои худро доранд. Муҳтаво ва намоишҳои портфолио метавонанд нав ё муваққатан дастнорас шаванд. Ҳуқуқҳое, ки қонуни татбиқшаванда ҳатмӣ медонад, боқӣ мемонанд."],
+      ["Гузориш дар бораи мушкилот", "Агар хато, нақзи эҳтимолии ҳуқуқатон ё мушкили амниятиро бинед, аз пайванди поён ба ман мустақим нависед. Танҳо маълумоти заруриро барои шарҳи масъала бифиристед."],
+    ],
+  },
+} as const;
 
 export default function TermsContent() {
-  const { lang } = useLang();
-
-  const content =
-    lang === "tj"
-      ? {
-          eyebrow: "МАЪЛУМОТИ ҲУҚУҚӢ", title: "Шартҳои истифода", updated: "Навсозии охирин: сентябри 2026",
-          intro: "Бо истифодаи ин сайт шумо ба шартҳои дар поён овардашуда розӣ мешавед.",
-          sections: [
-            { title: "Мақсади сайт", text: "Ин сайт портфолиои касбӣ барои нишон додани лоиҳаҳо ва малакаҳо мебошад." },
-            { title: "Муҳтаво", text: "Матн, маводи визуалӣ ва дизайн бе иҷозат барои мақсадҳои тиҷоратӣ истифода шуда наметавонанд." },
-            { title: "Лоиҳаҳо ва demo", text: "Баъзе лоиҳаҳо метавонанд таҷрибавӣ ё дар ҳоли таҳия бошанд. Версияҳои demo метавонанд тағйир ёбанд." },
-            { title: "Пайвандҳои беруна", text: "Сайт метавонад ба GitHub, demo ва хидматҳои дигар пайванд дошта бошад. Барои кори онҳо масъулият надорам." },
-            { title: "Бе кафолат", text: "Маълумоти сайт барои шиносоӣ дода мешавад ва метавонад бе огоҳӣ нав шавад." },
-            { title: "Тамос", text: "Барои масъалаҳои истифодаи мавод ба komron7nazarov@gmail.com нависед." },
-          ],
-        }
-      : lang === "ru"
-      ? {
-          eyebrow: "ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ",
-          title: "Условия использования",
-          updated: "Последнее обновление: сентябрь 2026",
-          intro:
-            "Используя этот сайт, вы соглашаетесь с условиями, описанными ниже.",
-          sections: [
-            {
-              title: "Назначение сайта",
-              text:
-                "Сайт является личным профессиональным портфолио и предназначен для демонстрации проектов, навыков и опыта.",
-            },
-            {
-              title: "Контент",
-              text:
-                "Тексты, визуальные материалы, дизайн и другой контент сайта не должны копироваться или использоваться в коммерческих целях без разрешения, если иное не указано отдельно.",
-            },
-            {
-              title: "Проекты и демонстрации",
-              text:
-                "Некоторые проекты могут быть учебными, экспериментальными или находиться в разработке. Демонстрационные версии могут изменяться или быть временно недоступны.",
-            },
-            {
-              title: "Внешние ссылки",
-              text:
-                "Сайт может содержать ссылки на GitHub, демонстрационные проекты и сторонние сервисы. Я не отвечаю за содержание и работу сторонних ресурсов.",
-            },
-            {
-              title: "Отказ от гарантий",
-              text:
-                "Информация на сайте предоставляется в ознакомительных целях и может обновляться без предварительного уведомления.",
-            },
-            {
-              title: "Контакты",
-              text:
-                "По вопросам использования материалов сайта пишите на komron7nazarov@gmail.com.",
-            },
-          ],
-        }
-      : {
-          eyebrow: "LEGAL",
-          title: "Terms of Use",
-          updated: "Last updated: September 2026",
-          intro:
-            "By using this website, you agree to the terms described below.",
-          sections: [
-            {
-              title: "Purpose of this website",
-              text:
-                "This website is a personal professional portfolio intended to showcase projects, skills and experience.",
-            },
-            {
-              title: "Content",
-              text:
-                "Text, visual materials, design and other website content may not be copied or used commercially without permission unless otherwise stated.",
-            },
-            {
-              title: "Projects and demos",
-              text:
-                "Some projects may be educational, experimental or still in development. Demo versions may change or become temporarily unavailable.",
-            },
-            {
-              title: "External links",
-              text:
-                "The website may include links to GitHub, live demos and third-party services. I am not responsible for third-party content or availability.",
-            },
-            {
-              title: "No warranties",
-              text:
-                "Information on this website is provided for informational purposes and may be updated without prior notice.",
-            },
-            {
-              title: "Contact",
-              text:
-                "For questions regarding use of website materials, email komron7nazarov@gmail.com.",
-            },
-          ],
-        };
-
-  return (
-    <section
-      className="
-        relative
-        min-h-screen
-        overflow-hidden
-        bg-[#070707]
-        px-6
-        py-28
-        text-white
-        md:py-36
-      "
-    >
-      <div className="pointer-events-none absolute inset-0">
-        <div
-          className="
-            absolute
-            left-[-10%]
-            top-[12%]
-            h-[460px]
-            w-[460px]
-            rounded-full
-            bg-red-600/[0.018]
-            blur-[170px]
-          "
-        />
-
-        <div
-          className="
-            absolute
-            inset-0
-            opacity-[0.012]
-          "
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
-            backgroundSize: "84px 84px",
-          }}
-        />
-      </div>
-
-      <div className="container-main relative z-10 max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.5,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="flex items-center gap-3"
-        >
-          <span className="h-[12px] w-[2px] bg-red-600" />
-
-          <p
-            className="
-              text-xs
-              font-medium
-              uppercase
-              tracking-[0.22em]
-              text-white/35
-            "
-          >
-            {content.eyebrow}
-          </p>
-        </motion.div>
-
-        <motion.h1
-          initial={{
-            opacity: 0,
-            y: 22,
-            filter: "blur(5px)",
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-          }}
-          transition={{
-            duration: 0.7,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="
-            mt-5
-            text-4xl
-            font-semibold
-            tracking-[-0.045em]
-            md:text-6xl
-          "
-        >
-          {content.title}
-          <span className="text-red-600">.</span>
-        </motion.h1>
-
-        <p className="mt-4 text-sm text-white/30">
-          {content.updated}
-        </p>
-
-        <p
-          className="
-            mt-10
-            max-w-2xl
-            text-base
-            leading-8
-            text-white/50
-          "
-        >
-          {content.intro}
-        </p>
-
-        <div className="mt-14">
-          {content.sections.map((section, index) => (
-            <motion.section
-              key={section.title}
-              initial={{
-                opacity: 0,
-                y: 14,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              viewport={{
-                once: true,
-                margin: "-60px",
-              }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.03,
-              }}
-              className="
-                group
-                relative
-                border-t
-                border-white/[0.07]
-                py-8
-              "
-            >
-              <span
-                className="
-                  absolute
-                  left-0
-                  top-[-1px]
-                  h-[2px]
-                  w-0
-                  bg-red-600
-                  transition-all
-                  duration-500
-                  group-hover:w-12
-                "
-              />
-
-              <h2
-                className="
-                  text-lg
-                  font-medium
-                  tracking-[-0.015em]
-                  text-white/85
-                "
-              >
-                {section.title}
-              </h2>
-
-              <p
-                className="
-                  mt-3
-                  max-w-2xl
-                  leading-7
-                  text-white/42
-                "
-              >
-                {section.text}
-              </p>
-            </motion.section>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return <LegalDocument copy={copy} link={{ href: "/privacy", labels: { en: "Privacy Policy", ru: "Политика конфиденциальности", tj: "Сиёсати махфият" } }} />;
 }

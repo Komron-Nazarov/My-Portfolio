@@ -126,8 +126,8 @@ export default function ProjectsEditor() {
     setError("");
     setNotice("");
     try {
-      const { data, error } = await getSupabase().from("projects").delete().eq("id", row.id).select("id").maybeSingle();
-      if (error || !data) throw new Error("Could not delete the project.");
+      const response = await fetch(`/api/admin/projects/${row.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not delete the project.");
       setRows((previous) => previous?.filter(({ id }) => id !== row.id));
       setNotice("Project deleted.");
     } catch (cause) {

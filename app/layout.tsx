@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./kn-portfolio.css";
@@ -11,7 +12,7 @@ import Navbar from "./components/Navbar";
 import { socialLinks } from "./data/profile";
 import Footer from "./components/Footer";
 
-const siteUrl = "https://kn-portfolio-one.vercel.app";
+import { siteUrl } from "@/lib/site-url";
 const plexCondensed = localFont({ src: "../public/IBMPlexSansCondensed-Bold.ttf", weight: "700", variable: "--font-studio-display", display: "swap", preload: false });
 const tektur = localFont({ src: "../public/Tektur-variable.ttf", weight: "400 900", variable: "--font-studio-cyrillic", display: "swap", preload: false });
 const geologica = localFont({ src: "../public/Geologica-variable.ttf", weight: "100 900", variable: "--font-geologica", display: "swap" });
@@ -61,6 +62,7 @@ const jsonLd = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const content = await getSiteContent();
   const names = { en: content.locales.en.name, ru: content.locales.ru.name, tj: content.locales.tj.name };
   const contact = content.contacts;
@@ -68,7 +70,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body className={`${geologica.variable} ${plexCondensed.variable} ${tektur.variable}`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
+        <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
         <Navbar names={names} />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer names={names} />

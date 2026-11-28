@@ -1,4 +1,5 @@
 import { defaultSiteContent, parseSiteContent } from "@/app/data/site-content";
+import { notifyAdmin } from "@/lib/admin-notification";
 import { getAdminSession } from "@/lib/admin-session";
 import { readBody } from "@/lib/read-body";
 import { isSameOriginRequest } from "@/lib/same-origin";
@@ -45,6 +46,13 @@ export async function PUT(request: Request) {
     return reply({ error: error instanceof SyntaxError ? "Invalid JSON." : error instanceof Error ? error.message : "Invalid content." }, 400);
   }
 
+  const previous = revision === 0 ? null : await session.db.from("site_content")
+    .select("content").eq("id", 1).eq("revision", revision).maybeSingle();
+  if (previous?.error) return reply({ error: "Could not read the current revision." }, 503);
+  if (revision > 0 && !previous?.data) return reply({ error: "A newer revision exists. Reload before saving." }, 409);
+  const oldContacts = previous?.data?.content?.contacts ?? defaultSiteContent.contacts;
+  const contactsChanged = Object.entries(content.contacts).some(([key, value]) => oldContacts[key] !== value);
+
   const row = { content, revision: revision + 1, updated_at: new Date().toISOString() };
   const query = revision === 0
     ? session.db.from("site_content").insert({ id: 1, ...row })
@@ -52,5 +60,6 @@ export async function PUT(request: Request) {
   const { data, error } = await query.select("revision").maybeSingle();
   if (error && error.code !== "23505") return reply({ error: "Could not save content. Check the Supabase migration and permissions." }, 503);
   if (!data) return reply({ error: "A newer revision exists. Reload before saving." }, 409);
+  if (contactsChanged) notifyAdmin("Public contacts changed", "The public contact address or social links were changed.");
   return reply({ revision: data.revision });
 }

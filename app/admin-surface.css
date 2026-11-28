@@ -234,3 +234,21 @@
 .auth-notification p { margin-top: .3rem; color: #d1d1d1; font-size: .8rem; }
 .auth-notification button { width: 2rem; min-height: 2rem; color: #ccc; border-radius: .25rem; }
 .auth-notification button:hover { background: #353535; color: #fff; }
+
+.admin-activity h2 { font-weight: 700; }
+.admin-activity ol { list-style: none; margin: .85rem 0 0; padding: 0; }
+.admin-activity li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1.2rem;
+  row-gap: .35rem;
+  padding: .8rem .75rem;
+  border-top: 1px solid var(--line);
+  border-inline-start: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.admin-activity li[data-important="true"] { border-inline-start-color: var(--red); }
+.admin-activity li p, .admin-activity time { color: #bdbdbd; font-size: .8rem; }
+.admin-activity time { font-variant-numeric: tabular-nums; }

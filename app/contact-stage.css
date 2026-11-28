@@ -336,3 +336,5 @@
   .contact-stage * { transition: none; }
   .contact-stage :is(.contact-channel, .contact-channel-arrow, .contact-send .contact-icon) { transform: none !important; }
 }
+
+.contact-form-privacy { color: #554747; font-size: .76rem; text-decoration: underline; text-underline-offset: .24em; }

@@ -564,3 +564,21 @@ body:is(:lang(ru), :lang(tg)) { --studio-display: var(--font-studio-cyrillic), v
     font-size: clamp(2.8rem, 16vw, 6rem);
   }
 }
+
+.legal-document {
+  max-width: 53rem;
+  margin-inline: auto;
+  padding: clamp(2.6rem, 6vw, 5.5rem) clamp(1.2rem, 4vw, 2.5rem);
+}
+.legal-document h1 {
+  font: 700 clamp(2.5rem, 7.2vw, 5.6rem)/.95 var(--studio-display);
+  overflow-wrap: anywhere;
+}
+.legal-document h1 span { color: var(--red); }
+.legal-document time { display: block; margin-top: 1rem; color: #aaa; font-size: .82rem; }
+.legal-document p { margin-top: .65rem; color: #c7c7c7; line-height: 1.75; }
+.legal-document header p { margin-block: 1.35rem 2rem; }
+.legal-document section { border-top: 1px solid var(--line); padding-block: 1.3rem; }
+.legal-document h2 { font-weight: 700; }
+.legal-document footer { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; border-top: 1px solid var(--line); padding-top: 1.3rem; }
+.legal-document footer a { text-decoration: underline; text-underline-offset: .25em; }

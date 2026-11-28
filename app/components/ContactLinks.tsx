@@ -6,9 +6,9 @@ import type { SiteContent } from "../data/site-content";
 import ContactIcon from "./ContactIcon";
 
 const labels = {
-  en: { email: "Email", chat: "Open chat", copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
-  ru: { email: "Почта", chat: "Открыть чат", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
-  tj: { email: "Почта", chat: "Кушодани чат", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
+  en: { channel: "Telegram Channel", email: "Email", chat: "Open chat", copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
+  ru: { channel: "Канал в Telegram", email: "Почта", chat: "Открыть чат", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
+  tj: { channel: "Канали Telegram", email: "Почта", chat: "Кушодани чат", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
 };
 
 function followPointer(event: PointerEvent<HTMLDivElement>) {
@@ -64,11 +64,16 @@ export default function ContactLinks({ contacts, lang, cards = false }: { contac
         </button>
         <span className="contact-channel-status" role="status">{status ? t[status] : ""}</span>
       </div>
-      {profiles.some(({ href }) => href) && <ul className="contact-socials">
+      <ul className="contact-socials">
         {profiles.filter(({ href }) => href).map(({ name, href, kind }) => (
           <li key={name}><a href={href}><ContactIcon kind={kind} />{name}<span className="contact-social-arrow" aria-hidden="true">↗</span></a></li>
         ))}
-      </ul>}
+        <li>
+          <a href="https://t.me/KNazarovLife">
+            <ContactIcon kind="telegram" />{t.channel}<span className="contact-social-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
     </div>
   );
 

@@ -1,31 +1,78 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
 import type { SiteContent } from "../data/site-content";
+import ContactIcon from "./ContactIcon";
 
 const labels = {
-  en: { copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
-  ru: { copy: "Копировать почту", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
-  tj: { copy: "Нусхабардории почта", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
+  en: { email: "Email", chat: "Open chat", copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
+  ru: { email: "Почта", chat: "Открыть чат", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
+  tj: { email: "Почта", chat: "Кушодани чат", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
 };
 
-export default function ContactLinks({ contacts, lang }: { contacts: SiteContent["contacts"]; lang: Lang }) {
-  const [status, setStatus] = useState("");
+function followPointer(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse") return;
+  const card = event.currentTarget;
+  const bounds = card.getBoundingClientRect();
+  card.style.setProperty("--channel-x", `${event.clientX - bounds.left}px`);
+  card.style.setProperty("--channel-y", `${event.clientY - bounds.top}px`);
+}
+
+export default function ContactLinks({ contacts, lang, cards = false }: { contacts: SiteContent["contacts"]; lang: Lang; cards?: boolean }) {
+  const [status, setStatus] = useState<"copied" | "failed" | null>(null);
   const t = labels[lang];
   const email = contacts.email.replace(/^mailto:/, "");
-  const links = [
-    [email, contacts.email], ["GitHub", contacts.github], ["LinkedIn", contacts.linkedin],
-    ["Telegram", contacts.telegram], ["Instagram", contacts.instagram],
-  ];
+  const profiles = [
+    { name: "LinkedIn", kind: "linkedin", href: contacts.linkedin },
+    { name: "GitHub", kind: "github", href: contacts.github },
+    { name: "Instagram", kind: "instagram", href: contacts.instagram },
+  ] as const;
   async function copy() {
     try {
       await navigator.clipboard.writeText(email);
-      setStatus(t.copied);
+      setStatus("copied");
     } catch {
-      setStatus(t.failed);
+      setStatus("failed");
     }
   }
+
+  if (cards) return (
+    <div className="contact-channels">
+      {contacts.telegram && (
+        <div className="contact-channel contact-channel-telegram" onPointerMove={followPointer}>
+          <a className="contact-channel-link" href={contacts.telegram}>
+            <ContactIcon kind="telegram" />
+            <span className="contact-channel-text">
+              <span className="contact-channel-name">Telegram</span>
+              <span className="contact-channel-detail">{t.chat}</span>
+            </span>
+            <span className="contact-channel-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      )}
+      <div className="contact-channel contact-channel-email" onPointerMove={followPointer}>
+        <a className="contact-channel-link" href={contacts.email}>
+          <ContactIcon kind="email" />
+          <span className="contact-channel-text">
+            <span className="contact-channel-name">{t.email}</span>
+            <span className="contact-channel-detail">{email}</span>
+          </span>
+        </a>
+        <button type="button" className="contact-channel-copy" onClick={copy} aria-label={t.copy} title={t.copy}>
+          <ContactIcon kind={status === "copied" ? "check" : "copy"} />
+        </button>
+        <span className="contact-channel-status" role="status">{status ? t[status] : ""}</span>
+      </div>
+      {profiles.some(({ href }) => href) && <ul className="contact-socials">
+        {profiles.filter(({ href }) => href).map(({ name, href, kind }) => (
+          <li key={name}><a href={href}><ContactIcon kind={kind} />{name}<span className="contact-social-arrow" aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>}
+    </div>
+  );
+
+  const links = [[email, contacts.email], ["Telegram", contacts.telegram], ...profiles.map(({ name, href }) => [name, href])];
 
   return (
     <div className="contact-links-panel">
@@ -33,7 +80,7 @@ export default function ContactLinks({ contacts, lang }: { contacts: SiteContent
         {links.filter(([, href]) => href).map(([name, href]) => <li key={name}><a href={href}>{name}</a></li>)}
       </ul>
       <button className="kn-action contact-copy kn-print-hidden" type="button" onClick={copy}>{t.copy}</button>
-      <span className="contact-copy-status kn-print-hidden" role="status">{status}</span>
+      <span className="contact-copy-status kn-print-hidden" role="status">{status ? t[status] : ""}</span>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { defaultSiteContent, parseSiteContent } from "@/app/data/site-content";
+import { defaultSiteContent, parseSiteContent, type LocalContent } from "@/app/data/site-content";
 
-export const getSiteContent = cache(async () => {
+const readSiteContent = cache(async () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return defaultSiteContent;
@@ -14,4 +14,16 @@ export const getSiteContent = cache(async () => {
   } catch {
     return defaultSiteContent;
   }
+});
+
+export const getSiteContent = cache(async (includeResume = false) => {
+  const content = await readSiteContent();
+  if (includeResume) return content;
+  function withoutResume(locale: LocalContent) {
+    const copy = { ...locale };
+    delete copy.resume;
+    return copy;
+  }
+  const { en, ru, tj } = content.locales;
+  return { ...content, locales: { en: withoutResume(en), ru: withoutResume(ru), tj: withoutResume(tj) } };
 });

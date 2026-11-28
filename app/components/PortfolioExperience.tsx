@@ -8,6 +8,7 @@ import type { SiteContent } from "../data/site-content";
 import type { Project } from "../types/project";
 import ContactSection from "./ContactSection";
 import EngineeringTimeline from "./EngineeringTimeline";
+import ExpertiseGrid from "./ExpertiseGrid";
 import FintechLab from "./FintechLab";
 import WorkShowcase from "./WorkShowcase";
 
@@ -80,22 +81,7 @@ export default function PortfolioExperience({ projectItems, content, iosCaseAvai
 
       <section id="system" className="shell kn-section" aria-labelledby="home-expertise">
         <header className="kn-section-heading"><h2 id="home-expertise">{t.expertise}</h2></header>
-        <div className="kn-expertise-grid">
-          {p.expertise.map((item, index) => (
-            <article className="studio-expertise" key={index}>
-              <details className="studio-disclosure">
-                <summary>
-                  {item.label && <span className="kn-meta">{item.label}</span>}
-                  <strong>{item.title}</strong>
-                </summary>
-                <div className="studio-expertise-detail studio-disclosure-body">
-                  <p>{item.detail}</p>
-                  <ul className="kn-tags">{item.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-                </div>
-              </details>
-            </article>
-          ))}
-        </div>
+        <ExpertiseGrid items={p.expertise} />
       </section>
 
       <EngineeringTimeline lang={lang} entries={p.entries} iosCaseAvailable={iosCaseAvailable} />

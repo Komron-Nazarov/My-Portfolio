@@ -75,8 +75,10 @@
 .auth-password-control button:hover { color: var(--white); background: #ffffff0a; }
 .auth-password-control button svg { width: 1.2rem; height: 1.2rem; }
 .auth-primary, .auth-secondary {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
   min-height: 2.75rem;
   padding: .6rem .75rem;
   border: 1px solid #525252;
@@ -93,7 +95,7 @@
 .auth-form button:disabled, .admin-content-editor button:disabled { opacity: .6; }
 .auth-error, .admin-editor-error { color: var(--kn-accent-text); }
 .auth-error, .auth-status { font-size: .85rem; line-height: 1.5; }
-.auth-status { color: #c8c8c8; }
+.auth-status { display: flex; align-items: center; gap: .45rem; color: #c8c8c8; }
 .auth-back { margin-top: 1rem; }
 :is(.auth-screen, .admin-shell) :focus-visible { outline: 2px solid var(--kn-accent-text); outline-offset: 2px; }
 
@@ -145,7 +147,8 @@
 .admin-content-editor textarea { resize: vertical; }
 .admin-content-editor button { min-height: 2.75rem; border: 1px solid #545454; border-radius: .35rem; padding: .42rem .68rem; font-size: .82rem; }
 .admin-content-editor button[aria-pressed="true"] { border-color: var(--red); color: var(--white); background: #451316; }
-.admin-content-editor .admin-primary { border-color: var(--red); width: fit-content; }
+.admin-content-editor .admin-primary { display: inline-flex; align-items: center; gap: .45rem; border-color: var(--red); width: fit-content; }
+.admin-loading-status { display: flex; align-items: center; gap: .45rem; }
 .admin-content-editor [role="status"] { color: #d3d3d3; margin-top: .55rem; }
 .admin-editable-item { border: 1px solid #444; display: grid; min-width: 0; gap: .7rem; padding: .9rem; border-radius: .35rem; overflow-wrap: anywhere; }
 .admin-capitalize { text-transform: capitalize; }

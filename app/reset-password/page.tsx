@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BrandLoader from "../components/BrandLoader";
 import AdminAccessFrame from "../components/AdminAccessFrame";
 import PasswordField from "../components/PasswordField";
 import { accessCopy } from "../components/admin-access-copy";
@@ -76,10 +77,11 @@ export default function ResetPasswordPage() {
           <PasswordField label={t.repeat} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} minLength={10} required />
           <p className="auth-status">{t.minimum}</p>
           {error && <p className="auth-error" role="alert">{t[error]}</p>}
-          <button className="auth-primary" type="submit" disabled={pending}>{pending ? t.saving : t.save}</button>
+          <button className="auth-primary" type="submit" disabled={pending}>{pending && <BrandLoader compact />}{pending ? t.saving : t.save}</button>
         </form>
       ) : (
         <p className="auth-status" role="status">
+          {state === "checking" && <BrandLoader compact />}
           {state === "checking" ? t.checking : state === "unavailable" ? t.recoveryDown : t.invalid}
         </p>
       )}

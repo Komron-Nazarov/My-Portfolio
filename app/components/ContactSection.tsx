@@ -6,6 +6,7 @@ import type { Lang } from "@/src/hooks/useLang";
 import type { SiteContent } from "../data/site-content";
 import ContactLinks from "./ContactLinks";
 import ContactIcon from "./ContactIcon";
+import BrandLoader from "./BrandLoader";
 
 const copy = {
   en: {
@@ -70,9 +71,11 @@ export default function ContactSection({ lang, intro, contacts, page = false }: 
       </fieldset>
       <div className="contact-form-actions">
         <button type="submit" className="contact-send" disabled={status === "sending"}>
-          <ContactIcon kind="telegram" />{status === "sending" ? t.sending : t.send}
+          {status === "sending" ? <BrandLoader compact /> : <ContactIcon kind="telegram" />}
+          {status === "sending" ? t.sending : t.send}
         </button>
         <p className="kn-form-status" role="status" data-state={status}>
+          {status === "sending" && <span className="sr-only">{t.sending}</span>}
           {status === "sent" ? t.sent : status === "failed" ? t.failed : ""}
         </p>
         {status === "failed" && <a className="contact-form-alternative" href={contacts.email} onClick={(event) => {

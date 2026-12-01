@@ -1,0 +1,86 @@
+.mark {
+  --size: clamp(4rem, 10vw, 5.75rem);
+  --keyline: 1px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  vertical-align: middle;
+}
+
+.mark::before,
+.mark::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  content: "";
+}
+
+.mark::before {
+  border: var(--keyline) solid rgb(255 255 255 / .2);
+}
+
+.mark::after {
+  background: conic-gradient(from -55deg, transparent 0 14%, var(--red) 72%, transparent 74%);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--keyline)), #000 0);
+  animation: orbit 1.65s linear infinite;
+}
+
+.logo {
+  z-index: 1;
+  width: 90%;
+  height: auto;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  animation: assemble 1.65s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+
+.mark[data-compact="true"] {
+  --size: 1.35rem;
+  --keyline: 1px;
+}
+
+.mark[data-compact="true"]::after {
+  background: conic-gradient(from -55deg, transparent 0 14%, rgb(255 255 255 / .95) 72%, transparent 74%);
+}
+
+.page {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-block-size: max(21rem, 69svh);
+  padding: calc(var(--kn-header) + 1.5rem) 1rem 1.5rem;
+  background: radial-gradient(ellipse 12rem 10rem at 50% 53%, rgb(229 9 20 / .075), transparent);
+}
+
+.label {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+@keyframes orbit {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes assemble {
+  0% {
+    opacity: .12;
+    clip-path: polygon(0 0, 34% 0, 0 34%, 0 34%);
+  }
+  46%, 73% {
+    opacity: 1;
+    clip-path: polygon(0 0, 200% 0, 0 200%, 0 200%);
+  }
+  100% {
+    opacity: .12;
+    clip-path: polygon(0 0, 200% 0, 0 200%, 0 200%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark::after, .logo { animation: none; }
+}

@@ -2,6 +2,7 @@
 
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import BrandLoader from "../components/BrandLoader";
 import AdminAccessFrame from "../components/AdminAccessFrame";
 import PasswordField from "../components/PasswordField";
 import { accessCopy } from "../components/admin-access-copy";
@@ -78,8 +79,8 @@ function LoginForm() {
       <PasswordField label={t.password} name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       {error && <p className="auth-error" role="alert">{t[error]}</p>}
       {passwordReset && !error && !pending && !recovery && <p className="auth-status" role="status">{t.updated}</p>}
-      <button className="auth-primary" type="submit" disabled={Boolean(pending)}>{pending === "login" ? t.loggingIn : t.login}</button>
-      <button className="auth-secondary" type="button" disabled={Boolean(pending)} onClick={recoverAccess}>{pending === "recovery" ? t.requesting : t.forgot}</button>
+      <button className="auth-primary" type="submit" disabled={Boolean(pending)}>{pending === "login" && <BrandLoader compact />}{pending === "login" ? t.loggingIn : t.login}</button>
+      <button className="auth-secondary" type="button" disabled={Boolean(pending)} onClick={recoverAccess}>{pending === "recovery" && <BrandLoader compact />}{pending === "recovery" ? t.requesting : t.forgot}</button>
       {recovery && (
         <div className="auth-notification" data-result={recovery}>
           <div role={recovery === "sent" ? "status" : "alert"}>
@@ -98,7 +99,7 @@ export default function LoginPage() {
   const t = accessCopy[lang];
   return (
     <AdminAccessFrame lang={lang} title={t.title} description={t.description}>
-      <Suspense fallback={<p className="auth-status" role="status">{t.loading}</p>}><LoginForm /></Suspense>
+      <Suspense fallback={<p className="auth-status" role="status"><BrandLoader compact />{t.loading}</p>}><LoginForm /></Suspense>
     </AdminAccessFrame>
   );
 }

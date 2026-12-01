@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import BrandLoader from "../components/BrandLoader";
 import { adminText } from "./copy";
 import { useLang, type Lang } from "@/src/hooks/useLang";
 import { contentLanguages, getResume, milestoneKinds, parseSiteContent, type LocalContent, type SiteContent } from "../data/site-content";
@@ -92,7 +93,7 @@ export default function ContentEditor({ section }: { section: EditorSection }) {
   }
 
   if (!snapshot) return <div className="admin-block admin-content-editor">
-    <p role={error ? "alert" : "status"}>{t(error || "Loading content…")}</p>
+    <p className="admin-loading-status" role={error ? "alert" : "status"}>{!error && <BrandLoader compact />}{t(error || "Loading content…")}</p>
     {storageMissing && <p>{t("Apply the portfolio editor migration in Supabase, then retry.")} <a href="https://supabase.com/dashboard/project/ylcrmbfuyuvmnupedoks/sql/new" target="_blank" rel="noopener noreferrer">{t("Open Supabase SQL Editor")}</a></p>}
     {error && <button className="admin-primary" type="button" onClick={refresh}>{t("Retry")}</button>}
   </div>;
@@ -105,7 +106,7 @@ export default function ContentEditor({ section }: { section: EditorSection }) {
         <div className="admin-lang" role="group" aria-label={t("Content language")}>
           {contentLanguages.map((item) => <button key={item} type="button" aria-pressed={lang === item} onClick={() => setLang(item)}>{item.toUpperCase()}</button>)}
         </div>
-        <div><button type="button" onClick={refresh} disabled={busy || photoUploads > 0}>{t("Reload")}</button><button type="submit" className="admin-primary" disabled={busy || photoUploads > 0 || !dirty}>{busy ? t("Publishing…") : t("Publish changes")}</button></div>
+        <div><button type="button" onClick={refresh} disabled={busy || photoUploads > 0}>{t("Reload")}</button><button type="submit" className="admin-primary" disabled={busy || photoUploads > 0 || !dirty}>{busy && <BrandLoader compact />}{busy ? t("Publishing…") : t("Publish changes")}</button></div>
       </div>
       <p role="status">{t(notice || (dirty ? "Unsaved changes" : ""))}</p>
       {error && <p className="admin-editor-error" role="alert">{t(error)}</p>}

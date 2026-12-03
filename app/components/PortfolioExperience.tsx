@@ -6,6 +6,7 @@ import { useLang } from "@/src/hooks/useLang";
 import { profile } from "../data/profile";
 import type { SiteContent } from "../data/site-content";
 import type { Project } from "../types/project";
+import AboutCarousel from "./AboutCarousel";
 import ContactSection from "./ContactSection";
 import EngineeringTimeline from "./EngineeringTimeline";
 import ExpertiseGrid from "./ExpertiseGrid";
@@ -65,19 +66,7 @@ export default function PortfolioExperience({ projectItems, content, iosCaseAvai
 
       <WorkShowcase projects={projectItems.slice(0, 6)} lang={lang} />
 
-      <section id="about" className="studio-profile" aria-labelledby="home-about">
-        <div className="shell studio-profile-inner">
-          <div className="studio-monogram" aria-hidden="true">KN</div>
-          <div className="studio-profile-copy">
-            <h2 id="home-about">{t.about}</h2>
-            <p>{p.about}</p>
-            <div className="kn-profile-actions">
-              <Link href="/profile" className="kn-action kn-primary">{labels.profile}</Link>
-              <Link href="/cv" className="kn-action">{labels.openCv}</Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AboutCarousel lang={lang} title={t.about} about={p.about} profileLabel={labels.profile} resumeLabel={labels.openCv} />
 
       <section id="system" className="shell kn-section" aria-labelledby="home-expertise">
         <header className="kn-section-heading"><h2 id="home-expertise">{t.expertise}</h2></header>

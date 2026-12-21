@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Synthetic cargo bot conversation and status pipeline with demo data</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e1dfd7" stroke-width="1"/></pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#0b0d0e" flood-opacity=".16"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#eeede6"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <text x="80" y="110" font-size="22" fill="#5b6168" font-family="ui-monospace, Menlo, monospace">SYNTHETIC MOCKUP · DEMO DATA</text>
+  <text x="80" y="190" font-size="64" font-weight="650" fill="#0b0d0e" letter-spacing="-1.5">Cargo lifecycle in one chat</text>
+  <text x="80" y="245" font-size="26" fill="#34393e">Python · aiogram · PostgreSQL · Docker</text>
+
+  <g transform="translate(80 300)" filter="url(#shadow)">
+    <rect width="620" height="620" rx="24" fill="#fff" stroke="#e1dfd7"/>
+    <rect width="620" height="72" rx="24" fill="#f7f7f4"/><rect y="48" width="620" height="24" fill="#f7f7f4"/>
+    <circle cx="48" cy="36" r="18" fill="#0b0d0e"/><text x="48" y="41" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">CB</text>
+    <text x="78" y="32" font-size="17" font-weight="600" fill="#0b0d0e">Cargo Bot</text><text x="78" y="52" font-size="13" fill="#6b7178">demo conversation</text>
+    <g font-size="16">
+      <rect x="320" y="104" width="268" height="48" rx="16" fill="#0b0d0e"/><text x="344" y="134" fill="#fff">/track DEMO-48213</text>
+      <rect x="32" y="172" width="420" height="132" rx="16" fill="#f1f0ea"/>
+      <text x="54" y="204" fill="#0b0d0e" font-weight="600">Parcel DEMO-48213</text>
+      <text x="54" y="234" fill="#34393e">Status: consolidated at warehouse</text>
+      <text x="54" y="262" fill="#34393e">Weight: 2.4 kg · 1 photo</text>
+      <text x="54" y="288" fill="#6b7178" font-size="13" font-family="ui-monospace, Menlo, monospace">updated 12:40</text>
+      <rect x="288" y="324" width="300" height="48" rx="16" fill="#0b0d0e"/><text x="312" y="354" fill="#fff">Notify me on delivery</text>
+      <rect x="32" y="392" width="380" height="76" rx="16" fill="#f1f0ea"/>
+      <text x="54" y="424" fill="#0b0d0e">Done. You will get a message</text><text x="54" y="450" fill="#0b0d0e">when the parcel is ready.</text>
+      <rect x="32" y="540" width="556" height="52" rx="26" fill="#f7f7f4" stroke="#e1dfd7"/><text x="58" y="572" fill="#9aa0a6">Message</text>
+    </g>
+  </g>
+
+  <g transform="translate(800 330)" font-size="18" fill="#0b0d0e">
+    <text x="0" y="0" font-size="14" fill="#5b6168" font-family="ui-monospace, Menlo, monospace">STATUS PIPELINE · ONE TRANSACTION PER STEP</text>
+    <g transform="translate(0 40)">
+      <rect width="700" height="88" rx="14" fill="#fff" stroke="#e1dfd7"/><text x="28" y="38" font-size="13" fill="#6b7178" font-family="ui-monospace, Menlo, monospace">01</text><text x="28" y="66" font-weight="600">Registered by client</text><circle cx="660" cy="44" r="10" fill="#0b7a53"/>
+    </g>
+    <g transform="translate(0 144)">
+      <rect width="700" height="88" rx="14" fill="#fff" stroke="#e1dfd7"/><text x="28" y="38" font-size="13" fill="#6b7178" font-family="ui-monospace, Menlo, monospace">02</text><text x="28" y="66" font-weight="600">Warehouse intake + photo</text><circle cx="660" cy="44" r="10" fill="#0b7a53"/>
+    </g>
+    <g transform="translate(0 248)">
+      <rect width="700" height="88" rx="14" fill="#fff" stroke="#0b7a53" stroke-width="2"/><text x="28" y="38" font-size="13" fill="#6b7178" font-family="ui-monospace, Menlo, monospace">03</text><text x="28" y="66" font-weight="600">Consolidated</text><circle cx="660" cy="44" r="10" fill="none" stroke="#0b7a53" stroke-width="3"/>
+    </g>
+    <g transform="translate(0 352)" opacity=".55">
+      <rect width="700" height="88" rx="14" fill="#fff" stroke="#e1dfd7"/><text x="28" y="38" font-size="13" fill="#6b7178" font-family="ui-monospace, Menlo, monospace">04</text><text x="28" y="66" font-weight="600">Shipped</text><circle cx="660" cy="44" r="10" fill="none" stroke="#cbc8bd" stroke-width="3"/>
+    </g>
+    <g transform="translate(0 456)" opacity=".55">
+      <rect width="700" height="88" rx="14" fill="#fff" stroke="#e1dfd7"/><text x="28" y="38" font-size="13" fill="#6b7178" font-family="ui-monospace, Menlo, monospace">05</text><text x="28" y="66" font-weight="600">Handed over</text><circle cx="660" cy="44" r="10" fill="none" stroke="#cbc8bd" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

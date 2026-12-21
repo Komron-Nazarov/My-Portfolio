@@ -15,7 +15,7 @@ The baseline was public `My-Portfolio` master at `ad83ff17107c3534593c02cb099b67
 - The catalog does not filter. Catalog and case pages print visual placeholders even for projects with checked-in covers. Case pages render the summary twice and omit the problem, solution, contribution and implementation details already available in the data.
 - The image assigned to Cargo Bot shows a different Telegram bot, SMM Content-Analyst. The site has no approved replacement screenshot.
 - The career map omits independent learning since 2023 and current Management studies. Its three-node graphic and progress path are hard-coded.
-- The hero foregrounds a general full-stack message. Innovation Capital, iOS/FinTech experience and Management studies are not presented together in a professional profile. The homepage portrait source is a large PNG, though Next Image serves optimized variants.
+- The hero foregrounds a general full-stack message. Current iOS/FinTech experience and Management studies are not presented together in a professional profile. The homepage portrait source is a large PNG, though Next Image serves optimized variants.
 - Persisted language is applied after hydration. Initial HTML, canonical URLs and global metadata are English. The legacy translation hook falls back to Russian for Tajik where consumers use its generic dictionary.
 - Mobile navigation has no Escape handling, controlled element reference or focus recovery when closing. It has no dedicated current route indicator. Contact feedback is visually rendered without a live region.
 - The sitemap hard-codes one modification date for all pages. Legacy fallback project data synthesizes generic challenge and solution copy for unfamiliar database rows.

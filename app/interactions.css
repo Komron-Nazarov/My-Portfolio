@@ -200,7 +200,7 @@
   padding: clamp(1.15rem, 5vw, 3.2rem);
   background: #fafafa;
   color: #181818;
-  border-top: 4px solid var(--red);
+  border-top: 4px solid #0b0d0e;
   color-scheme: light;
   font: .94rem/1.48 Arial, Helvetica, sans-serif;
   overflow-wrap: anywhere;

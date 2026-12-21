@@ -32,7 +32,7 @@ function mergeProject(row: DatabaseProject): Project {
     contribution: editorial ? undefined : row.contribution || fallback?.contribution,
     role: row.role || fallback?.role,
     year: editorial ? editorial.year : row.year || fallback?.year,
-    image: row.slug === "tg-cargo-bot" && row.image === "/projects/tgb.png" ? "" : row.image ?? fallback?.image ?? "",
+    image: (row.slug === "tg-cargo-bot" && row.image === "/projects/tgb.png" ? "" : row.image) || fallback?.image || "",
     stack: Array.isArray(row.stack) ? row.stack : [],
     github: editorial ? row.github ?? undefined : row.github || fallback?.github,
     demo: editorial ? row.demo ?? undefined : row.demo || fallback?.demo,

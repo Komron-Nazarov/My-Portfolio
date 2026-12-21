@@ -20,7 +20,7 @@
 }
 
 .mark::before {
-  border: var(--keyline) solid rgb(255 255 255 / .2);
+  border: var(--keyline) solid var(--lg-line-strong, rgb(255 255 255 / .2));
 }
 
 .mark::after {
@@ -53,12 +53,12 @@
   justify-items: center;
   gap: 1rem;
   min-block-size: max(21rem, 69svh);
-  padding: calc(var(--kn-header) + 1.5rem) 1rem 1.5rem;
+  padding: calc(var(--lg-header, 64px) + 1.5rem) 1rem 1.5rem;
   background: radial-gradient(ellipse 12rem 10rem at 50% 53%, rgb(229 9 20 / .075), transparent);
 }
 
 .label {
-  color: var(--muted);
+  color: var(--lg-muted, var(--muted));
   font-size: .8rem;
 }
 

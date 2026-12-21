@@ -9,20 +9,20 @@ import ContactLinks from "./ContactLinks";
 import ExpertiseGrid from "./ExpertiseGrid";
 
 const labels = {
-  en: { result: "Selected result", projects: "Explore projects" },
-  ru: { result: "Результат работы", projects: "Смотреть проекты" },
-  tj: { result: "Натиҷаи кор", projects: "Дидани лоиҳаҳо" },
+  en: { projects: "Explore projects" },
+  ru: { projects: "Смотреть проекты" },
+  tj: { projects: "Дидани лоиҳаҳо" },
 };
 
 function ProfileMilestones({ entries }: { entries: EditableMilestone[] }) {
   return (
-    <ul className="studio-profile-milestones" role="list">
+    <ul className="lg-entries">
       {entries.map(({ id, period, title, organization, detail }) => (
         <li key={id}>
-          <p className="studio-profile-period">{period}</p>
+          <p className="lg-period">{period}</p>
           <h3>{title}</h3>
-          {organization && <p className="studio-profile-organization">{organization}</p>}
-          <p className="studio-profile-detail">{detail}</p>
+          {organization && <p className="lg-org">{organization}</p>}
+          <p>{detail}</p>
         </li>
       ))}
     </ul>
@@ -35,68 +35,58 @@ export default function ProfessionalProfile({ content }: { content: SiteContent 
   const p = content.locales[lang];
   const experience = p.entries.filter((entry) => entry.kind === "experience").reverse();
   const education = p.entries.filter((entry) => entry.kind === "education");
-  const release = p.entries.find((entry) => entry.id === "ios");
 
   return (
-    <article className="shell kn-page studio-profile-page">
-      <header className="kn-page-header studio-profile-hero">
-        <div className="studio-profile-intro">
-          <p className="kn-meta">{t.profile}</p>
-          <h1 data-owner-name>{p.name}</h1>
-          <div className="studio-profile-identity">
-            <p className="kn-profile-role">{p.role}</p>
-            <p>{p.location}</p>
+    <div className="lg-site">
+      <article className="lg-container lg-page">
+        <header className="lg-page-head lg-profile-head">
+          <div style={{ display: "grid", gap: 20 }}>
+            <p className="lg-eyebrow">{t.profile}</p>
+            <h1 data-owner-name>{p.name}</h1>
+            <p className="lg-mono" style={{ color: "var(--lg-muted)", fontSize: 14 }}>{p.role} · {p.location}</p>
+            <p className="lg-lead">{p.summary}</p>
+            <div className="lg-actions">
+              <Link href="/cv" className="lg-btn lg-btn-primary">{t.openCv}</Link>
+              <a href="#profile-contact" className="lg-btn">{t.contact}</a>
+            </div>
           </div>
-          <p className="studio-profile-summary">{p.summary}</p>
-          <div className="kn-profile-actions">
-            <Link href="/cv" className="kn-action kn-primary">{t.openCv}</Link>
-            <a href="#profile-contact" className="kn-action">{t.contact}</a>
-          </div>
-        </div>
-        {release && (
-          <section className="studio-profile-result" aria-labelledby="profile-result-title">
-            <p className="kn-meta">{labels[lang].result}</p>
-            <h2 id="profile-result-title">{release.title}</h2>
-            <p className="studio-profile-detail">{release.detail}</p>
+          <figure>
+            <Image src={content.portrait} alt={p.name} fill sizes="(max-width: 860px) 320px, 34vw" unoptimized={content.portrait.startsWith("https:")} />
+          </figure>
+        </header>
+
+        {p.expertise.length > 0 && (
+          <section aria-labelledby="profile-stack-title" style={{ paddingBottom: 64 }}>
+            <header className="lg-section-head" style={{ marginBottom: 24 }}>
+              <h2 id="profile-stack-title" style={{ fontSize: 32 }}>{t.skills}</h2>
+              <Link href="/projects" className="lg-link">{labels[lang].projects} <span aria-hidden="true">→</span></Link>
+            </header>
+            <ExpertiseGrid items={p.expertise} />
           </section>
         )}
-        <figure>
-          <Image src={content.portrait} alt={p.name} fill sizes="(max-width: 760px) 86vw, (max-width: 1440px) 35vw, 465px" unoptimized={content.portrait.startsWith("https:")} />
-        </figure>
-      </header>
 
-      {p.expertise.length > 0 && (
-        <section className="studio-profile-stack" aria-labelledby="profile-stack-title">
-          <div className="studio-profile-section-heading">
-            <h2 id="profile-stack-title">{t.skills}</h2>
-            <Link href="/projects" className="kn-back">{labels[lang].projects} <span aria-hidden="true">↗</span></Link>
+        {(experience.length > 0 || education.length > 0) && (
+          <div className="lg-profile-cols" style={{ paddingBottom: 64 }}>
+            {experience.length > 0 && (
+              <section aria-labelledby="profile-experience-title">
+                <h2 id="profile-experience-title" style={{ fontSize: 28, marginBottom: 16 }}>{t.experience}</h2>
+                <ProfileMilestones entries={experience} />
+              </section>
+            )}
+            {education.length > 0 && (
+              <section aria-labelledby="profile-education-title">
+                <h2 id="profile-education-title" style={{ fontSize: 28, marginBottom: 16 }}>{t.education}</h2>
+                <ProfileMilestones entries={education} />
+              </section>
+            )}
           </div>
-          <ExpertiseGrid items={p.expertise} />
+        )}
+
+        <section id="profile-contact" aria-labelledby="profile-contact-title" style={{ maxWidth: 560 }}>
+          <h2 id="profile-contact-title" style={{ fontSize: 28, marginBottom: 16 }}>{t.contact}</h2>
+          <ContactLinks contacts={content.contacts} lang={lang} />
         </section>
-      )}
-
-      {(experience.length > 0 || education.length > 0) && (
-        <div className="studio-profile-record">
-          {experience.length > 0 && (
-            <section className="studio-profile-career" aria-labelledby="profile-experience-title">
-              <h2 id="profile-experience-title">{t.experience}</h2>
-              <ProfileMilestones entries={experience} />
-              <Link href="/#journey" className="kn-back">{t.timelineTitle} <span aria-hidden="true">↗</span></Link>
-            </section>
-          )}
-          {education.length > 0 && (
-            <section className="studio-profile-education" aria-labelledby="profile-education-title">
-              <h2 id="profile-education-title">{t.education}</h2>
-              <ProfileMilestones entries={education} />
-            </section>
-          )}
-        </div>
-      )}
-
-      <section id="profile-contact" className="studio-profile-connect" aria-labelledby="profile-contact-title">
-        <h2 id="profile-contact-title">{t.contact}</h2>
-        <ContactLinks contacts={content.contacts} lang={lang} />
-      </section>
-    </article>
+      </article>
+    </div>
   );
 }

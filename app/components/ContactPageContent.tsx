@@ -5,5 +5,5 @@ import ContactSection from "./ContactSection";
 
 export default function ContactPageContent({ content }: { content: SiteContent }) {
   const { lang } = useLang();
-  return <div className="kn-page studio-contact-page"><ContactSection lang={lang} intro={content.locales[lang].contactIntro} contacts={content.contacts} page /></div>;
+  return <div className="lg-site"><ContactSection lang={lang} intro={content.locales[lang].contactIntro} contacts={content.contacts} page /></div>;
 }

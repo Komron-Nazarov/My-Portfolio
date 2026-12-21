@@ -13,12 +13,14 @@ export default function NotFound() {
   const { lang } = useLang();
   const t = copy[lang];
   return (
-    <div className="shell kn-page">
-      <header className="kn-page-header">
-        <p className="kn-meta">404</p>
-        <h1>{t.title}</h1>
-      </header>
-      <Link href="/" className="kn-action">{t.home}</Link>
+    <div className="lg-site">
+      <div className="lg-container lg-page">
+        <header className="lg-page-head">
+          <p className="lg-eyebrow">404</p>
+          <h1>{t.title}</h1>
+        </header>
+        <Link href="/" className="lg-btn lg-btn-primary">{t.home}</Link>
+      </div>
     </div>
   );
 }

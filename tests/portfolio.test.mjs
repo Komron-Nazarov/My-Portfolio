@@ -22,7 +22,24 @@ test("home retains its public anchors and timeline", async () => {
     assert.ok(html.includes(`id="${id}"`), id);
   }
   assert.match(html, /From 2023/);
-  assert.match(html, /Innovation Capital/);
+  assert.match(html, /Financial services company \(under NDA\)/);
+  assert.doesNotMatch(html, /Published a banking app/i);
+});
+
+test("the commercial iOS case stays generic under NDA", async () => {
+  const html = await page("/projects/ios-fintech");
+  assert.match(html, /synthetic mockups/i);
+  assert.doesNotMatch(html, /App Store|published|release/i);
+  for (const path of ["/", "/profile", "/cv"]) {
+    assert.doesNotMatch(await page(path), /banking app on the App Store/i, path);
+  }
+});
+
+test("the home page offers the banking demo and command menu", async () => {
+  const html = await page("/");
+  assert.match(html, /id="lab"/);
+  assert.match(html, /Inspect build/);
+  assert.match(html, /Ctrl\+K/);
 });
 
 test("explorer supports direct filter URLs and an empty state", async () => {
@@ -42,7 +59,7 @@ test("case routes render distinct evidence and privacy-safe diagrams", async () 
     ["processcanvas", "Next.js API proxy"],
     ["discipline-os", "Browser local storage"],
     ["tg-cargo-bot", "Python / aiogram handlers"],
-    ["ios-fintech", "Financial services via REST API"],
+    ["ios-fintech", "Backend services via REST"],
   ]) {
     const html = await page(`/projects/${slug}`);
     assert.ok(html.includes(proof), slug);
@@ -94,15 +111,15 @@ test("social preview is served as a PNG", async () => {
 
 test("profile, CV and contact render distinct public experiences", async () => {
   const professional = await page("/profile");
-  assert.match(professional, /studio-profile-hero/);
+  assert.match(professional, /lg-profile-head/);
   assert.doesNotMatch(professional, /studio-resume-sheet/);
   const cv = await page("/cv");
   assert.match(cv, /studio-resume-sheet/);
   assert.match(cv, /Education/);
-  assert.doesNotMatch(cv, /studio-profile-hero/);
+  assert.doesNotMatch(cv, /lg-profile-head/);
   const contact = await page("/contact");
   assert.match(contact, /Copy email/);
-  assert.match(contact, /kn-contact-form/);
+  assert.match(contact, /lg-form/);
 });
 
 test("the content editor API is private and enforces the request boundary", async () => {

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Synthetic iOS banking mockup with demo data</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e1dfd7" stroke-width="1"/></pattern>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset=".55" stop-color="#121417"/><stop offset="1" stop-color="#24272b"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="30" stdDeviation="30" flood-color="#0b0d0e" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#eeede6"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <text x="80" y="110" font-size="22" fill="#5b6168" font-family="ui-monospace, Menlo, monospace">SYNTHETIC MOCKUP · DEMO DATA</text>
+  <text x="80" y="190" font-size="64" font-weight="650" fill="#0b0d0e" letter-spacing="-1.5">Account → Transfer → Receipt</text>
+  <text x="80" y="245" font-size="26" fill="#34393e">Swift · SwiftUI · UIKit · REST API</text>
+
+  <!-- Phone 1: account -->
+  <g transform="translate(250 300)" filter="url(#shadow)">
+    <rect width="330" height="680" rx="52" fill="url(#frame)"/>
+    <rect x="11" y="11" width="308" height="658" rx="42" fill="#f7f7f4"/>
+    <rect x="117" y="22" width="96" height="28" rx="14" fill="#0b0d0e"/>
+    <text x="40" y="100" font-size="17" font-weight="600" fill="#0b0d0e">KN Wallet</text>
+    <text x="40" y="122" font-size="13" fill="#6b7178">Demo account</text>
+    <rect x="26" y="148" width="278" height="150" rx="22" fill="#0b0d0e"/>
+    <text x="48" y="186" font-size="13" fill="#a7abb0">Available balance</text>
+    <text x="48" y="238" font-size="38" font-weight="650" fill="#fff">2,537.50<tspan font-size="16" fill="#a7abb0"> TJS</tspan></text>
+    <text x="48" y="276" font-size="12" fill="#a7abb0" font-family="ui-monospace, Menlo, monospace">CARD ·· 4242      DEMO</text>
+    <g font-size="12" fill="#0b0d0e" text-anchor="middle">
+      <rect x="26" y="316" width="86" height="74" rx="18" fill="#fff" stroke="#e7e6e0"/><circle cx="69" cy="342" r="14" fill="#e2f0e8"/><text x="69" y="378">Send</text>
+      <rect x="122" y="316" width="86" height="74" rx="18" fill="#fff" stroke="#e7e6e0"/><circle cx="165" cy="342" r="14" fill="#e2f0e8"/><text x="165" y="378">Top up</text>
+      <rect x="218" y="316" width="86" height="74" rx="18" fill="#fff" stroke="#e7e6e0"/><circle cx="261" cy="342" r="14" fill="#e2f0e8"/><text x="261" y="378">Pay</text>
+    </g>
+    <text x="30" y="424" font-size="12" fill="#6b7178">RECENT ACTIVITY</text>
+    <rect x="26" y="438" width="278" height="174" rx="18" fill="#fff" stroke="#e7e6e0"/>
+    <g font-size="14" fill="#0b0d0e">
+      <text x="44" y="474">Sample deposit</text><text x="286" y="474" text-anchor="end" fill="#0b7a53" font-weight="600">+3,000.00</text>
+      <line x1="26" x2="304" y1="496" y2="496" stroke="#e7e6e0"/>
+      <text x="44" y="532">Groceries</text><text x="286" y="532" text-anchor="end" font-weight="600">−412.50</text>
+      <line x1="26" x2="304" y1="554" y2="554" stroke="#e7e6e0"/>
+      <text x="44" y="590">Mobile top-up</text><text x="286" y="590" text-anchor="end" font-weight="600">−50.00</text>
+    </g>
+    <rect x="11" y="620" width="308" height="49" fill="#fff"/>
+  </g>
+
+  <!-- Phone 2: transfer -->
+  <g transform="translate(640 260)" filter="url(#shadow)">
+    <rect width="330" height="680" rx="52" fill="url(#frame)"/>
+    <rect x="11" y="11" width="308" height="658" rx="42" fill="#f7f7f4"/>
+    <rect x="117" y="22" width="96" height="28" rx="14" fill="#0b0d0e"/>
+    <text x="40" y="110" font-size="20" font-weight="600" fill="#0b0d0e">Transfer</text>
+    <rect x="26" y="134" width="278" height="64" rx="18" fill="#fff" stroke="#e7e6e0"/>
+    <circle cx="60" cy="166" r="17" fill="#e8e6df"/><text x="60" y="171" font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, monospace">DR</text>
+    <text x="88" y="162" font-size="14" fill="#0b0d0e">Demo recipient</text><text x="88" y="181" font-size="11" fill="#6b7178">+992 ·· ·· 42</text>
+    <text x="30" y="232" font-size="12" fill="#6b7178">Amount</text>
+    <rect x="26" y="242" width="278" height="76" rx="18" fill="#fff" stroke="#0b7a53" stroke-width="1.5"/>
+    <text x="46" y="292" font-size="34" font-weight="650" fill="#0b0d0e">125.00</text><text x="286" y="292" font-size="16" text-anchor="end" fill="#6b7178" font-weight="600">TJS</text>
+    <g font-size="12" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#0b0d0e">
+      <rect x="26" y="332" width="86" height="30" rx="15" fill="#fff" stroke="#e7e6e0"/><text x="69" y="352">50</text>
+      <rect x="122" y="332" width="86" height="30" rx="15" fill="#fff" stroke="#e7e6e0"/><text x="165" y="352">125</text>
+      <rect x="218" y="332" width="86" height="30" rx="15" fill="#fff" stroke="#e7e6e0"/><text x="261" y="352">500</text>
+    </g>
+    <rect x="26" y="560" width="278" height="52" rx="18" fill="#0b0d0e"/><text x="165" y="592" font-size="15" text-anchor="middle" fill="#fff" font-weight="600">Continue</text>
+    <rect x="11" y="620" width="308" height="49" fill="#fff"/>
+  </g>
+
+  <!-- Phone 3: receipt -->
+  <g transform="translate(1030 300)" filter="url(#shadow)">
+    <rect width="330" height="680" rx="52" fill="url(#frame)"/>
+    <rect x="11" y="11" width="308" height="658" rx="42" fill="#f7f7f4"/>
+    <rect x="117" y="22" width="96" height="28" rx="14" fill="#0b0d0e"/>
+    <circle cx="165" cy="230" r="38" fill="#0b7a53"/>
+    <path d="M147 231l12 12 24-26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="165" y="310" font-size="16" text-anchor="middle" fill="#0b0d0e">Transfer sent</text>
+    <text x="165" y="352" font-size="30" font-weight="650" text-anchor="middle" fill="#0b0d0e">125.00 TJS</text>
+    <rect x="26" y="384" width="278" height="112" rx="18" fill="none" stroke="#cbc8bd" stroke-dasharray="5 5"/>
+    <g font-size="13" fill="#6b7178"><text x="46" y="418">To</text><text x="46" y="448">Fee</text><text x="46" y="478">Reference</text></g>
+    <g font-size="13" fill="#0b0d0e" text-anchor="end" font-family="ui-monospace, Menlo, monospace"><text x="284" y="418">Demo recipient</text><text x="284" y="448">0.00</text><text x="284" y="478">KN-1001</text></g>
+    <text x="165" y="540" font-size="14" text-anchor="middle" fill="#0b7a53" font-weight="600">New transfer</text>
+    <rect x="11" y="620" width="308" height="49" fill="#fff"/>
+  </g>
+</svg>

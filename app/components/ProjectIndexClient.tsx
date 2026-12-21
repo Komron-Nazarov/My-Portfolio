@@ -1,16 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/src/hooks/useLang";
-import { categoryLabels, filters, filterProjects, projectCategories, projectFilter, projectStatus, projectSummary, type ProjectFilter } from "../data/project-explorer";
+import { categoryLabels, filters, filterProjects, projectCategories, projectFilter, type ProjectFilter } from "../data/project-explorer";
 import type { Project } from "../types/project";
-import ProjectCover from "./ProjectCover";
+import { ProjectCard } from "./WorkShowcase";
 
 const copy = {
-  en: { title: "Project Explorer", intro: "Explore the problems, implementation and engineering decisions behind each project.", filter: "Filter by category", empty: "There are no published cases in this category yet.", reset: "Show all projects", open: "Read case study", count: (count: number) => `Cases shown: ${count}` },
-  ru: { title: "Каталог проектов", intro: "Задачи, реализация и инженерные решения в каждом проекте.", filter: "Фильтр по категориям", empty: "В этой категории пока нет опубликованных кейсов.", reset: "Показать все проекты", open: "Читать кейс", count: (count: number) => `Показано кейсов: ${count}` },
-  tj: { title: "Феҳристи лоиҳаҳо", intro: "Масъала, татбиқ ва қарорҳои муҳандисии ҳар лоиҳаро омӯзед.", filter: "Полоиш аз рӯи гурӯҳ", empty: "Дар ин гурӯҳ ҳанӯз шарҳи нашршуда нест.", reset: "Ҳамаи лоиҳаҳоро нишон диҳед", open: "Шарҳи лоиҳаро хонед", count: (count: number) => `Шарҳҳои намоён: ${count}` },
+  en: { eyebrow: "Index", title: "Projects", intro: "The problems, implementation and engineering decisions behind each project. Commercial work is shown with synthetic mockups.", filter: "Filter by category", empty: "There are no published cases in this category yet.", reset: "Show all projects", count: (count: number) => `Cases shown: ${count}` },
+  ru: { eyebrow: "Каталог", title: "Проекты", intro: "Задачи, реализация и инженерные решения в каждом проекте. Коммерческие работы показаны на синтетических макетах.", filter: "Фильтр по категориям", empty: "В этой категории пока нет опубликованных кейсов.", reset: "Показать все проекты", count: (count: number) => `Показано кейсов: ${count}` },
+  tj: { eyebrow: "Феҳрист", title: "Лоиҳаҳо", intro: "Масъала, татбиқ ва қарорҳои муҳандисии ҳар лоиҳа. Корҳои тиҷоратӣ бо макетҳои синтетикӣ нишон дода шудаанд.", filter: "Полоиш аз рӯи гурӯҳ", empty: "Дар ин гурӯҳ ҳанӯз шарҳи нашршуда нест.", reset: "Ҳамаи лоиҳаҳоро нишон диҳед", count: (count: number) => `Шарҳҳои намоён: ${count}` },
 };
 
 export default function ProjectIndexClient({ projects }: { projects: Project[] }) {
@@ -20,6 +19,7 @@ export default function ProjectIndexClient({ projects }: { projects: Project[] }
   const searchParams = useSearchParams();
   const selected = projectFilter(searchParams.get("category"));
   const visibleProjects = filterProjects(projects, selected);
+  const available = filters.filter((filter) => filter === "all" || filter === selected || projects.some((project) => projectCategories(project).includes(filter)));
 
   function select(category: ProjectFilter) {
     if (category === selected) return;
@@ -30,48 +30,30 @@ export default function ProjectIndexClient({ projects }: { projects: Project[] }
   }
 
   return (
-    <div className="shell kn-page">
-      <header className="kn-page-header">
-        <h1>{t.title}</h1>
-        <p>{t.intro}</p>
-      </header>
-      <div className="explorer-filters" role="group" aria-label={t.filter}>
-        {filters.map((filter) => (
-          <button type="button" key={filter} aria-pressed={selected === filter} onClick={() => select(filter)}>
-            {labels[filter]}
-          </button>
-        ))}
+    <div className="lg-site">
+      <div className="lg-container lg-page">
+        <header className="lg-page-head">
+          <p className="lg-eyebrow">{t.eyebrow}</p>
+          <h1>{t.title}</h1>
+          <p className="lg-lead">{t.intro}</p>
+        </header>
+        <div className="lg-filters" role="group" aria-label={t.filter}>
+          {available.map((filter) => (
+            <button type="button" key={filter} aria-pressed={selected === filter} onClick={() => select(filter)}>{labels[filter]}</button>
+          ))}
+        </div>
+        <p className="lg-count-line" role="status">{t.count(visibleProjects.length)}</p>
+        {visibleProjects.length === 0 ? (
+          <div className="lg-empty">
+            <p>{t.empty}</p>
+            <button type="button" className="lg-btn" onClick={() => select("all")}>{t.reset}</button>
+          </div>
+        ) : (
+          <div className="lg-work-grid lg-index-grid">
+            {visibleProjects.map((project) => <ProjectCard key={project.slug} project={project} lang={lang} headingLevel={2} />)}
+          </div>
+        )}
       </div>
-      <p className="explorer-count" role="status">{t.count(visibleProjects.length)}</p>
-      {visibleProjects.length === 0 ? (
-        <div className="explorer-empty">
-          <p>{t.empty}</p>
-          <button type="button" className="kn-action" onClick={() => select("all")}>{t.reset}</button>
-        </div>
-      ) : (
-        <div className="explorer-grid">
-          {visibleProjects.map((project) => {
-            const tags = projectCategories(project).map((category) => labels[category]);
-            return (
-              <article key={project.slug} className="explorer-card">
-                <Link href={`/projects/${project.slug}`} className="explorer-card-link">
-                  <ProjectCover project={project} category={tags[0] || project.kind} sizes="(max-width: 680px) 100vw, (max-width: 1020px) 50vw, 33vw" />
-                  <div className="explorer-card-body">
-                    {tags.length > 0 && <p className="kn-meta">{tags.join(" / ")}</p>}
-                    <h2>{project.title}</h2>
-                    <p>{projectSummary(project, lang)}</p>
-                    <ul className="kn-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
-                    <div className="explorer-card-footer">
-                      {project.status && <span>{projectStatus[lang][project.status]}</span>}
-                      <span className="explorer-card-action">{t.open}</span>
-                    </div>
-                  </div>
-                </Link>
-              </article>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

@@ -12,11 +12,13 @@ export default function ErrorPage({ unstable_retry }: { error: Error & { digest?
   const { lang } = useLang();
   const t = copy[lang];
   return (
-    <div className="shell kn-page">
-      <header className="kn-page-header">
-        <h1>{t.title}</h1>
-      </header>
-      <button type="button" className="kn-action" onClick={unstable_retry}>{t.retry}</button>
+    <div className="lg-site">
+      <div className="lg-container lg-page">
+        <header className="lg-page-head">
+          <h1>{t.title}</h1>
+        </header>
+        <button type="button" className="lg-btn lg-btn-primary" onClick={unstable_retry}>{t.retry}</button>
+      </div>
     </div>
   );
 }

@@ -1,79 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type PointerEvent } from "react";
 import { useLang } from "@/src/hooks/useLang";
-import { profile } from "../data/profile";
 import type { SiteContent } from "../data/site-content";
 import type { Project } from "../types/project";
-import AboutCarousel from "./AboutCarousel";
+import AboutSection from "./AboutSection";
 import ContactSection from "./ContactSection";
 import EngineeringTimeline from "./EngineeringTimeline";
 import ExpertiseGrid from "./ExpertiseGrid";
-import FintechLab from "./FintechLab";
+import PhoneLab from "./PhoneLab";
 import WorkShowcase from "./WorkShowcase";
 
 const copy = {
-  en: { lab: "Try the lab", explore: "Explore projects", about: "About me", expertise: "Expertise" },
-  ru: { lab: "Попробовать демо", explore: "Смотреть проекты", about: "Обо мне", expertise: "Специализация" },
-  tj: { lab: "Санҷидани намоиш", explore: "Дидани лоиҳаҳо", about: "Дар бораи ман", expertise: "Самтҳои кор" },
+  en: {
+    status: "Currently: iOS developer in financial services",
+    lead: "I build iOS interfaces for financial products and the systems behind them.",
+    demo: "Try the banking demo", work: "View work", cv: "Resume",
+    focus: "Focus", focusValue: "iOS · Swift · SwiftUI · UIKit", also: "Also", alsoValue: "Web · Go · Python · Automation",
+    base: "Based in", languages: "Languages", languagesValue: "TJ · RU · EN",
+    expertiseIndex: "03", expertise: "Capabilities", expertiseIntro: "Where I spend my engineering time, and the tools I use there.",
+  },
+  ru: {
+    status: "Сейчас: iOS-разработчик в финансовой сфере",
+    lead: "Создаю iOS-интерфейсы для финансовых продуктов и системы, которые за ними стоят.",
+    demo: "Открыть банковское демо", work: "Смотреть работы", cv: "Резюме",
+    focus: "Фокус", focusValue: "iOS · Swift · SwiftUI · UIKit", also: "Также", alsoValue: "Веб · Go · Python · Автоматизация",
+    base: "Город", languages: "Языки", languagesValue: "TJ · RU · EN",
+    expertiseIndex: "03", expertise: "Компетенции", expertiseIntro: "На что уходит моё инженерное время и какими инструментами я пользуюсь.",
+  },
+  tj: {
+    status: "Ҳоло: таҳиягари iOS дар соҳаи молия",
+    lead: "Интерфейсҳои iOS барои маҳсулоти молиявӣ ва системаҳои пушти онҳоро месозам.",
+    demo: "Кушодани намоиши бонкӣ", work: "Дидани корҳо", cv: "Ҳолнома",
+    focus: "Самт", focusValue: "iOS · Swift · SwiftUI · UIKit", also: "Инчунин", alsoValue: "Веб · Go · Python · Автоматикунонӣ",
+    base: "Шаҳр", languages: "Забонҳо", languagesValue: "TJ · RU · EN",
+    expertiseIndex: "03", expertise: "Салоҳиятҳо", expertiseIntro: "Вақти муҳандисии ман ба чӣ сарф мешавад ва бо кадом абзорҳо кор мекунам.",
+  },
 };
 
-function lightHero(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== "mouse") return;
-  const hero = event.currentTarget;
-  const rect = hero.getBoundingClientRect();
-  const position = (event.clientX - rect.left) / rect.width;
-  const intensity = Math.min(1, Math.max(0, (position - .46) * 5));
-  hero.style.setProperty("--studio-glow", String(intensity));
-}
-
-export default function PortfolioExperience({ projectItems, content, iosCaseAvailable }: {
+export default function PortfolioExperience({ projectItems, content }: {
   projectItems: Project[];
   content: SiteContent;
-  iosCaseAvailable: boolean;
+  iosCaseAvailable?: boolean;
 }) {
   const { lang } = useLang();
-  const startDemo = useRef<() => void>(null);
   const t = copy[lang];
-  const labels = profile[lang];
   const p = content.locales[lang];
   const [first, ...surname] = p.name.split(/\s+/);
 
+  function openDemo() {
+    const lab = document.getElementById("lab");
+    lab?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    lab?.focus({ preventScroll: true });
+  }
+
   return (
-    <div className="kn-home studio-home">
-      <div className="studio-hero-wrap" onPointerMove={lightHero}
-        onPointerLeave={(event) => event.currentTarget.style.removeProperty("--studio-glow")}>
-        <section className="shell studio-hero" aria-labelledby="hero-title">
-          <div className="studio-intro">
-            <p className="kn-meta studio-role">{p.role}</p>
-            <h1 id="hero-title" data-owner-name>{first} {surname.length > 0 && <span>{surname.join(" ")}</span>}</h1>
-            <p className="studio-specialty">{p.tagline}</p>
-            <p className="studio-description">{p.heroIntro}</p>
-            <div className="kn-profile-actions">
-              <a href="#lab" className="kn-action kn-primary" onClick={() => startDemo.current?.()}>{t.lab}</a>
-              <Link href="#work" className="kn-action">{t.explore}</Link>
-            </div>
-            <div className="kn-hero-links">
-              <span>{p.location}</span>
-              {content.contacts.github && <a href={content.contacts.github}>GitHub</a>}
-              {content.contacts.linkedin && <a href={content.contacts.linkedin}>LinkedIn</a>}
-            </div>
+    <div className="lg-site">
+      <section className="lg-container lg-hero" aria-labelledby="hero-title">
+        <div className="lg-hero-copy">
+          <p className="lg-status"><i aria-hidden="true" />{t.status}</p>
+          <h1 id="hero-title" data-owner-name>{first} {surname.length > 0 && <span>{surname.join(" ")}</span>}</h1>
+          <p className="lg-hero-lead">{t.lead}</p>
+          <p className="lg-hero-intro">{p.heroIntro}</p>
+          <div className="lg-actions">
+            <a href="#lab" className="lg-btn lg-btn-primary" onClick={(event) => { event.preventDefault(); openDemo(); }}>{t.demo}</a>
+            <Link href="#work" className="lg-btn">{t.work}</Link>
+            <Link href="/cv" className="lg-btn lg-btn-ghost">{t.cv} <span className="lg-arrow" aria-hidden="true">↗</span></Link>
           </div>
-          <FintechLab startRef={startDemo} lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} />
-        </section>
-      </div>
-
-      <WorkShowcase projects={projectItems.slice(0, 6)} lang={lang} />
-
-      <AboutCarousel lang={lang} title={t.about} about={p.about} profileLabel={labels.profile} resumeLabel={labels.openCv} />
-
-      <section id="system" className="shell kn-section" aria-labelledby="home-expertise">
-        <header className="kn-section-heading"><h2 id="home-expertise">{t.expertise}</h2></header>
-        <ExpertiseGrid items={p.expertise} />
+          <dl className="lg-facts">
+            <div><dt>{t.focus}</dt><dd>{t.focusValue}</dd></div>
+            <div><dt>{t.also}</dt><dd>{t.alsoValue}</dd></div>
+            <div><dt>{t.base}</dt><dd>{p.location} · UTC+5</dd></div>
+            <div><dt>{t.languages}</dt><dd>{t.languagesValue}</dd></div>
+          </dl>
+          <div className="lg-hero-links">
+            {content.contacts.github && <a className="lg-link" href={content.contacts.github} rel="me">GitHub</a>}
+            {content.contacts.linkedin && <a className="lg-link" href={content.contacts.linkedin} rel="me">LinkedIn</a>}
+            {content.contacts.telegram && <a className="lg-link" href={content.contacts.telegram} rel="me">Telegram</a>}
+          </div>
+        </div>
+        <PhoneLab lang={lang} />
       </section>
 
-      <EngineeringTimeline lang={lang} entries={p.entries} iosCaseAvailable={iosCaseAvailable} />
+      <WorkShowcase projects={projectItems.slice(0, 4)} lang={lang} />
+
+      <AboutSection lang={lang} about={p.about} portrait={content.portrait} name={p.name} location={p.location} />
+
+      <section id="system" className="lg-section" aria-labelledby="home-expertise">
+        <div className="lg-container">
+          <header className="lg-section-head">
+            <div>
+              <p className="lg-eyebrow">{t.expertiseIndex} / {t.expertise}</p>
+              <h2 id="home-expertise">{t.expertise}</h2>
+              <p className="lg-body">{t.expertiseIntro}</p>
+            </div>
+          </header>
+          <ExpertiseGrid items={p.expertise} />
+        </div>
+      </section>
+
+      <EngineeringTimeline lang={lang} entries={p.entries} />
       <ContactSection lang={lang} intro={p.contactIntro} contacts={content.contacts} />
     </div>
   );

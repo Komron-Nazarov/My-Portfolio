@@ -10,9 +10,9 @@ type LegalCopy = {
 };
 
 const shared = {
-  en: { updated: "Updated November 28, 2026", contact: "Email Komron Nazarov" },
-  ru: { updated: "Обновлено 28 ноября 2026", contact: "Написать Комрону Назарову" },
-  tj: { updated: "Навсозӣ 28 ноябри 2026", contact: "Ба Комрон Назаров нависед" },
+  en: { updated: "Updated December 21, 2026", contact: "Email Komron Nazarov" },
+  ru: { updated: "Обновлено 21 декабря 2026", contact: "Написать Комрону Назарову" },
+  tj: { updated: "Навсозӣ 21 декабри 2026", contact: "Ба Комрон Назаров нависед" },
 };
 
 export default function LegalDocument({ copy, link }: {
@@ -22,22 +22,26 @@ export default function LegalDocument({ copy, link }: {
   const { lang } = useLang();
   const content = copy[lang];
   return (
-    <article className="legal-document">
-      <header>
-        <h1>{content.title}<span aria-hidden="true">.</span></h1>
-        <time dateTime="2026-11-28">{shared[lang].updated}</time>
-        <p>{content.intro}</p>
-      </header>
-      {content.sections.map(([title, text]) => (
-        <section key={title}>
-          <h2>{title}</h2>
-          <p>{text}</p>
-        </section>
-      ))}
-      <footer>
-        <a href="mailto:komron7nazarov@gmail.com">{shared[lang].contact}</a>
-        <Link href={link.href}>{link.labels[lang]}</Link>
-      </footer>
-    </article>
+    <div className="lg-site">
+      <article className="lg-container lg-page">
+        <div className="lg-legal">
+          <header>
+            <h1>{content.title}</h1>
+            <time dateTime="2026-12-21">{shared[lang].updated}</time>
+            <p className="lg-lead">{content.intro}</p>
+          </header>
+          {content.sections.map(([title, text]) => (
+            <section key={title}>
+              <h2>{title}</h2>
+              <p className="lg-body">{text}</p>
+            </section>
+          ))}
+          <footer>
+            <a className="lg-link" href="mailto:komron7nazarov@gmail.com">{shared[lang].contact}</a>
+            <Link className="lg-link" href={link.href}>{link.labels[lang]}</Link>
+          </footer>
+        </div>
+      </article>
+    </div>
   );
 }

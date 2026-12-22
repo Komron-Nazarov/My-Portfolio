@@ -13,7 +13,7 @@ const copy = {
 export default function Footer({ names }: { names: Record<Lang, string> }) {
   const pathname = usePathname();
   const { lang } = useLang();
-  if (pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin")) return null;
+  if (pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin") || pathname.startsWith("/iphone")) return null;
   const t = copy[lang];
   return (
     <footer className="kn-footer">

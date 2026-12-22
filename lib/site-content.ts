@@ -1,7 +1,18 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { defaultSiteContent, parseSiteContent, type LocalContent } from "@/app/data/site-content";
+import { defaultSiteContent, parseSiteContent, type LocalContent, type SiteContent } from "@/app/data/site-content";
+import { breaksNda } from "@/lib/nda";
+
+// Text saved in the editor that names the employer or claims the case was published falls back to the
+// reviewed defaults for that language; contacts and portrait are kept.
+function ndaSafe(content: SiteContent): SiteContent {
+  const locales = { ...content.locales };
+  for (const lang of ["en", "ru", "tj"] as const) {
+    if (breaksNda(JSON.stringify(locales[lang]))) locales[lang] = { ...defaultSiteContent.locales[lang], resume: locales[lang].resume && !breaksNda(JSON.stringify(locales[lang].resume)) ? locales[lang].resume : defaultSiteContent.locales[lang].resume };
+  }
+  return { ...content, locales };
+}
 
 const readSiteContent = cache(async () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -10,7 +21,7 @@ const readSiteContent = cache(async () => {
   try {
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) } });
     const { data } = await db.from("site_content").select("content").eq("id", 1).abortSignal(AbortSignal.timeout(1800)).maybeSingle();
-    return data ? parseSiteContent(data.content) : defaultSiteContent;
+    return data ? ndaSafe(parseSiteContent(data.content)) : defaultSiteContent;
   } catch {
     return defaultSiteContent;
   }

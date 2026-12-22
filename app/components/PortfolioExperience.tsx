@@ -12,6 +12,7 @@ import EngineeringTimeline from "./EngineeringTimeline";
 import ExpertiseGrid from "./ExpertiseGrid";
 import FintechLab from "./FintechLab";
 import WorkShowcase from "./WorkShowcase";
+import { PhoneIcon, versionCopy } from "./VersionSwitch";
 
 const copy = {
   en: { lab: "Try the lab", explore: "Explore projects", about: "About me", expertise: "Expertise" },
@@ -54,13 +55,18 @@ export default function PortfolioExperience({ projectItems, content, iosCaseAvai
               <a href="#lab" className="kn-action kn-primary" onClick={() => startDemo.current?.()}>{t.lab}</a>
               <Link href="#work" className="kn-action">{t.explore}</Link>
             </div>
+            <Link href="/iphone" className="kn-iphone-mode">
+              <span className="kn-iphone-mode-icon"><PhoneIcon /></span>
+              <strong>{versionCopy[lang].iphone}</strong>
+              <i aria-hidden="true">→</i>
+            </Link>
             <div className="kn-hero-links">
               <span>{p.location}</span>
               {content.contacts.github && <a href={content.contacts.github}>GitHub</a>}
               {content.contacts.linkedin && <a href={content.contacts.linkedin}>LinkedIn</a>}
             </div>
           </div>
-          <FintechLab startRef={startDemo} lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} />
+          <FintechLab startRef={startDemo} lang={lang} portrait={content.portrait} portraitAlt={p.name} role={p.role} projects={projectItems} contacts={content.contacts} />
         </section>
       </div>
 

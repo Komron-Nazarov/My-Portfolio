@@ -7,6 +7,7 @@ import "./studio.css";
 import "./interactions.css";
 import "./lab-phone.css";
 import "./contact-stage.css";
+import "./search.css";
 import { getSiteContent } from "@/lib/site-content";
 import Navbar from "./components/Navbar";
 import { socialLinks } from "./data/profile";
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const contact = content.contacts;
   const person = { ...jsonLd, name: names.en, jobTitle: content.locales.en.role, email: contact.email, sameAs: [contact.github, contact.linkedin, contact.telegram, contact.instagram].filter(Boolean) };
   return (
-    <html lang="en">
+    <html lang="ru">
       <body className={`${geologica.variable} ${plexCondensed.variable} ${tektur.variable}`}>
         <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
         <Navbar names={names} />

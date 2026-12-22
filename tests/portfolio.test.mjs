@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
 
 const base = new URL(process.env.PORTFOLIO_TEST_URL || "http://127.0.0.1:3100");
 if (!["127.0.0.1", "localhost", "[::1]"].includes(base.hostname)) {
   throw new Error("Run portfolio smoke tests against a local server.");
+}
+
+// NDA: the employer's name is checked by hash so this public file does not spell it out.
+const protectedNames = new Set(["0db71c036d5e2572", "2aad12c943137a7e", "8b89bf80ca692b32"]);
+function namesProtectedTerm(html) {
+  const words = html.replace(/<[^>]+>/g, " ").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+  return words.some((word, index) => index > 0 && protectedNames.has(createHash("sha256").update(`${words[index - 1]} ${word}`).digest("hex").slice(0, 16)));
 }
 
 const request = (path, options) => fetch(new URL(path, base), options);
@@ -21,8 +29,13 @@ test("home retains its public anchors and timeline", async () => {
   for (const id of ["work", "about", "system", "journey", "contact"]) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
-  assert.match(html, /From 2023/);
-  assert.match(html, /Innovation Capital/);
+  // First visits render in Russian on the server.
+  assert.match(html, /<html lang="ru"/);
+  assert.match(html, /С 2023 года/);
+  assert.match(html, /Компания в сфере финансовых услуг \(NDA\)/);
+  // NDA: no employer name and no claim that the case or a banking app was published.
+  assert.equal(namesProtectedTerm(html), false);
+  assert.doesNotMatch(html, /Published a banking app|Опубликовал банковское|банковского приложения в App Store/i);
 });
 
 test("explorer supports direct filter URLs and an empty state", async () => {
@@ -30,7 +43,7 @@ test("explorer supports direct filter URLs and an empty state", async () => {
   assert.match(mobile, /href="\/projects\/ios-fintech"/);
   assert.doesNotMatch(mobile, /href="\/projects\/processcanvas"/);
   const ai = await page("/projects?category=ai");
-  assert.match(ai, /There are no published cases/);
+  assert.match(ai, /В этой категории пока нет опубликованных кейсов/);
   const all = await page("/projects?category=unknown");
   for (const slug of ["ios-fintech", "processcanvas", "discipline-os", "tg-cargo-bot"]) {
     assert.match(all, new RegExp(`href="/projects/${slug}"`));
@@ -39,17 +52,18 @@ test("explorer supports direct filter URLs and an empty state", async () => {
 
 test("case routes render distinct evidence and privacy-safe diagrams", async () => {
   for (const [slug, proof] of [
-    ["processcanvas", "Next.js API proxy"],
-    ["discipline-os", "Browser local storage"],
-    ["tg-cargo-bot", "Python / aiogram handlers"],
-    ["ios-fintech", "Financial services via REST API"],
+    ["processcanvas", "Прокси API на Next.js"],
+    ["discipline-os", "Локальное хранилище браузера"],
+    ["tg-cargo-bot", "Обработчики Python / aiogram"],
+    ["ios-fintech", "Финансовые сервисы через REST API"],
   ]) {
     const html = await page(`/projects/${slug}`);
     assert.ok(html.includes(proof), slug);
-    assert.match(html, /My contribution/);
+    assert.match(html, /Мой вклад/);
     if (slug === "ios-fintech") {
-      assert.match(html, /Commercial · private/);
-      assert.doesNotMatch(html, /View source code|Open demo|PostgreSQL/);
+      assert.match(html, /Коммерческий · закрытый/);
+      assert.doesNotMatch(html, /View source code|Open demo|Открыть исходный код|Открыть демо|PostgreSQL/);
+      assert.doesNotMatch(html, /подготовке приложения к выпуску|prepare the application for release/);
     }
   }
   assert.equal((await request("/projects/missing-case")).status, 404);
@@ -57,10 +71,10 @@ test("case routes render distinct evidence and privacy-safe diagrams", async () 
 
 test("profile, résumé and sitemap have working direct routes", async () => {
   assert.match(await page("/profile"), /href="\/cv"/);
-  assert.match(await page("/cv"), /Print or save as PDF/);
+  assert.match(await page("/cv"), /Распечатать или сохранить в PDF/);
   const sitemap = await (await request("/sitemap.xml")).text();
   for (const path of ["/profile", "/cv", "/projects/ios-fintech"]) {
-    assert.ok(sitemap.includes(`${process.env.NEXT_PUBLIC_SITE_URL || "https://komron-kn.vercel.app"}${path}</loc>`));
+    assert.ok(sitemap.includes(`${process.env.NEXT_PUBLIC_SITE_URL || "https://knazarov.vercel.app"}${path}</loc>`));
   }
 });
 
@@ -98,10 +112,12 @@ test("profile, CV and contact render distinct public experiences", async () => {
   assert.doesNotMatch(professional, /studio-resume-sheet/);
   const cv = await page("/cv");
   assert.match(cv, /studio-resume-sheet/);
-  assert.match(cv, /Education/);
+  assert.match(cv, /Образование/);
+  assert.equal(namesProtectedTerm(cv), false);
+  assert.doesNotMatch(cv, /банковское приложение/);
   assert.doesNotMatch(cv, /studio-profile-hero/);
   const contact = await page("/contact");
-  assert.match(contact, /Copy email/);
+  assert.match(contact, /Скопировать адрес/);
   assert.match(contact, /kn-contact-form/);
 });
 

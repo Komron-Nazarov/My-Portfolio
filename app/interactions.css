@@ -261,3 +261,33 @@
   .resume-contact [data-print-url] { font-size: 0; text-decoration: none; }
   .resume-contact [data-print-url]::after { content: attr(data-print-url); font-size: var(--resume-print-url-size, 9pt); }
 }
+
+/* regular site ⇄ iPhone mode (Navbar, hero, /iphone top bar) */
+.kn-version-switch {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: 0 .85rem; border-radius: 999px;
+  border: 1px solid rgba(255, 98, 105, .45); background: rgba(229, 9, 20, .12); color: #fff;
+  font-size: .8rem; font-weight: 650; white-space: nowrap; transition: background .2s, border-color .2s;
+}
+.kn-version-switch:hover, .kn-version-switch:focus-visible { background: rgba(229, 9, 20, .28); border-color: #ff6269; }
+.kn-version-switch svg { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kn-header .nav-links a.kn-menu-only { display: none; }
+@media (max-width: 1680px) { .kn-header-switch span { display: none; } .kn-header-switch { padding: 0 .7rem; } }
+@media (max-width: 1140px) {
+  .kn-header-switch { display: none; }
+  .kn-header .nav-links.is-open a.kn-menu-only { display: inline-flex; border: 1px solid rgba(255, 98, 105, .45); padding: 0 .9rem; color: #fff; align-self: flex-start; margin-top: .9rem; min-height: 2.75rem; }
+}
+@media (scripting: enabled) and (min-width: 700px) and (max-width: 1100px) and (min-height: 520px) and (prefers-reduced-motion: no-preference) { .v2-version span { display: none; } .v2-version { padding: 0 .7rem; } }
+@media (max-width: 699px) { .v2-version { min-height: 2.25rem; padding: 0 .65rem; font-size: .74rem; gap: .35rem; } }
+
+.kn-iphone-mode {
+  display: flex; align-items: center; gap: .7rem; width: fit-content; max-width: 100%; margin-top: 1.1rem; padding: .5rem 1rem .5rem .5rem;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 1.1rem; background: linear-gradient(120deg, rgba(229, 9, 20, .18), rgba(255, 255, 255, .04));
+  color: #fff; transition: border-color .2s, transform .2s, background .2s;
+}
+.kn-iphone-mode:hover, .kn-iphone-mode:focus-visible { border-color: rgba(255, 98, 105, .7); background: linear-gradient(120deg, rgba(229, 9, 20, .3), rgba(255, 255, 255, .06)); }
+.kn-iphone-mode-icon { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: .7rem; background: #e50914; }
+.kn-iphone-mode-icon svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.kn-iphone-mode strong { font-size: .95rem; white-space: nowrap; }
+.kn-iphone-mode i { margin-left: .4rem; font-style: normal; color: #ff6269; transition: transform .2s; }
+.kn-iphone-mode:hover i { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .kn-iphone-mode, .kn-iphone-mode i { transition: none; } }

@@ -95,21 +95,21 @@ const projectCases: Partial<Record<string, CaseEntry>> = {
     content: {
       en: {
         problem: "The iOS app needs to present financial operations clearly and maintain a signed-in session while exchanging data with backend services.",
-        contribution: "Built iOS interfaces with Swift, SwiftUI and UIKit, integrated REST APIs, worked on sign-in and session management, and helped prepare the application for release alongside backend developers.",
+        contribution: "Built iOS interfaces with Swift, SwiftUI and UIKit, integrated REST APIs, worked on sign-in and session management, and worked with backend developers on API contracts and testing.",
         implementation: "The public scope covers authentication, financial interfaces and transaction flows. The architecture shows the client integration at a high level.",
         privacy: "This summary is based on the work described by the portfolio owner. It contains no internal materials or claims about a public release.",
         architecture: ["iOS interface", "Swift client and session handling", "Financial services via REST API"],
       },
       ru: {
         problem: "iOS-приложению нужен понятный интерфейс финансовых операций и поддержка пользовательской сессии при обмене данными с сервером.",
-        contribution: "Разрабатывал iOS-интерфейсы на Swift, SwiftUI и UIKit, интегрировал REST API, работал над аутентификацией и сессиями и участвовал в подготовке приложения к выпуску вместе с backend-разработчиками.",
+        contribution: "Разрабатывал iOS-интерфейсы на Swift, SwiftUI и UIKit, интегрировал REST API, работал над аутентификацией и сессиями и вместе с backend-разработчиками согласовывал API и тестирование.",
         implementation: "Публичное описание охватывает аутентификацию, финансовые интерфейсы и сценарии транзакций. Схема показывает взаимодействие клиентской части с API на верхнем уровне.",
         privacy: "Кейс основан на описании работы владельцем портфолио. Внутренние материалы и сведения о публичном выпуске не приводятся.",
         architecture: ["Интерфейс iOS", "Клиент на Swift и управление сессией", "Финансовые сервисы через REST API"],
       },
       tj: {
         problem: "Барномаи iOS бояд амалиёти молиявиро равшан нишон диҳад ва ҳангоми мубодилаи додаҳо бо сервер ҷаласаи корбарро нигоҳ дорад.",
-        contribution: "Интерфейсҳои iOS-ро бо Swift, SwiftUI ва UIKit таҳия кардам, REST API-ро пайвастам, дар аутентификатсия ва идоракунии ҷаласаҳо кор кардам ва бо таҳиягарони сервер дар омодагӣ ба нашр иштирок доштам.",
+        contribution: "Интерфейсҳои iOS-ро бо Swift, SwiftUI ва UIKit таҳия кардам, REST API-ро пайвастам, дар аутентификатсия ва идоракунии ҷаласаҳо кор кардам ва бо таҳиягарони сервер дар мувофиқасозии API ва санҷиш ҳамкорӣ кардам.",
         implementation: "Шарҳи оммавӣ аутентификатсия, интерфейсҳои молиявӣ ва ҷараёни амалиётро дар бар мегирад. Нақша робитаи умумии барномаро бо API нишон медиҳад.",
         privacy: "Шарҳ ба маълумоти худи соҳиби портфолио такя мекунад. Маводи дохилӣ ва маълумот дар бораи нашри оммавӣ оварда нашудаанд.",
         architecture: ["Интерфейси iOS", "Барномаи Swift ва идоракунии ҷаласа", "Хидматҳои молиявӣ тавассути REST API"],

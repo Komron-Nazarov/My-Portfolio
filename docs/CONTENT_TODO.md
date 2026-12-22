@@ -7,7 +7,7 @@
 | ProcessCanvas | React Flow editor, standalone Go API, Next.js proxy, PostgreSQL, versioned runs and offline draft recovery | [Repository](https://github.com/Komron-Nazarov/ProcessCanvas) |
 | Discipline OS | Next.js views for tasks, habits, finance and reminders. Browser persistence for tasks and finance is visible in the corresponding hooks. | [Repository](https://github.com/Komron-Nazarov/Discipline-OS) |
 | Cargo Bot | Client registration, package workflow, aiogram handlers and transactional PostgreSQL intake | [Repository](https://github.com/Komron-Nazarov/Tg-Cargo-Bot) |
-| iOS FinTech | Swift, SwiftUI, UIKit, REST, authentication, sessions, financial interfaces and release preparation, based on the owner’s brief | Owner-supplied public scope |
+| iOS FinTech | Swift, SwiftUI, UIKit, REST, authentication, sessions, financial interfaces, API contracts and testing, based on the owner’s brief | Owner-supplied public scope |
 
 ## Assets and review
 

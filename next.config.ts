@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // The iPhone version used to live at /v2; query parameters (?tv=1, ?at=50) are passed on.
+  async redirects() {
+    return [{ source: "/v2", destination: "/iphone", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/:path*",
@@ -14,6 +18,7 @@ const nextConfig: NextConfig = {
     }];
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: [{ protocol: "https", hostname: "ylcrmbfuyuvmnupedoks.supabase.co" }],
   },
 };

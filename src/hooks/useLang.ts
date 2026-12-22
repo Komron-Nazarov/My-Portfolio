@@ -6,7 +6,7 @@ export type Lang = "en" | "ru" | "tj";
 
 const STORAGE_KEY = "lang";
 const LANGUAGE_EVENT = "portfolio-language-change";
-let sessionLanguage: Lang = "en";
+let sessionLanguage: Lang = "ru";
 
 function isLang(value: string | null): value is Lang {
   return value === "en" || value === "ru" || value === "tj";
@@ -22,7 +22,7 @@ function getSnapshot(): Lang {
 }
 
 function getServerSnapshot(): Lang {
-  return "en";
+  return "ru";
 }
 
 function subscribe(callback: () => void) {

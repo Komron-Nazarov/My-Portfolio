@@ -76,8 +76,8 @@ export const resumeLabels = {
 const defaults = {
   en: {
     role: "Software Developer | iOS & FinTech",
-    summary: "Software developer focused on iOS in financial services. I build transaction flows, integrate REST APIs and have published a banking app on the App Store.",
-    fintech: "Published a banking app on the App Store.\nBuild financial interfaces and transaction flows with Swift, SwiftUI and UIKit. Integrate REST APIs and collaborate with backend developers on authentication and session management.\nConfigured and administered Redmine for internal requests before focusing on iOS.",
+    summary: "Software developer focused on iOS in financial services. I build transaction flows, integrate REST APIs and have hands-on experience with App Store releases.",
+    fintech: "Build financial interfaces and transaction flows with Swift, SwiftUI and UIKit. Integrate REST APIs and collaborate with backend developers on authentication and session management.\nConfigured and administered Redmine for internal requests before focusing on iOS.",
     systems: "Worked with the agency’s information systems and databases, entered and processed data, and supported daily operations.",
     management: "Faculty and major: Public Administration. Expected qualification: Manager-Economist.",
     space: "Collaborated on an educational meteorite quiz that uses NASA’s open data for the Meteor Madness challenge.",
@@ -85,8 +85,8 @@ const defaults = {
   },
   ru: {
     role: "Разработчик ПО | iOS и финтех",
-    summary: "Разработчик ПО с фокусом на iOS в финансовых сервисах. Разрабатываю сценарии транзакций, интегрирую REST API. Опубликовал банковское приложение в App Store.",
-    fintech: "Опубликовал банковское приложение в App Store.\nРазрабатываю финансовые интерфейсы и сценарии транзакций на Swift, SwiftUI и UIKit. Интегрирую REST API и работаю с серверной командой над входом и сессиями.\nДо перехода на iOS настраивал и администрировал Redmine для внутренних заявок.",
+    summary: "Разработчик ПО с фокусом на iOS в финансовых сервисах. Разрабатываю сценарии транзакций, интегрирую REST API, есть опыт выпуска приложений в App Store.",
+    fintech: "Разрабатываю финансовые интерфейсы и сценарии транзакций на Swift, SwiftUI и UIKit. Интегрирую REST API и работаю с серверной командой над входом и сессиями.\nДо перехода на iOS настраивал и администрировал Redmine для внутренних заявок.",
     systems: "Работал с информационными системами и базами данных службы, вводил и обрабатывал данные, поддерживал ежедневные рабочие процессы.",
     management: "Факультет и специальность «Государственное управление». Ожидаемая квалификация — менеджер-экономист.",
     space: "В команде работал над образовательной викториной о метеоритах на открытых данных NASA для задачи Meteor Madness.",
@@ -94,8 +94,8 @@ const defaults = {
   },
   tj: {
     role: "Таҳиягари нармафзор | iOS ва финтех",
-    summary: "Таҳиягари нармафзор бо тамаркуз ба iOS дар соҳаи хизматрасониҳои молиявӣ. Равандҳои амалиёти молиявиро таҳия мекунам, REST API-ро ҳамгиро мекунам ва барномаи бонкиро дар App Store нашр кардам.",
-    fintech: "Барномаи бонкиро дар App Store нашр кардам.\nИнтерфейсҳои молиявӣ ва равандҳои амалиётро бо Swift, SwiftUI ва UIKit таҳия мекунам. REST API-ро ҳамгиро мекунам ва бо гурӯҳи серверӣ дар масъалаҳои воридшавӣ ва ҷаласаҳои корбар ҳамкорӣ мекунам.\nПеш аз гузаштан ба таҳияи iOS, Redmine-ро барои дархостҳои дохилӣ танзим ва идора кардам.",
+    summary: "Таҳиягари нармафзор бо тамаркуз ба iOS дар соҳаи хизматрасониҳои молиявӣ. Равандҳои амалиёти молиявиро таҳия мекунам, REST API-ро ҳамгиро мекунам ва дар нашри барномаҳо дар App Store таҷриба дорам.",
+    fintech: "Интерфейсҳои молиявӣ ва равандҳои амалиётро бо Swift, SwiftUI ва UIKit таҳия мекунам. REST API-ро ҳамгиро мекунам ва бо гурӯҳи серверӣ дар масъалаҳои воридшавӣ ва ҷаласаҳои корбар ҳамкорӣ мекунам.\nПеш аз гузаштан ба таҳияи iOS, Redmine-ро барои дархостҳои дохилӣ танзим ва идора кардам.",
     systems: "Бо системаҳои иттилоотӣ ва пойгоҳҳои додаҳои хадамот кор кардам, додаҳоро ворид ва коркард кардам ва равандҳои ҳаррӯзаи кориро дастгирӣ намудам.",
     management: "Факултет ва ихтисос — идоракунии давлатӣ. Тахассуси пешбинишуда — менеҷер-иқтисодчӣ.",
     space: "Дар ҳайати даста рӯйи викторинаи омӯзишӣ оид ба метеоритҳо бо додаҳои кушодаи NASA барои масъалаи Meteor Madness кор кардам.",
@@ -112,9 +112,7 @@ export function resolveResume(content: LocalContent, lang: Lang, defaultSummary:
     const original = profile[lang].entries.find((item) => item.id === id);
     return {
       title,
-      organization: lang === "en" && id === "fintech" && organization === original?.organization
-        ? "CJSC MCDO Innovation Capital"
-        : organization,
+      organization,
       period,
       detail: detail === original?.detail ? (conciseDetails[id] ?? detail) : detail,
     };

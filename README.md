@@ -34,7 +34,6 @@ In another terminal, run `node --test tests/portfolio.test.mjs` against the loca
 
 The existing admin uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus Supabase authentication and role policies. The contact endpoint uses `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and optionally `CONTACT_FROM_EMAIL` for a verified sender. Store credentials in the deployment environment.
 
-Before deploying, review the [audit](docs/KN_PORTFOLIO_AUDIT.md), [changelog](docs/KN_PORTFOLIO_V2_CHANGELOG.md), [content review](docs/CONTENT_TODO.md) and [QA report](docs/QA_REPORT.md).
 
 ### Publish portfolio updates through the admin
 

@@ -45,3 +45,5 @@ next-env.d.ts
 
 # local visual QA captures
 /qa-*.png
+
+!.env.example

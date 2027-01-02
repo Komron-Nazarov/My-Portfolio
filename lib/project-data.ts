@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { projects as fallbackProjects } from "@/app/data/projects";
+import { closedRepositories, leadProjects, projects as sourceProjects } from "@/app/data/projects";
 import { findProjectCase } from "@/app/data/project-cases";
+import { breaksNda } from "@/lib/nda";
 import type { ProjectEditorial } from "@/app/data/project-editorial";
 import type { Project } from "@/app/types/project";
 
@@ -15,38 +16,55 @@ type DatabaseProject = Partial<Project> & {
   editorial?: ProjectEditorial | null;
 };
 
-function mergeProject(row: DatabaseProject): Project {
-  const fallback = fallbackProjects.find((item) => item.slug === row.slug);
-  const editorial = row.editorial;
-  const seed = editorial ? undefined : findProjectCase(row.slug);
+function fromDatabase(row: DatabaseProject): Project {
+  const { editorial } = row;
   return {
     slug: row.slug,
     title: row.title,
-    kind: editorial?.kind || row.kind || fallback?.kind || "Product system",
+    kind: editorial?.kind || row.kind || "Project",
     description: editorial?.descriptions?.en || row.description,
-    ruDescription: editorial ? editorial.descriptions?.ru : row.ruDescription || fallback?.ruDescription,
-    tjDescription: editorial ? editorial.descriptions?.tj : row.tjDescription || fallback?.tjDescription,
-    longDescription: editorial ? undefined : row.longDescription || fallback?.longDescription,
-    challenge: editorial ? undefined : row.challenge || fallback?.challenge,
-    solution: editorial ? undefined : row.solution || fallback?.solution,
-    contribution: editorial ? undefined : row.contribution || fallback?.contribution,
-    role: row.role || fallback?.role,
-    year: editorial ? editorial.year : row.year || fallback?.year,
-    image: row.slug === "tg-cargo-bot" && row.image === "/projects/tgb.png" ? "" : row.image ?? fallback?.image ?? "",
+    ruDescription: editorial ? editorial.descriptions?.ru : row.ruDescription,
+    tjDescription: editorial ? editorial.descriptions?.tj : row.tjDescription,
+    longDescription: editorial ? undefined : row.longDescription,
+    challenge: editorial ? undefined : row.challenge,
+    solution: editorial ? undefined : row.solution,
+    contribution: editorial ? undefined : row.contribution,
+    role: row.role,
+    year: editorial ? editorial.year : row.year,
+    image: row.image ?? "",
     stack: Array.isArray(row.stack) ? row.stack : [],
-    github: editorial ? row.github ?? undefined : row.github || fallback?.github,
-    demo: editorial ? row.demo ?? undefined : row.demo || fallback?.demo,
-    preview: row.preview || fallback?.preview,
-    featured: row.featured ?? fallback?.featured ?? false,
-    categories: editorial?.categories ?? seed?.categories,
-    status: editorial ? editorial.status : seed?.status,
-    cases: editorial?.cases ?? seed?.content,
+    github: row.github ?? undefined,
+    demo: row.demo ?? undefined,
+    preview: row.preview,
+    featured: row.featured ?? false,
+    categories: editorial?.categories,
+    status: editorial?.status,
+    cases: editorial?.cases,
   };
 }
 
-function withCaseMetadata(project: Project): Project {
+const catalogue = sourceProjects.map((project): Project => {
   const entry = findProjectCase(project.slug);
   return entry ? { ...project, categories: entry.categories, status: entry.status, cases: entry.content } : project;
+});
+
+function repository({ github }: Project) {
+  return github?.match(/^https:\/\/github\.com\/[^/]+\/([^/?#]+?)(?:\.git)?\/?$/)?.[1].toLowerCase();
+}
+
+// The one rule for the catalogue: projects in source come first and win over database rows for the same
+// project. Any other database row is shown only if it links to a public repository and keeps the NDA rules.
+function withSourceProjects(rows: Project[]): Project[] {
+  const slugs = new Set(catalogue.map(({ slug }) => slug));
+  const known = new Set(catalogue.map(repository));
+  return [...catalogue, ...rows.filter((row) => {
+    const name = repository(row);
+    return name && !closedRepositories.includes(name) && !known.has(name) && !slugs.has(row.slug) && !breaksNda(JSON.stringify(row));
+  })];
+}
+
+export function getHomeProjects(): Project[] {
+  return catalogue.filter(({ slug }) => leadProjects.includes(slug));
 }
 
 function client() {
@@ -56,24 +74,20 @@ function client() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export async function getProjects(featuredOnly = false): Promise<Project[]> {
-  const fallback = fallbackProjects.filter((item) => !featuredOnly || item.featured).map(withCaseMetadata);
+export async function getProjects(): Promise<Project[]> {
   const supabase = client();
-  if (!supabase) return fallback;
+  if (!supabase) return catalogue;
   try {
-    let query = supabase.from("projects").select("*");
-    if (featuredOnly) query = query.eq("featured", true);
-    const { data, error } = await query
+    const { data, error } = await supabase.from("projects").select("*")
       .order("created_at", { ascending: false })
       .abortSignal(AbortSignal.timeout(2500));
     if (error || !data) throw error || new Error("No projects response");
-    return (data as DatabaseProject[]).map(mergeProject);
+    return withSourceProjects((data as DatabaseProject[]).map(fromDatabase));
   } catch {
-    return fallback;
+    return catalogue;
   }
 }
 
 export const getProject = cache(async (slug: string): Promise<Project | undefined> => {
-  const projects = await getProjects(false);
-  return projects.find((item) => item.slug === slug);
+  return catalogue.find((item) => item.slug === slug) ?? (await getProjects()).find((item) => item.slug === slug);
 });

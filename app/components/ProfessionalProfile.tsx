@@ -9,9 +9,9 @@ import ContactLinks from "./ContactLinks";
 import ExpertiseGrid from "./ExpertiseGrid";
 
 const labels = {
-  en: { result: "Selected result", projects: "Explore projects" },
-  ru: { result: "Результат работы", projects: "Смотреть проекты" },
-  tj: { result: "Натиҷаи кор", projects: "Дидани лоиҳаҳо" },
+  en: { result: "General experience", projects: "Explore projects" },
+  ru: { result: "Общий опыт", projects: "Смотреть проекты" },
+  tj: { result: "Таҷрибаи умумӣ", projects: "Дидани лоиҳаҳо" },
 };
 
 function ProfileMilestones({ entries }: { entries: EditableMilestone[] }) {
@@ -61,7 +61,7 @@ export default function ProfessionalProfile({ content }: { content: SiteContent 
           </section>
         )}
         <figure>
-          <Image src={content.portrait} alt={p.name} fill sizes="(max-width: 760px) 86vw, (max-width: 1440px) 35vw, 465px" unoptimized={content.portrait.startsWith("https:")} />
+          <Image src={content.portrait} alt={p.name} fill quality={90} sizes="(max-width: 760px) 86vw, (max-width: 1440px) 35vw, 465px" unoptimized={content.portrait.startsWith("https:")} />
         </figure>
       </header>
 

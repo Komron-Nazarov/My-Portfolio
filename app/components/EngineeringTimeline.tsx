@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Lang } from "@/src/hooks/useLang";
 import type { EditableMilestone } from "../data/site-content";
+import { journeyEntries } from "../data/journey";
 import { profile } from "../data/profile";
 
 const milestoneLabels = {
@@ -9,19 +10,47 @@ const milestoneLabels = {
   tj: { experience: "Таҷрибаи корӣ", education: "Таҳсил", practice: "Амалия" },
 };
 
-export default function EngineeringTimeline({ lang, entries, iosCaseAvailable }: {
+const skillLabels = {
+  en: { main: "Main focus: iOS", wider: "Also work with", server: "Server", web: "Web" },
+  ru: { main: "Основное: iOS", wider: "Дополнительно", server: "Сервер", web: "Веб" },
+  tj: { main: "Асосӣ: iOS", wider: "Иловатан", server: "Сервер", web: "Веб" },
+};
+// One deep skill and a wider base around it: only the deep one is set in chips.
+const mainSkills = ["Swift", "SwiftUI", "UIKit", "REST API", "SwiftData", "RealityKit"];
+const widerSkills = {
+  server: ["Go", "Python", "PostgreSQL", "Supabase"],
+  web: ["TypeScript", "React", "Next.js"],
+};
+
+export default function EngineeringTimeline({ lang, entries }: {
   lang: Lang;
   entries: EditableMilestone[];
-  iosCaseAvailable: boolean;
 }) {
   const t = profile[lang];
   const labels = milestoneLabels[lang];
 
   return (
     <section id="journey" className="shell kn-timeline" aria-labelledby="engineering-timeline-title">
-      <h2 id="engineering-timeline-title">{t.timelineTitle}</h2>
+      <div className="modern-path-intro">
+        <h2 id="engineering-timeline-title">{t.timelineTitle}</h2>
+        <div className="modern-skills">
+          <div>
+            <h3>{skillLabels[lang].main}</h3>
+            <ul className="kn-tags" role="list">{mainSkills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+          </div>
+          <div>
+            <h3>{skillLabels[lang].wider}</h3>
+            <dl className="modern-wider">
+              {(["server", "web"] as const).map((group) => (
+                <div key={group}><dt>{skillLabels[lang][group]}</dt><dd>{widerSkills[group].join(", ")}</dd></div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        <Link className="kn-action" href="/profile">{t.profile}</Link>
+      </div>
       <ol className="kn-timeline-list" role="list">
-        {entries.map((entry, index) => (
+        {journeyEntries(entries).map((entry, index) => (
           <li key={entry.id}>
             <details className="studio-disclosure" name="engineering-journey" open={index === 0 ? true : undefined}>
               <summary>
@@ -34,14 +63,12 @@ export default function EngineeringTimeline({ lang, entries, iosCaseAvailable }:
               <div className="studio-disclosure-body">
                 <div className="kn-timeline-detail">
                   <p>{entry.detail}</p>
-                  {entry.id === "ios" && iosCaseAvailable && <Link href="/projects/ios-fintech" className="kn-back">{t.openCase}</Link>}
                 </div>
               </div>
             </details>
           </li>
         ))}
       </ol>
-      <Link className="kn-action" href="/profile">{t.profile}</Link>
     </section>
   );
 }

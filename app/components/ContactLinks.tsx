@@ -6,9 +6,9 @@ import type { SiteContent } from "../data/site-content";
 import ContactIcon from "./ContactIcon";
 
 const labels = {
-  en: { channel: "Telegram Channel", email: "Email", chat: "Open chat", copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
-  ru: { channel: "Канал в Telegram", email: "Почта", chat: "Открыть чат", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
-  tj: { channel: "Канали Telegram", email: "Почта", chat: "Кушодани чат", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
+  en: { channel: "Telegram Channel", email: "Email", copy: "Copy email", copied: "Email copied", failed: "Could not copy email" },
+  ru: { channel: "Канал в Telegram", email: "Почта", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать адрес" },
+  tj: { channel: "Канали Telegram", email: "Почта", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нишонӣ нусхабардорӣ нашуд" },
 };
 
 function followPointer(event: PointerEvent<HTMLDivElement>) {
@@ -39,18 +39,6 @@ export default function ContactLinks({ contacts, lang, cards = false }: { contac
 
   if (cards) return (
     <div className="contact-channels">
-      {contacts.telegram && (
-        <div className="contact-channel contact-channel-telegram" onPointerMove={followPointer}>
-          <a className="contact-channel-link" href={contacts.telegram}>
-            <ContactIcon kind="telegram" />
-            <span className="contact-channel-text">
-              <span className="contact-channel-name">Telegram</span>
-              <span className="contact-channel-detail">{t.chat}</span>
-            </span>
-            <span className="contact-channel-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      )}
       <div className="contact-channel contact-channel-email" onPointerMove={followPointer}>
         <a className="contact-channel-link" href={contacts.email}>
           <ContactIcon kind="email" />
@@ -64,6 +52,18 @@ export default function ContactLinks({ contacts, lang, cards = false }: { contac
         </button>
         <span className="contact-channel-status" role="status">{status ? t[status] : ""}</span>
       </div>
+      {contacts.telegram && (
+        <div className="contact-channel contact-channel-telegram" onPointerMove={followPointer}>
+          <a className="contact-channel-link" href={contacts.telegram} target="_blank" rel="noreferrer">
+            <ContactIcon kind="telegram" />
+            <span className="contact-channel-text">
+              <span className="contact-channel-name">Telegram</span>
+              <span className="contact-channel-detail">{contacts.telegram.replace(/^https?:\/\/t\.me\//, "@")}</span>
+            </span>
+            <span className="contact-channel-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      )}
       <ul className="contact-socials">
         {profiles.filter(({ href }) => href).map(({ name, href, kind }) => (
           <li key={name}><a href={href}><ContactIcon kind={kind} />{name}<span className="contact-social-arrow" aria-hidden="true">↗</span></a></li>

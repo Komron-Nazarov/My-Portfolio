@@ -19,6 +19,6 @@ h1, h2, h3 { font-variation-settings: "SHRP" 76; }
   }
 }
 ::selection { background: var(--red); color: var(--white); }
-.shell { width: min(100%, 1440px); margin-inline: auto; padding-inline: var(--page); }
+.shell { width: min(100%, 90rem); margin-inline: auto; padding-inline: var(--page); }
 .container-main { width: min(100%, 48rem); margin-inline: auto; padding-inline: var(--page); }
 .eyebrow { color: var(--kn-accent-text); font-size: .875rem; font-weight: 700; text-transform: uppercase; }

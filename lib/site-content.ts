@@ -2,14 +2,17 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { defaultSiteContent, parseSiteContent, type LocalContent, type SiteContent } from "@/app/data/site-content";
-import { breaksNda } from "@/lib/nda";
+import { localeBreaksNda } from "@/lib/nda";
 
-// Text saved in the editor that names the employer or claims the case was published falls back to the
-// reviewed defaults for that language; contacts and portrait are kept.
+// Text saved in the editor that breaks the NDA rules falls back to the reviewed defaults for that language;
+// contacts, portrait and a CV without such text are kept.
 function ndaSafe(content: SiteContent): SiteContent {
   const locales = { ...content.locales };
   for (const lang of ["en", "ru", "tj"] as const) {
-    if (breaksNda(JSON.stringify(locales[lang]))) locales[lang] = { ...defaultSiteContent.locales[lang], resume: locales[lang].resume && !breaksNda(JSON.stringify(locales[lang].resume)) ? locales[lang].resume : defaultSiteContent.locales[lang].resume };
+    if (!localeBreaksNda(locales[lang], lang)) continue;
+    const fallback = defaultSiteContent.locales[lang];
+    const { resume } = locales[lang];
+    locales[lang] = resume && !localeBreaksNda({ ...fallback, resume }, lang) ? { ...fallback, resume } : fallback;
   }
   return { ...content, locales };
 }

@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // The iPhone version used to live at /v2; query parameters (?tv=1, ?at=50) are passed on.
+  // The iPhone version is gone; old links open the home page.
   async redirects() {
-    return [{ source: "/v2", destination: "/iphone", permanent: true }];
+    return ["/v2", "/iphone"].map((source) => ({ source, destination: "/", permanent: false }));
   },
   async headers() {
     return [{

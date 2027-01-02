@@ -8,7 +8,7 @@ import type { Project } from "../types/project";
 import ProjectCover from "./ProjectCover";
 
 const copy = {
-  en: { title: "Project Explorer", intro: "Explore the problems, implementation and engineering decisions behind each project.", filter: "Filter by category", empty: "There are no published cases in this category yet.", reset: "Show all projects", open: "Read case study", count: (count: number) => `Cases shown: ${count}` },
+  en: { title: "Projects", intro: "See the problems, implementation and engineering decisions behind each project.", filter: "Filter by category", empty: "There are no published cases in this category yet.", reset: "Show all projects", open: "Read case study", count: (count: number) => `Cases shown: ${count}` },
   ru: { title: "Каталог проектов", intro: "Задачи, реализация и инженерные решения в каждом проекте.", filter: "Фильтр по категориям", empty: "В этой категории пока нет опубликованных кейсов.", reset: "Показать все проекты", open: "Читать кейс", count: (count: number) => `Показано кейсов: ${count}` },
   tj: { title: "Феҳристи лоиҳаҳо", intro: "Масъала, татбиқ ва қарорҳои муҳандисии ҳар лоиҳаро омӯзед.", filter: "Полоиш аз рӯи гурӯҳ", empty: "Дар ин гурӯҳ ҳанӯз шарҳи нашршуда нест.", reset: "Ҳамаи лоиҳаҳоро нишон диҳед", open: "Шарҳи лоиҳаро хонед", count: (count: number) => `Шарҳҳои намоён: ${count}` },
 };
@@ -36,7 +36,7 @@ export default function ProjectIndexClient({ projects }: { projects: Project[] }
         <p>{t.intro}</p>
       </header>
       <div className="explorer-filters" role="group" aria-label={t.filter}>
-        {filters.map((filter) => (
+        {filters.filter((filter) => filter === selected || filterProjects(projects, filter).length > 0).map((filter) => (
           <button type="button" key={filter} aria-pressed={selected === filter} onClick={() => select(filter)}>
             {labels[filter]}
           </button>

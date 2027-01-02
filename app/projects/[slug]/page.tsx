@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ProjectCaseClient from "@/app/components/ProjectCaseClient";
+import { closedRepositories } from "@/app/data/projects";
 import { getProject } from "@/lib/project-data";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = await getProject(slug);
+  if (!project && closedRepositories.includes(slug)) redirect("/projects");
   if (!project) notFound();
   return <ProjectCaseClient project={project} content={project.cases} />;
 }

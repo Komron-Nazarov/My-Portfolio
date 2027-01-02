@@ -1,18 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import BrandMark from "./BrandMark";
 import { useLang, type Lang } from "@/src/hooks/useLang";
 import { socialLinks } from "../data/profile";
-import VersionSwitch from "./VersionSwitch";
-import CommandPalette, { paletteCopy } from "./CommandPalette";
+import CommandPalette from "./CommandPalette";
 
 const labels = {
-  en: { work: "Projects", about: "About", stack: "Expertise", journey: "Experience", contact: "Contact", profile: "Profile", menu: "Menu", close: "Close", nav: "Main navigation", language: "Language", home: "Komron Nazarov, home", skip: "Skip to content" },
-  ru: { work: "Проекты", about: "Обо мне", stack: "Специализация", journey: "Опыт", contact: "Контакты", profile: "Профиль", menu: "Меню", close: "Закрыть", nav: "Основная навигация", language: "Язык", home: "Комрон Назаров, главная", skip: "Перейти к содержимому" },
-  tj: { work: "Лоиҳаҳо", about: "Дар бораи ман", stack: "Самтҳои кор", journey: "Таҷриба", contact: "Тамос", profile: "Маълумоти касбӣ", menu: "Меню", close: "Пӯшидан", nav: "Паймоиши асосӣ", language: "Забон", home: "Комрон Назаров, саҳифаи асосӣ", skip: "Гузаштан ба муҳтаво" },
+  en: { work: "Projects", about: "About", stack: "Expertise", journey: "Experience", contact: "Contact", write: "Message me", place: "Dushanbe · iOS Developer", menu: "Menu", close: "Close", nav: "Main navigation", language: "Language", home: "Komron Nazarov, home", skip: "Skip to content" },
+  ru: { work: "Проекты", about: "Обо мне", stack: "Специализация", journey: "Опыт", contact: "Контакты", write: "Написать", place: "Душанбе · iOS-разработчик", menu: "Меню", close: "Закрыть", nav: "Основная навигация", language: "Язык", home: "Комрон Назаров, главная", skip: "Перейти к содержимому" },
+  tj: { work: "Лоиҳаҳо", about: "Дар бораи ман", stack: "Самтҳои кор", journey: "Таҷриба", contact: "Тамос", write: "Навиштан", place: "Душанбе · iOS-барномасоз", menu: "Меню", close: "Пӯшидан", nav: "Паймоиши асосӣ", language: "Забон", home: "Комрон Назаров, саҳифаи асосӣ", skip: "Гузаштан ба муҳтаво" },
 };
 
 const languages: { id: Lang; tag: string; name: string }[] = [
@@ -21,26 +20,31 @@ const languages: { id: Lang; tag: string; name: string }[] = [
   { id: "tj", tag: "tg", name: "Тоҷикӣ" },
 ];
 
+const homeSections = ["work", "system", "journey", "about", "contact"];
 const pagesWithName = new Set(["/", "/profile", "/cv"]);
 
-export default function Navbar({ names }: { names: Record<Lang, string> }) {
+type Contacts = { github: string; linkedin: string; instagram: string };
+
+export default function Navbar({ names, contacts }: { names: Record<Lang, string>; contacts: Contacts }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [isMac, setIsMac] = useState(true);
   const [nameViewport, setNameViewport] = useState<{ pathname: string; visible: boolean } | null>(null);
+  const [section, setSection] = useState("");
+  const [solid, setSolid] = useState(false);
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const openedByKey = useRef(false);
   const nameInView = nameViewport?.pathname === pathname ? nameViewport.visible : pagesWithName.has(pathname);
 
   useEffect(() => {
-    if (open) firstLink.current?.focus();
+    // After a tap the menu itself takes the focus: Safari would draw the focus frame around the first link.
+    if (open) (openedByKey.current ? firstLink : menu).current?.focus();
   }, [open]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- platform is only known in the browser
-    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
     function onKey(event: KeyboardEvent) {
       if (/^\/(admin|login|reset-password)/.test(window.location.pathname)) return;
       const target = event.target as HTMLElement | null;
@@ -94,19 +98,57 @@ export default function Navbar({ names }: { names: Record<Lang, string> }) {
     };
   }, [pathname]);
 
+  // The header is clear at the top of the page and gets a background once the page moves under it.
+  useEffect(() => {
+    const update = () => setSolid(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  // The home section crossing a line a little above the middle of the screen is the current one.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.find(({ isIntersecting }) => isIntersecting)?.target.id;
+      const left = entries.map(({ target }) => target.id);
+      setSection((value) => current ?? (left.includes(value) ? "" : value));
+    }, { rootMargin: "-40% 0px -59% 0px" });
+    const seen = new WeakSet<Element>();
+    const find = () => homeSections.forEach((id) => {
+      const element = document.getElementById(id);
+      if (!element || seen.has(element)) return;
+      seen.add(element);
+      observer.observe(element);
+    });
+    find();
+    // Sections stream in behind the loading screen, after the header.
+    const mutations = new MutationObserver(find);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, [pathname]);
+
   const { lang, changeLang } = useLang();
-  const hideChrome = pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin") || pathname.startsWith("/iphone");
+  const hideChrome = pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin");
   const t = labels[lang];
   const name = names[lang];
+  // Straight to the form: a first message in Telegram costs the sender money.
+  const writeHref = pathname === "/" ? "#write" : "/contact#write";
+  const socials = [["GitHub", contacts.github], ["LinkedIn", contacts.linkedin], ["Instagram", contacts.instagram]].filter(([, href]) => href);
 
+  const inSection = (id: string) => pathname === "/" && section === id;
+  // The full-screen menu is shorter: its "About" opens the profile, which has the skills and the experience too.
   const linkItems = [
-    { href: "/projects", label: t.work, active: pathname === "/projects" || pathname.startsWith("/projects/") },
-    { href: "/#system", label: t.stack, active: false },
-    { href: "/#journey", label: t.journey, active: false },
-    { href: "/#about", label: t.about, active: false },
-    { href: "/profile", label: t.profile, active: pathname === "/profile" },
+    { href: "/projects", label: t.work, active: inSection("work") || pathname === "/projects" || pathname.startsWith("/projects/") },
+    { href: "/#system", label: t.stack, active: inSection("system"), only: "nav-wide" },
+    { href: "/#journey", label: t.journey, active: inSection("journey"), only: "nav-wide" },
+    { href: "/#about", label: t.about, active: inSection("about"), only: "nav-wide" },
+    { href: "/profile", label: t.about, active: pathname === "/profile" || ["system", "journey", "about"].some(inSection), only: "nav-compact" },
     { href: "/cv", label: "CV", active: pathname === "/cv" },
-    { href: "/contact", label: t.contact, active: pathname === "/contact" },
+    { href: "/contact", label: t.contact, active: inSection("contact") || pathname === "/contact" },
   ];
 
   function closeMenu() {
@@ -118,34 +160,37 @@ export default function Navbar({ names }: { names: Record<Lang, string> }) {
     <>
       <a className="kn-skip" href="#main-content">{t.skip}</a>
       {hideChrome ? null : (
-        <header className="site-header kn-header" ref={header}>
+        <header className="site-header kn-header" ref={header} data-solid={solid || undefined} onBlur={(event) => {
+          // The open menu covers the page, so it closes when focus moves on to what is under it.
+          if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}>
           <nav className="site-nav shell" aria-label={t.nav} onKeyDown={(event) => {
             if (event.key === "Escape" && open) closeMenu();
           }}>
             <Link className="brand-mark" href="/" aria-label={name} aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
-              <Image src="/logo-kn.jpg" alt="" width={42} height={42} />
-              <span className="nav-brand-name" data-visible={!nameInView} aria-hidden="true">{name}</span>
+              <BrandMark />
+              <span className="nav-brand-name" data-visible={!nameInView} aria-hidden="true">Komron Nazarov</span>
             </Link>
-            <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation">
-              {linkItems.map(({ href, label, active }) => (
-                <Link key={href} href={href} ref={href === "/projects" ? firstLink : undefined} className={active ? "kn-current" : ""} aria-current={active ? (href === pathname ? "page" : "location") : undefined} onClick={closeMenu}>{label}</Link>
+            <div className={`nav-links ${open ? "is-open" : ""}`} id="main-navigation" ref={menu} tabIndex={-1}>
+              {linkItems.map(({ href, label, active, only }) => (
+                <Link key={href} href={href} ref={href === "/projects" ? firstLink : undefined} className={`nav-item ${only ?? ""} ${active ? "kn-current" : ""}`} aria-current={active ? (href === pathname ? "page" : "location") : undefined} onClick={closeMenu}>{label}</Link>
               ))}
-              <VersionSwitch lang={lang} to="iphone" className="kn-menu-only" onClick={() => setOpen(false)} />
+              <div className="nav-menu-foot">
+                <Link className="modern-write" href={writeHref} onClick={closeMenu}>{t.write}</Link>
+                <div className="nav-menu-meta">
+                  <span>{t.place}</span>
+                  <span>{socials.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</span>
+                </div>
+              </div>
             </div>
             <div className="nav-tools">
-              <VersionSwitch lang={lang} to="iphone" className="kn-header-switch" />
-              <button type="button" className="kn-search-trigger" aria-haspopup="dialog" aria-label={`${paletteCopy[lang].shortcut} (${isMac ? "⌘" : "Ctrl"}+K)`}
-                onClick={() => { setOpen(false); setSearchOpen(true); }}>
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-                <span className="kn-search-label">{paletteCopy[lang].open}</span>
-                <kbd aria-hidden="true">{isMac ? "⌘" : "Ctrl"} K</kbd>
-              </button>
               <div className="language-switch" role="group" aria-label={t.language}>
                 {languages.map(({ id, tag, name }) => (
                   <button key={id} type="button" lang={tag} aria-label={`${id.toUpperCase()} — ${name}`} className={lang === id ? "active" : ""} aria-pressed={lang === id} onClick={() => changeLang(id)}>{id.toUpperCase()}</button>
                 ))}
               </div>
-              <button ref={menuButton} className="nav-menu" type="button" aria-label={open ? t.close : t.menu} aria-controls="main-navigation" aria-expanded={open} onClick={() => setOpen(!open)}><span className="kn-burger" aria-hidden="true"><i /><i /><i /></span></button>
+              <Link className="modern-write" href={writeHref}>{t.write}</Link>
+              <button ref={menuButton} className="nav-menu" type="button" aria-label={open ? t.close : t.menu} aria-controls="main-navigation" aria-expanded={open} onClick={(event) => { openedByKey.current = event.detail === 0; setOpen(!open); }}><span className="kn-burger" aria-hidden="true"><i /><i /><i /></span></button>
             </div>
           </nav>
         </header>

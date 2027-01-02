@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import BrandMark from "./BrandMark";
 import type { Lang } from "@/src/hooks/useLang";
 import { projects } from "../data/projects";
-import { versionCopy } from "./VersionSwitch";
 
 type Group = "projects" | "go" | "phone" | "action" | "lang";
 type Icon = "home" | "grid" | "user" | "file" | "mail" | "spark" | "phone" | "copy" | "code" | "globe" | "shield" | "path" | "project" | "bank" | "gear" | "scan";
@@ -17,7 +17,7 @@ const copy = {
     contact: "Contact", privacy: "Privacy", demo: "Try the banking demo on the phone", copy: "Copy email address", copied: "Email copied", source: "Portfolio source on GitHub",
     navigate: "navigate", select: "open", close: "close", open: "Search", shortcut: "Search the site",
     phone: "Phone", quick: "Quick start", results: (n: number) => `${n} results`,
-    phoneBank: "Phone: open Bank", phoneContact: "Phone: open Contact", phoneSettings: "Phone: open Settings", phoneExplorer: "Phone: turn on Explorer",
+    phoneBank: "Phone: open Bank", phoneContact: "Phone: open Contact", phoneSettings: "Phone: open Settings",
     tileDemo: "Banking demo", tileProjects: "Projects", tileCv: "Resume", tileContact: "Contact",
   },
   ru: {
@@ -26,7 +26,7 @@ const copy = {
     contact: "Контакты", privacy: "Конфиденциальность", demo: "Открыть банковское демо на телефоне", copy: "Скопировать email", copied: "Email скопирован", source: "Исходный код портфолио на GitHub",
     navigate: "выбор", select: "открыть", close: "закрыть", open: "Поиск", shortcut: "Поиск по сайту",
     phone: "Телефон", quick: "Быстрый старт", results: (n: number) => `Найдено: ${n}`,
-    phoneBank: "Телефон: открыть Банк", phoneContact: "Телефон: открыть Контакты", phoneSettings: "Телефон: открыть Настройки", phoneExplorer: "Телефон: включить Исследователь",
+    phoneBank: "Телефон: открыть Банк", phoneContact: "Телефон: открыть Контакты", phoneSettings: "Телефон: открыть Настройки",
     tileDemo: "Банковское демо", tileProjects: "Проекты", tileCv: "Резюме", tileContact: "Контакты",
   },
   tj: {
@@ -35,7 +35,7 @@ const copy = {
     contact: "Тамос", privacy: "Махфият", demo: "Кушодани намоиши бонкӣ дар телефон", copy: "Нусхабардории почта", copied: "Почта нусхабардорӣ шуд", source: "Коди манбаи портфолио дар GitHub",
     navigate: "интихоб", select: "кушодан", close: "пӯшидан", open: "Ҷустуҷӯ", shortcut: "Ҷустуҷӯ дар сайт",
     phone: "Телефон", quick: "Оғози зуд", results: (n: number) => `Ёфт шуд: ${n}`,
-    phoneBank: "Телефон: кушодани Бонк", phoneContact: "Телефон: кушодани Тамос", phoneSettings: "Телефон: кушодани Танзимот", phoneExplorer: "Телефон: фаъол кардани Тадқиқотчӣ",
+    phoneBank: "Телефон: кушодани Бонк", phoneContact: "Телефон: кушодани Тамос", phoneSettings: "Телефон: кушодани Танзимот",
     tileDemo: "Намоиши бонкӣ", tileProjects: "Лоиҳаҳо", tileCv: "Ҳолнома", tileContact: "Тамос",
   },
 };
@@ -112,12 +112,10 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
       { id: "profile", group: "go", label: t.profile, hint: "/profile", icon: "user", run: go("/profile") },
       { id: "cv", group: "go", label: t.cv, hint: "/cv", icon: "file", run: go("/cv") },
       { id: "contact", group: "go", label: t.contact, hint: "/contact", icon: "mail", run: go("/contact") },
-      { id: "iphone", group: "go", label: versionCopy[lang].iphone, hint: "/iphone", icon: "phone", keywords: "iphone phone телефон айфон режим mode", run: go("/iphone") },
       { id: "privacy", group: "go", label: t.privacy, hint: "/privacy", icon: "shield", run: go("/privacy") },
       { id: "demo", group: "phone", label: t.demo, hint: "/#lab", icon: "phone", keywords: "bank transfer демо банк перевод", run: phone("bank") },
       { id: "phone-contact", group: "phone", label: t.phoneContact, hint: "app", icon: "mail", keywords: "telegram email контакты", run: phone("contact") },
       { id: "phone-settings", group: "phone", label: t.phoneSettings, hint: "app", icon: "gear", keywords: "settings wallpaper обои настройки", run: phone("settings") },
-      { id: "phone-explorer", group: "phone", label: t.phoneExplorer, hint: "explorer", icon: "scan", keywords: "inspector инспектор исследователь", run: phone("explorer") },
       {
         id: "copy", group: "action", label: t.copy, hint: address, icon: "copy", run: () => {
           navigator.clipboard?.writeText(address).then(() => setNotice(t.copied), () => undefined);
@@ -128,7 +126,7 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
       { id: "ru", group: "lang", label: "Русский", hint: "RU", icon: "globe", run: () => changeLang("ru") },
       { id: "tj", group: "lang", label: "Тоҷикӣ", hint: "TJ", icon: "globe", run: () => changeLang("tj") },
     ];
-  }, [router, t, email, changeLang, lang]);
+  }, [router, t, email, changeLang]);
 
   const needle = query.trim().toLowerCase();
   const visible = useMemo(() => {
@@ -232,6 +230,7 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
           ))}
         </ul>
         <div className="kn-palette-foot">
+          <BrandMark variant="letters" />
           <span><kbd>↑</kbd><kbd>↓</kbd> {t.navigate}</span>
           <span><kbd>↵</kbd> {t.select}</span>
           <span><kbd>Esc</kbd> {t.close}</span>

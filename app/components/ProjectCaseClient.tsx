@@ -8,9 +8,9 @@ import type { CaseStudy, Project } from "../types/project";
 import ProjectCover from "./ProjectCover";
 
 const copy = {
-  en: { back: "All projects", problem: "The problem", contribution: "My contribution", implementation: "Implementation", decision: "Engineering decision", architecture: "Architecture", scope: "Public scope", stack: "Technologies", source: "View source code", demo: "Open demo", status: "Status", year: "Year" },
-  ru: { back: "Все проекты", problem: "Задача", contribution: "Мой вклад", implementation: "Реализация", decision: "Инженерное решение", architecture: "Архитектура", scope: "Публичная информация", stack: "Технологии", source: "Открыть исходный код", demo: "Открыть демо", status: "Статус", year: "Год" },
-  tj: { back: "Ҳамаи лоиҳаҳо", problem: "Масъала", contribution: "Саҳми ман", implementation: "Татбиқ", decision: "Қарори муҳандисӣ", architecture: "Меъморӣ", scope: "Маълумоти оммавӣ", stack: "Технологияҳо", source: "Кушодани коди манбаъ", demo: "Кушодани намоиш", status: "Вазъият", year: "Сол" },
+  en: { back: "All projects", problem: "The problem", contribution: "My contribution", implementation: "Implementation", decision: "Engineering decision", architecture: "Architecture", scope: "Public scope", stack: "Technologies", source: "View source code", demo: "Open demo", status: "Status", next: "What is next", year: "Year" },
+  ru: { back: "Все проекты", problem: "Задача", contribution: "Мой вклад", implementation: "Реализация", decision: "Инженерное решение", architecture: "Архитектура", scope: "Публичная информация", stack: "Технологии", source: "Открыть исходный код", demo: "Открыть демо", status: "Статус", next: "Что дальше", year: "Год" },
+  tj: { back: "Ҳамаи лоиҳаҳо", problem: "Масъала", contribution: "Саҳми ман", implementation: "Татбиқ", decision: "Қарори муҳандисӣ", architecture: "Меъморӣ", scope: "Маълумоти оммавӣ", stack: "Технологияҳо", source: "Кушодани коди манбаъ", demo: "Кушодани намоиш", status: "Вазъият", next: "Қадами навбатӣ", year: "Сол" },
 };
 
 export default function ProjectCaseClient({ project, content }: { project: Project; content?: Localized<CaseStudy> }) {
@@ -26,6 +26,7 @@ export default function ProjectCaseClient({ project, content }: { project: Proje
     [t.decision, detail?.decision],
     [t.scope, detail?.privacy],
   ] as const;
+  const progress = [[t.status, detail?.state], [t.next, detail?.next]] as const;
 
   return (
     <article className="shell kn-page">
@@ -38,6 +39,7 @@ export default function ProjectCaseClient({ project, content }: { project: Proje
       <div className="kn-case-layout">
         <div className="kn-case-body">
           <ProjectCover project={project} category={tags[0] || project.kind} sizes="(max-width: 820px) 100vw, 65vw" />
+          {project.imageCredit && <p className="kn-cover-credit"><a href={project.imageCredit.href}>{project.imageCredit.text}</a></p>}
           {sections.map(([title, text]) => text && <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
           {!!architecture?.length && (
             <figure className="kn-architecture">
@@ -47,10 +49,11 @@ export default function ProjectCaseClient({ project, content }: { project: Proje
               </ol>
             </figure>
           )}
+          {progress.map(([title, text]) => text && <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
         </div>
         <aside className="kn-case-facts">
           {project.stack.length > 0 && <section><h2>{t.stack}</h2><ul className="kn-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul></section>}
-          {project.status && <section><h2>{t.status}</h2><p>{projectStatus[lang][project.status]}</p></section>}
+          {project.status && !detail?.state && <section><h2>{t.status}</h2><p>{projectStatus[lang][project.status]}</p></section>}
           {project.year && <section><h2>{t.year}</h2><p>{project.year}</p></section>}
           {project.github && <a href={project.github} className="kn-action">{t.source}</a>}
           {project.demo && <a href={project.demo} className="kn-action">{t.demo}</a>}

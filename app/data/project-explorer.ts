@@ -30,7 +30,7 @@ export const categoryLabels: Record<Lang, Record<ProjectFilter, string>> = {
 };
 
 export const projectStatus = {
-  en: { "public-source": "Public source", private: "Commercial · private" },
-  ru: { "public-source": "Открытый репозиторий", private: "Коммерческий · закрытый" },
-  tj: { "public-source": "Репозиторияи кушода", private: "Тиҷоратӣ · пӯшида" },
+  en: { "public-source": "Public source", private: "Commercial · private", personal: "Personal project · public source", "personal-dev": "Personal project · in development" },
+  ru: { "public-source": "Открытый репозиторий", private: "Коммерческий · закрытый", personal: "Личный проект · открытый код", "personal-dev": "Личный проект · в разработке" },
+  tj: { "public-source": "Репозиторияи кушода", private: "Тиҷоратӣ · пӯшида", personal: "Лоиҳаи шахсӣ · коди кушода", "personal-dev": "Лоиҳаи шахсӣ · дар таҳия" },
 };

@@ -10,9 +10,9 @@ type LegalCopy = {
 };
 
 const shared = {
-  en: { updated: "Updated November 28, 2026", contact: "Email Komron Nazarov" },
-  ru: { updated: "Обновлено 28 ноября 2026", contact: "Написать Комрону Назарову" },
-  tj: { updated: "Навсозӣ 28 ноябри 2026", contact: "Ба Комрон Назаров нависед" },
+  en: { updated: "Updated January 2, 2027", contact: "Email Komron Nazarov" },
+  ru: { updated: "Обновлено 2 января 2027", contact: "Написать Комрону Назарову" },
+  tj: { updated: "Навсозӣ 2 январи 2027", contact: "Ба Комрон Назаров нависед" },
 };
 
 export default function LegalDocument({ copy, link }: {
@@ -25,7 +25,7 @@ export default function LegalDocument({ copy, link }: {
     <article className="legal-document">
       <header>
         <h1>{content.title}<span aria-hidden="true">.</span></h1>
-        <time dateTime="2026-11-28">{shared[lang].updated}</time>
+        <time dateTime="2027-01-02">{shared[lang].updated}</time>
         <p>{content.intro}</p>
       </header>
       {content.sections.map(([title, text]) => (

@@ -1,5 +1,5 @@
 import type { Lang } from "@/src/hooks/useLang";
-import { professionalStack, profile, socialLinks } from "./profile";
+import { profile, socialLinks } from "./profile";
 import {
   isResumePhotoUpload, resolveResume, resumeAlignments, resumeBlocks, resumeContactFields, resumeEntryFields,
   resumeHeaderFields, resumePhotoMaxLength, resumePhotoWidth, resumeScaleFields, type Resume, type ResumeEntry,
@@ -20,39 +20,39 @@ export type SiteContent = { portrait: string; contacts: typeof socialLinks; loca
 
 const writing = {
   en: {
-    tagline: "iOS · FinTech · Web · AI & Automation",
-    heroIntro: "I build software and connect engineering decisions with product needs and business processes.",
-    about: "My main work is iOS development in financial services. I also automate business workflows: I configured Redmine to handle internal requests and built a Telegram bot that helps staff register shipments and customers track them.\n\nI study public administration alongside software development. I'm interested in how responsibilities and handoffs are organized, and how software can make each step easier for the people doing the work.\n\nI have trained in Kyokushin karate, Muay Thai, K-1 kickboxing, judo, and grappling. I competed in regional and national events as well as international tournaments, including the Central Asian Open Championship in Kyokushin-kan karate. I hold the Candidate for Master of Sports rank in Kyokushin karate and have officiated in the discipline.",
-    cvSummary: "Software developer with experience in iOS, financial technology, API integration and business process automation.",
-    contactIntro: "Get in touch about iOS, FinTech and software projects.",
+    tagline: "Swift · SwiftUI · UIKit · REST API",
+    heroIntro: "I build iOS apps and interfaces for financial services, from screens and flows to the connection with the server.",
+    about: "My main work is iOS development in financial services. I build screens and flows and connect them to the backend. On my own I made three iPhone apps: KNFinance shows how a mobile bank works, TezRoute helps run a delivery day, and Bino shows construction and a flat in 3D. I also write servers in Go and Python and build web interfaces.\n\nI am also studying at the Academy of Public Administration under the President of the Republic of Tajikistan to become a manager-economist. I am interested in how teams work: who makes the decision, who gets the task next, and where software can make it easier. Before development I spent a year in a state service working with information systems and databases.\n\nI have trained in Kyokushin karate, Muay Thai, K-1 kickboxing, judo, and grappling. I competed in regional and national events as well as international tournaments, including the Central Asian Open Championship in Kyokushin-kan karate. I hold the Candidate for Master of Sports rank in Kyokushin karate and have officiated in the discipline.",
+    cvSummary: "iOS developer in financial services with experience in Swift, SwiftUI, UIKit and REST API integration.",
+    contactIntro: "Get in touch about iOS development and FinTech.",
     expertise: [
-      { title: "iOS development", label: "Professional focus", detail: "Build financial interfaces, transaction flows and API integrations.", tools: professionalStack },
-      { title: "Web and backend", label: "Project experience", detail: "Connect web interfaces to server logic and data.", tools: ["TypeScript", "React", "Next.js", "Go", "Python", "PostgreSQL", "Docker"] },
-      { title: "Automation and AI", label: "Applied practices", detail: "Create tools that make repeatable work easier to complete.", tools: ["Telegram bots", "Workflow integration", "AI-assisted development"] },
+      { title: "iOS apps", label: "Main focus", detail: "I build native apps with SwiftUI and UIKit, from the first screen and animations to the App Store release.", tools: ["Swift", "SwiftUI", "UIKit", "App Store"] },
+      { title: "FinTech and security", label: "Main focus", detail: "I build flows for financial services and connect them to an API. In my KNFinance demo I made Face ID sign-in and protected data storage.", tools: ["REST API", "Face ID", "Keychain", "CryptoKit"] },
+      { title: "Web and backend", label: "Also work with", detail: "I write servers in Go and Python, design databases and build web interfaces. It helps me see the whole product.", tools: ["Go", "Python", "PostgreSQL", "TypeScript", "React", "Next.js", "Docker"] },
     ],
   },
   ru: {
-    tagline: "iOS · Финтех · Веб · ИИ и автоматизация",
-    heroIntro: "Создаю программное обеспечение и связываю инженерные решения с задачами продукта и рабочими процессами.",
-    about: "Моя основная работа — разработка iOS-приложения для финансовых услуг. Есть и опыт автоматизации бизнес-процессов: настраивал Redmine для обработки внутренних заявок, а для логистики разработал Telegram-бота, который помогает сотрудникам регистрировать грузы, а клиентам — отслеживать отправления.\n\nПараллельно изучаю государственное управление. Мне интересно, как устроена работа команд: кто принимает решение, кому передаётся задача и где программное обеспечение может упростить этот процесс.\n\nЗанимался карате киокушинкай, муай-тай (тайским боксом), кикбоксингом по правилам К-1, дзюдо и грэпплингом. Выступал на региональных и республиканских соревнованиях, а также на международных турнирах, в том числе на Открытом чемпионате Центральной Азии по киокушин-кан карате. Имею разряд КМС по киокушинкай и опыт судейства в этой дисциплине.",
-    cvSummary: "Разработчик ПО с опытом в iOS, финтехе, интеграции API и автоматизации бизнес-процессов.",
-    contactIntro: "Свяжитесь со мной, чтобы обсудить iOS, финтех и разработку ПО.",
+    tagline: "Swift · SwiftUI · UIKit · REST API",
+    heroIntro: "Создаю iOS-приложения и интерфейсы для финансовых сервисов: от экранов и сценариев до связи с сервером.",
+    about: "Моя основная работа: iOS-разработка в сфере финансовых услуг. Делаю экраны и сценарии и подключаю их к серверу. Сам сделал три приложения для iPhone: KNFinance показывает, как работает мобильный банк, TezRoute помогает провести день доставки, Bino показывает стройку и квартиру в 3D. Ещё пишу серверы на Go и Python и собираю веб-интерфейсы.\n\nПараллельно учусь в Академии государственного управления при Президенте Республики Таджикистан на менеджера-экономиста. Мне интересно, как устроена работа команд: кто принимает решение, кому передаётся задача и где программа может всё упростить. До разработки год работал в государственной службе с информационными системами и базами данных.\n\nЗанимался карате киокушинкай, муай-тай (тайским боксом), кикбоксингом по правилам К-1, дзюдо и грэпплингом. Выступал на региональных и республиканских соревнованиях, а также на международных турнирах, в том числе на Открытом чемпионате Центральной Азии по киокушин-кан карате. Имею разряд КМС по киокушинкай и опыт судейства в этой дисциплине.",
+    cvSummary: "iOS-разработчик в сфере финансовых услуг. Опыт со Swift, SwiftUI, UIKit и интеграцией REST API.",
+    contactIntro: "Свяжитесь со мной, чтобы обсудить iOS-разработку и финтех.",
     expertise: [
-      { title: "Разработка под iOS", label: "Профессиональный фокус", detail: "Разрабатываю финансовые интерфейсы и сценарии транзакций, интегрирую API.", tools: professionalStack },
-      { title: "Веб и серверная часть", label: "Проектный опыт", detail: "Связываю веб-интерфейсы с серверной логикой и данными.", tools: ["TypeScript", "React", "Next.js", "Go", "Python", "PostgreSQL", "Docker"] },
-      { title: "Автоматизация и ИИ", label: "Прикладные практики", detail: "Создаю инструменты, которые упрощают повторяющиеся операции.", tools: ["Боты Telegram", "Интеграция рабочих процессов", "Разработка с помощью ИИ"] },
+      { title: "iOS-приложения", label: "Основное", detail: "Создаю нативные приложения на SwiftUI и UIKit: от первого экрана и анимаций до выпуска в App Store.", tools: ["Swift", "SwiftUI", "UIKit", "App Store"] },
+      { title: "Финтех и безопасность", label: "Основное", detail: "Разрабатываю сценарии для финансовых сервисов, подключаю API. В своём демо KNFinance сделал вход по Face ID и защищённое хранение данных.", tools: ["REST API", "Face ID", "Keychain", "CryptoKit"] },
+      { title: "Веб и серверная часть", label: "Дополнительно", detail: "Пишу серверы на Go и Python, проектирую базы данных и собираю веб-интерфейсы. Это помогает видеть продукт целиком.", tools: ["Go", "Python", "PostgreSQL", "TypeScript", "React", "Next.js", "Docker"] },
     ],
   },
   tj: {
-    tagline: "iOS · Финтех · Веб · Зеҳни сунъӣ ва автоматикунонӣ",
-    heroIntro: "Нармафзор месозам ва қарорҳои муҳандисиро ба ниёзҳои маҳсулот ва равандҳои корӣ мепайвандам.",
-    about: "Самти асосии корам таҳияи барномаи iOS барои хизматрасониҳои молиявӣ аст. Дар автоматикунонии равандҳои корӣ ҳам таҷриба дорам: Redmine-ро барои коркарди дархостҳои дохилӣ танзим кардам ва боти Telegram сохтам, ки ба кормандон дар сабти бор ва ба муштариён дар пайгирии он кумак мекунад.\n\nҲамзамон идоракунии давлатиро меомӯзам. Ба ман ҷолиб аст, ки дар гурӯҳ кӣ қарор қабул мекунад, вазифа ба кӣ супорида мешавад ва нармафзор чӣ гуна ин равандро осон мекунад.\n\nБо каратэи киокушинкай, муай-тай (бокси таиландӣ), кикбоксинг аз рӯйи қоидаҳои К-1, дзюдо ва грэпплинг машғул шудаам. Дар мусобиқаҳои минтақавӣ, ҷумҳуриявӣ ва байналмилалӣ, аз ҷумла дар Чемпионати кушоди Осиёи Марказӣ оид ба каратэи киокушин-кан, иштирок кардаам. Номзад ба устоди варзиш дар каратэи киокушинкай ҳастам ва таҷрибаи доварӣ дар ин риштаро дорам.",
-    cvSummary: "Таҳиягари нармафзор бо таҷрибаи iOS, финтех, ҳамгироии API ва автоматикунонии равандҳои корӣ.",
-    contactIntro: "Барои суҳбат дар бораи iOS, финтех ва таҳияи нармафзор бо ман дар тамос шавед.",
+    tagline: "Swift · SwiftUI · UIKit · REST API",
+    heroIntro: "Барои хидматҳои молиявӣ барномаҳо ва интерфейсҳои iOS месозам: аз экранҳо ва сенарияҳо то пайвастшавӣ ба сервер.",
+    about: "Кори асосии ман таҳияи iOS дар соҳаи хизматрасониҳои молиявӣ аст. Экранҳо ва сенарияҳоро месозам ва ба сервер мепайвандам. Худам се барнома барои iPhone сохтам: KNFinance кори бонки мобилиро нишон медиҳад, TezRoute барои гузаронидани рӯзи таҳвил кӯмак мекунад, Bino сохтмон ва хонаро дар 3D нишон медиҳад. Инчунин бо Go ва Python сервер менависам.\n\nҲамзамон дар Академияи идоракунии давлатии назди Президенти Ҷумҳурии Тоҷикистон аз рӯйи тахассуси менеҷер-иқтисодчӣ таҳсил мекунам. Ба ман ҷолиб аст, ки дар гурӯҳ кӣ қарор қабул мекунад, вазифа ба кӣ мегузарад ва барнома чиро осон карда метавонад. Пеш аз ин як сол дар хадамоти давлатӣ бо системаҳои иттилоотӣ ва пойгоҳҳои додаҳо кор кардам.\n\nБо каратэи киокушинкай, муай-тай (бокси таиландӣ), кикбоксинг аз рӯйи қоидаҳои К-1, дзюдо ва грэпплинг машғул шудаам. Дар мусобиқаҳои минтақавӣ, ҷумҳуриявӣ ва байналмилалӣ, аз ҷумла дар Чемпионати кушоди Осиёи Марказӣ оид ба каратэи киокушин-кан, иштирок кардаам. Номзад ба устоди варзиш дар каратэи киокушинкай ҳастам ва таҷрибаи доварӣ дар ин риштаро дорам.",
+    cvSummary: "Таҳиягари iOS дар соҳаи хизматрасониҳои молиявӣ. Таҷриба бо Swift, SwiftUI, UIKit ва ҳамгироии REST API.",
+    contactIntro: "Барои суҳбат дар бораи таҳияи iOS ва финтех бо ман дар тамос шавед.",
     expertise: [
-      { title: "Таҳияи барнома барои iOS", label: "Самти асосии кор", detail: "Интерфейсҳои молиявӣ ва ҷараёни амалиётро таҳия мекунам ва API-ро пайваст мекунам.", tools: professionalStack },
-      { title: "Веб ва қисми серверӣ", label: "Таҷрибаи лоиҳавӣ", detail: "Интерфейси вебро ба мантиқи сервер ва додаҳо мепайвандам.", tools: ["TypeScript", "React", "Next.js", "Go", "Python", "PostgreSQL", "Docker"] },
-      { title: "Автоматикунонӣ ва зеҳни сунъӣ", label: "Усулҳои амалӣ", detail: "Барои осон кардани корҳои такрорӣ абзор месозам.", tools: ["Ботҳои Telegram", "Пайвастани равандҳои корӣ", "Таҳия бо ёрии зеҳни сунъӣ"] },
+      { title: "Барномаҳои iOS", label: "Асосӣ", detail: "Бо SwiftUI ва UIKit барномаҳои нативӣ месозам: аз экрани аввал ва аниматсия то нашр дар App Store.", tools: ["Swift", "SwiftUI", "UIKit", "App Store"] },
+      { title: "Финтех ва амният", label: "Асосӣ", detail: "Барои хидматҳои молиявӣ сенарияҳо месозам ва API-ро мепайвандам. Дар намоиши худам KNFinance воридшавӣ бо Face ID ва нигоҳдории ҳифзшудаи маълумотро сохтам.", tools: ["REST API", "Face ID", "Keychain", "CryptoKit"] },
+      { title: "Веб ва қисми серверӣ", label: "Иловатан", detail: "Бо Go ва Python сервер менависам, пойгоҳи додаҳоро тарҳрезӣ мекунам ва интерфейсҳои веб месозам. Ин барои дидани тамоми маҳсулот кӯмак мекунад.", tools: ["Go", "Python", "PostgreSQL", "TypeScript", "React", "Next.js", "Docker"] },
     ],
   },
 };
@@ -70,7 +70,7 @@ function initialLocale(lang: Lang): LocalContent {
 }
 
 export const defaultSiteContent: SiteContent = {
-  portrait: "/images/KN777.webp",
+  portrait: "/images/komron-nazarov.webp",
   contacts: socialLinks,
   locales: { en: initialLocale("en"), ru: initialLocale("ru"), tj: initialLocale("tj") },
 };
@@ -203,7 +203,9 @@ function parseResume(input: unknown): Resume {
 
 export function parseSiteContent(input: unknown): SiteContent {
   const data = object(input);
-  const portrait = str(data.portrait, "portrait URL", 2048);
+  // A new photo gets a new file name, or browsers keep showing the old one. Saved content may still hold the old name.
+  const saved = str(data.portrait, "portrait URL", 2048);
+  const portrait = saved === "/images/KN777.webp" ? defaultSiteContent.portrait : saved;
   if (!isSafeImage(portrait)) throw new Error("Portrait must use a local path or HTTPS URL.");
   const links = object(data.contacts);
   const email = str(links.email, "email", 254);

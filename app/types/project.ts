@@ -2,7 +2,7 @@ import type { Lang } from "@/src/hooks/useLang";
 
 export type ProjectCategory = "mobile" | "web" | "backend" | "ai" | "automation" | "fintech" | "tools";
 
-export type ProjectStatus = "public-source" | "private";
+export type ProjectStatus = "public-source" | "private" | "personal" | "personal-dev";
 
 export type CaseStudy = {
   problem: string;
@@ -10,6 +10,8 @@ export type CaseStudy = {
   implementation: string;
   decision?: string;
   privacy?: string;
+  state?: string;
+  next?: string;
   architecture?: readonly string[];
 };
 
@@ -27,6 +29,8 @@ export type Project = {
   role?: string;
   year?: string;
   image: string;
+  screen?: string;
+  imageCredit?: { text: string; href: string };
   stack: string[];
   github?: string;
   demo?: string;

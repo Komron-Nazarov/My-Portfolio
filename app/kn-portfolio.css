@@ -13,7 +13,7 @@
   --kn-section-space: clamp(3.25rem, 7vw, 7.5rem);
 }
 
-html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
+html { scroll-padding-top: var(--kn-header); }
 .kn-home, .kn-page, .kn-footer { line-height: 1.55; }
 .kn-home h1, .kn-home h2, .kn-home h3,
 .kn-page h1, .kn-page h2, .kn-page h3 { line-height: 1.1; font-weight: 720; letter-spacing: -.035em; }
@@ -120,20 +120,19 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 }
 .kn-about p, .kn-contact p { margin-bottom: 1rem; }
 .kn-contact h2 { margin-bottom: .6rem; }
-.kn-expertise-grid, .explorer-grid {
+.explorer-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(.85rem, 2vw, 1.5rem);
 }
-.kn-expertise-grid article, .explorer-card, .explorer-empty {
+.explorer-card, .explorer-empty {
   min-width: 0;
   overflow-wrap: anywhere;
   border: 1px solid var(--line);
   border-radius: var(--kn-radius);
   background: var(--ink);
 }
-.kn-expertise-grid article, .explorer-empty { padding: 1.25rem; }
-.kn-expertise-grid h3 { margin: .55rem 0 1rem; font-size: 1.2rem; }
+.explorer-empty { padding: 1.25rem; }
 .kn-contact-form {
   position: relative;
   display: grid;
@@ -261,6 +260,8 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 }
 .kn-case-body, .kn-case-facts, .kn-profile-grid > div { display: grid; gap: 1.6rem; }
 .kn-case-body .project-cover { border-radius: var(--kn-radius); }
+.kn-cover-credit { margin-top: -1.1rem; color: var(--muted); font-size: .8rem; }
+.kn-cover-credit a { text-decoration: underline; text-underline-offset: .2em; }
 .kn-case-facts { background: var(--ink); border: 1px solid var(--line); border-radius: var(--kn-radius); padding: 1.15rem; }
 .kn-case-body h2, .kn-case-facts h2, .kn-profile-grid h2 { font-size: 1.25rem; margin-bottom: .55rem; }
 .kn-architecture { margin: 0; }
@@ -323,7 +324,7 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
 }
 
 @media (max-width: 1020px) {
-  .explorer-grid, .kn-expertise-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .explorer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
   .kn-case-layout, .kn-profile-grid, .kn-about, .kn-contact { grid-template-columns: minmax(0, 1fr); }
@@ -334,7 +335,7 @@ html { scroll-padding-top: calc(var(--kn-header) + 1rem); }
   .kn-header .brand-mark { width: fit-content; max-width: 100%; gap: .35rem; font-size: .65rem; }
   .kn-header .brand-mark img { flex: none; width: 2rem; height: 2rem; }
   .kn-header .nav-tools { gap: .35rem; }
-  .explorer-grid, .kn-expertise-grid { grid-template-columns: minmax(0, 1fr); }
+  .explorer-grid { grid-template-columns: minmax(0, 1fr); }
   .kn-architecture ol { flex-direction: column; gap: .8rem; }
   .kn-architecture li + li::before {
     top: auto;

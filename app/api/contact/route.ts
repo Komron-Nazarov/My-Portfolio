@@ -63,6 +63,7 @@ export async function POST(req: Request) {
   const email = field(body.email);
   const message = field(body.message);
   if (!name || !email || !message) return Response.json({ error: "Missing fields." }, { status: 400 });
+  if (body.consent !== "yes") return Response.json({ error: "Consent is required." }, { status: 400 });
   if (name.length > 80 || email.length > 120 || message.length > 3000) {
     return Response.json({ error: "Field is too long." }, { status: 400 });
   }

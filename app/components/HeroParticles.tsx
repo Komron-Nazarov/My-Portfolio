@@ -25,7 +25,7 @@ function samplePhoto(image: HTMLImageElement, ratio: number, count: number): Log
     const y = Math.floor(Math.random() * height);
     const at = (y * width + x) * 4;
     const light = (data[at] * .3 + data[at + 1] * .59 + data[at + 2] * .11) / 255;
-    if (Math.random() < light * light + .03) points.push({ x: x / width, y: y / height, red: points.length % 11 === 0 });
+    if (Math.random() < light * light + .03) points.push({ x: x / width, y: y / height });
   }
   return points;
 }

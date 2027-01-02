@@ -69,32 +69,7 @@ html { scroll-padding-top: var(--kn-header); }
 }
 
 .kn-home, .kn-page { padding-top: var(--kn-header); }
-.kn-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1.25rem; color: var(--muted); font-size: .875rem; }
-.kn-hero-links a, .kn-back, .kn-profile-links a { color: var(--white); text-decoration: underline; text-underline-offset: .25em; }
-.kn-hero-links a {
-  transition: color .18s ease, text-decoration-color .18s ease, transform .18s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .kn-hero-links a:hover {
-    color: var(--kn-accent-text);
-    text-decoration-color: var(--red);
-  }
-}
-.kn-hero-links a:focus-visible {
-  color: var(--kn-accent-text);
-  text-decoration-color: var(--red);
-}
-.kn-hero-links a:active {
-  color: var(--kn-accent-text);
-  text-decoration: underline 2px var(--red);
-  transition-duration: 0s;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .kn-hero-links a:active { transform: translateY(1px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kn-hero-links a { transition: none; }
-}
+.kn-back, .kn-profile-links a { color: var(--white); text-decoration: underline; text-underline-offset: .25em; }
 
 .kn-section, .kn-timeline {
   padding-block: var(--kn-section-space);
@@ -261,7 +236,7 @@ html { scroll-padding-top: var(--kn-header); }
 .kn-case-body, .kn-case-facts, .kn-profile-grid > div { display: grid; gap: 1.6rem; }
 .kn-case-body .project-cover { border-radius: var(--kn-radius); }
 .kn-cover-credit { margin-top: -1.1rem; color: var(--muted); font-size: .8rem; }
-.kn-cover-credit a { text-decoration: underline; text-underline-offset: .2em; }
+.kn-cover-credit a:is(:hover, :focus-visible) { color: var(--white); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .2em; }
 .kn-case-facts { background: var(--ink); border: 1px solid var(--line); border-radius: var(--kn-radius); padding: 1.15rem; }
 .kn-case-body h2, .kn-case-facts h2, .kn-profile-grid h2 { font-size: 1.25rem; margin-bottom: .55rem; }
 .kn-architecture { margin: 0; }

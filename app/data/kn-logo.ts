@@ -17,7 +17,7 @@ export const marks = {
   },
 } as const;
 
-export type LogoPoint = { x: number; y: number; red: boolean };
+export type LogoPoint = { x: number; y: number };
 
 // Points inside the monogram, as shares of its box, in random order.
 export function sampleLogo(count: number, withRing: boolean): LogoPoint[] {
@@ -32,7 +32,7 @@ export function sampleLogo(count: number, withRing: boolean): LogoPoint[] {
     const { data } = context.getImageData(0, 0, size, size);
     const found: LogoPoint[] = [];
     for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-      if (data[(y * size + x) * 4 + 3] > 128) found.push({ x: (x + Math.random()) / size, y: (y + Math.random()) / size, red: false });
+      if (data[(y * size + x) * 4 + 3] > 128) found.push({ x: (x + Math.random()) / size, y: (y + Math.random()) / size });
     }
     context.clearRect(-9999, -9999, 99999, 99999);
     return found;

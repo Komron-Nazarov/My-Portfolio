@@ -1,43 +1,52 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useLang, type Lang } from "@/src/hooks/useLang";
 
-type LegalCopy = {
-  title: string;
-  intro: string;
-  sections: readonly (readonly [title: string, text: string])[];
+// A text, or a list of texts. Links are written as [label](address).
+export type LegalCopy = { title: string; intro: string; sections: readonly { id: string; title: string; body: readonly (string | readonly string[])[] }[] };
+
+export const readingCopy = {
+  en: { updated: "Updated: January 2, 2027", contents: "Contents" },
+  ru: { updated: "Обновлено: 2 января 2027", contents: "Содержание" },
+  tj: { updated: "Навсозӣ: 2 январи 2027", contents: "Мундариҷа" },
 };
 
-const shared = {
-  en: { updated: "Updated January 2, 2027", contact: "Email Komron Nazarov" },
-  ru: { updated: "Обновлено 2 января 2027", contact: "Написать Комрону Назарову" },
-  tj: { updated: "Навсозӣ 2 январи 2027", contact: "Ба Комрон Назаров нависед" },
-};
+function withLinks(text: string): ReactNode[] {
+  return text.split(/(\[[^\]]+\]\([^)]+\))/).map((part, index) => {
+    const [, label, href] = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/) ?? [];
+    return href ? <Link key={index} href={href}>{label}</Link> : part;
+  });
+}
 
 export default function LegalDocument({ copy, link }: {
   copy: Record<Lang, LegalCopy>;
   link: { href: string; labels: Record<Lang, string> };
 }) {
   const { lang } = useLang();
-  const content = copy[lang];
+  const { title, intro, sections } = copy[lang];
+  const t = readingCopy[lang];
   return (
-    <article className="legal-document">
+    <article className="reading-page">
       <header>
-        <h1>{content.title}<span aria-hidden="true">.</span></h1>
-        <time dateTime="2027-01-02">{shared[lang].updated}</time>
-        <p>{content.intro}</p>
+        <h1>{title}<span aria-hidden="true">.</span></h1>
+        <p className="reading-date"><time dateTime="2027-01-02">{t.updated}</time></p>
+        <p>{intro}</p>
       </header>
-      {content.sections.map(([title, text]) => (
-        <section key={title}>
+      <nav className="reading-contents" aria-label={t.contents}>
+        <h2>{t.contents}</h2>
+        <ol>{sections.map(({ id, title }) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}</ol>
+      </nav>
+      {sections.map(({ id, title, body }) => (
+        <section key={id} id={id}>
           <h2>{title}</h2>
-          <p>{text}</p>
+          {body.map((block, index) => typeof block === "string"
+            ? <p key={index}>{withLinks(block)}</p>
+            : <ul key={index}>{block.map((item) => <li key={item}>{withLinks(item)}</li>)}</ul>)}
         </section>
       ))}
-      <footer>
-        <a href="mailto:komron7nazarov@gmail.com">{shared[lang].contact}</a>
-        <Link href={link.href}>{link.labels[lang]}</Link>
-      </footer>
+      <footer><Link href={link.href}>{link.labels[lang]}</Link></footer>
     </article>
   );
 }

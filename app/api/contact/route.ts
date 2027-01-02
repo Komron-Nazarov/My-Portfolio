@@ -2,88 +2,82 @@ import { Resend } from "resend";
 import { readBody } from "@/lib/read-body";
 import { isSameOriginRequest } from "@/lib/same-origin";
 
+// The counter lives in the memory of one server. Several servers count separately, and a restart
+// clears it; an exact limit needs shared storage.
 const requests = new Map<string, { count: number; resetAt: number }>();
-const WINDOW_MS = 10 * 60 * 1000;
+const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS = 5;
 const MAX_CLIENTS = 5000;
-const MAX_BODY_BYTES = 12_000;
-let nextCleanup = 0;
+const MAX_BODY_BYTES = 24_000;
+const limits = { name: 100, email: 254, message: 3000 };
 
 function withinRateLimit(client: string, now: number) {
-  if (now >= nextCleanup) {
-    for (const [key, record] of requests) {
-      if (record.resetAt <= now) requests.delete(key);
-    }
-    nextCleanup = now + WINDOW_MS;
-  }
-  const existing = requests.get(client);
-  if (existing && existing.resetAt > now) {
-    if (existing.count >= MAX_REQUESTS) return false;
-    existing.count += 1;
-  } else {
-    if (!existing && requests.size >= MAX_CLIENTS) return false;
+  for (const [key, record] of requests) if (record.resetAt <= now) requests.delete(key);
+  const record = requests.get(client);
+  if (!record) {
+    if (requests.size >= MAX_CLIENTS) return false;
     requests.set(client, { count: 1, resetAt: now + WINDOW_MS });
+    return true;
   }
-  return true;
+  record.count += 1;
+  return record.count <= MAX_REQUESTS;
 }
 
-function field(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
-}
+const field = (value: unknown) => typeof value === "string" ? value.trim() : "";
 
 export async function POST(req: Request) {
   const contentType = req.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  if (contentType !== "application/json") return Response.json({ error: "Unsupported content type." }, { status: 415 });
-  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) return Response.json({ error: "Request is too large." }, { status: 413 });
-  if (!isSameOriginRequest(req)) return Response.json({ error: "Origin is not allowed." }, { status: 403 });
+  const plainForm = contentType === "application/x-www-form-urlencoded";
+  const answer = (status: number, error?: string, headers?: Record<string, string>) => plainForm
+    // Without JavaScript the browser sends the form itself and has to land on a page.
+    ? new Response(null, { status: 303, headers: { Location: `/contact?form=${error ? "failed" : "sent"}#write`, "Cache-Control": "no-store" } })
+    : Response.json(error ? { error } : { success: true }, { status, headers: { "Cache-Control": "no-store", ...headers } });
 
-  const clientAddress = req.headers.get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-forwarded-for");
-  const clientKey = clientAddress?.split(",")[0]?.trim() || "unknown";
-  if (!withinRateLimit(clientKey, Date.now())) {
-    return Response.json({ error: "Too many requests. Try again later." }, {
-      status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000), "Cache-Control": "no-store" },
-    });
-  }
+  if (!plainForm && contentType !== "application/json") return answer(415, "Unsupported content type.");
+  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) return answer(413, "Request is too large.");
+  if (!isSameOriginRequest(req)) return answer(403, "Origin is not allowed.");
 
   let body: Record<string, unknown>;
   try {
     const text = await readBody(req, MAX_BODY_BYTES);
-    if (text === null) return Response.json({ error: "Request is too large." }, { status: 413 });
-    const value: unknown = JSON.parse(text);
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      return Response.json({ error: "Invalid request." }, { status: 400 });
-    }
+    if (text === null) return answer(413, "Request is too large.");
+    const value: unknown = plainForm ? Object.fromEntries(new URLSearchParams(text)) : JSON.parse(text);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return answer(400, "Invalid request.");
     body = value as Record<string, unknown>;
   } catch {
-    return Response.json({ error: "Invalid request." }, { status: 400 });
+    return answer(400, "Invalid request.");
   }
 
-  if (field(body.website)) return Response.json({ success: true });
+  // The hidden field is filled in by bots only. They get the usual answer, and nothing is sent.
+  if (field(body.website)) return answer(200);
   const name = field(body.name);
   const email = field(body.email);
-  const message = field(body.message);
-  if (!name || !email || !message) return Response.json({ error: "Missing fields." }, { status: 400 });
-  if (body.consent !== "yes") return Response.json({ error: "Consent is required." }, { status: 400 });
-  if (name.length > 80 || email.length > 120 || message.length > 3000) {
-    return Response.json({ error: "Field is too long." }, { status: 400 });
-  }
-  if (!/^\S+@\S+\.\S+$/.test(email)) return Response.json({ error: "Invalid email." }, { status: 400 });
+  // A browser form sends every line break as two characters, while the field counts one.
+  const message = field(body.message).replace(/\r\n/g, "\n");
+  if (!name || !email || !message) return answer(400, "Missing fields.");
+  if (body.consent !== "yes") return answer(400, "Consent is required.");
+  if (name.length > limits.name || email.length > limits.email || message.length > limits.message) return answer(400, "Field is too long.");
+  if (/\p{Cc}/u.test(name)) return answer(400, "Invalid name.");
+  if (!/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u.test(email)) return answer(400, "Invalid email.");
+
+  const clientAddress = req.headers.get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-forwarded-for");
+  const client = clientAddress?.split(",")[0]?.trim() || "unknown";
+  if (!withinRateLimit(client, Date.now())) return answer(429, "Too many requests. Try again later.", { "Retry-After": String(WINDOW_MS / 1000) });
 
   const apiKey = process.env.RESEND_API_KEY;
   const destination = process.env.CONTACT_TO_EMAIL;
-  if (!apiKey || !destination) return Response.json({ error: "Email service is not configured." }, { status: 503 });
+  if (!apiKey || !destination) return answer(503, "Email service is not configured.");
 
   try {
+    // Everything the visitor typed stays in the text, never in the headers of the letter.
     const { error } = await new Resend(apiKey).emails.send({
       from: process.env.CONTACT_FROM_EMAIL || "Komron Portfolio <onboarding@resend.dev>",
       to: [destination],
-      replyTo: email,
-      subject: `Portfolio message from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+      subject: "Новое сообщение с сайта",
+      text: `Имя: ${name}\nПочта для ответа: ${email}\n\n${message}`,
     });
-    if (error) return Response.json({ error: "Email could not be sent." }, { status: 502 });
-    return Response.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+    return error ? answer(502, "Email could not be sent.") : answer(200);
   } catch {
-    return Response.json({ error: "Email could not be sent." }, { status: 502 });
+    return answer(502, "Email could not be sent.");
   }
 }

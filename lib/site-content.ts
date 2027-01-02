@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { defaultSiteContent, parseSiteContent, type LocalContent, type SiteContent } from "@/app/data/site-content";
+import { serverDatabase } from "@/lib/admin/db";
+import { savedContentEnabled } from "@/lib/content-source";
 import { localeBreaksNda } from "@/lib/nda";
 
 // Text saved in the editor that breaks the NDA rules falls back to the reviewed defaults for that language;
@@ -18,26 +19,25 @@ function ndaSafe(content: SiteContent): SiteContent {
 }
 
 const readSiteContent = cache(async () => {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return defaultSiteContent;
+  if (!savedContentEnabled()) return defaultSiteContent;
   try {
-    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) } });
-    const { data } = await db.from("site_content").select("content").eq("id", 1).abortSignal(AbortSignal.timeout(1800)).maybeSingle();
+    const { data } = await serverDatabase().from("portfolio_content").select("content").eq("id", 1).abortSignal(AbortSignal.timeout(1800)).maybeSingle();
     return data ? ndaSafe(parseSiteContent(data.content)) : defaultSiteContent;
   } catch {
     return defaultSiteContent;
   }
 });
 
-export const getSiteContent = cache(async (includeResume = false) => {
+// What the pages get. The address is left out: the browser puts it together, see src/email.ts.
+export const getSiteContent = cache(async (includeResume = false): Promise<SiteContent> => {
   const content = await readSiteContent();
-  if (includeResume) return content;
-  function withoutResume(locale: LocalContent) {
-    const copy = { ...locale };
-    delete copy.resume;
-    return copy;
-  }
+  const prepare = ({ resume, ...locale }: LocalContent): LocalContent => {
+    if (!includeResume) return { ...locale, expertise: [] };
+    if (!resume) return locale;
+    const contactOverrides = { ...resume.contactOverrides };
+    delete contactOverrides.email;
+    return { ...locale, resume: { ...resume, contactOverrides } };
+  };
   const { en, ru, tj } = content.locales;
-  return { ...content, locales: { en: withoutResume(en), ru: withoutResume(ru), tj: withoutResume(tj) } };
+  return { ...content, contacts: { ...content.contacts, email: "" }, locales: { en: prepare(en), ru: prepare(ru), tj: prepare(tj) } };
 });

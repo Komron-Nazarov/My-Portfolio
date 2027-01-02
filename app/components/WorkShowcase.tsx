@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
-import { projectStatus, projectSummary } from "../data/project-explorer";
+import { projectLabel, projectSummary } from "../data/project-explorer";
 import type { Project } from "../types/project";
 
 const copy = {
-  en: { heading: "Selected projects", intro: "My own apps, with open code. Each one has its own screen on the phone.", browse: "All projects", open: "Read the case", source: "Source code", choose: "Choose a project" },
-  ru: { heading: "Избранные проекты", intro: "Мои собственные приложения с открытым кодом. На телефоне настоящие экраны каждого.", browse: "Все проекты", open: "Смотреть кейс", source: "Исходный код", choose: "Выбор проекта" },
-  tj: { heading: "Лоиҳаҳои баргузида", intro: "Барномаҳои худам бо коди кушода. Дар телефон экранҳои воқеии онҳо.", browse: "Ҳамаи лоиҳаҳо", open: "Дидани лоиҳа", source: "Коди манбаъ", choose: "Интихоби лоиҳа" },
+  en: { heading: "Projects", intro: "My iPhone apps.", wide: "Their screens are on the right, you can switch between them.", small: "The phone shows their screens, you can switch between them.", browse: "All projects", open: "Read the case", source: "Source code", choose: "Choose a project", map: "Map" },
+  ru: { heading: "Проекты", intro: "Мои приложения для iPhone.", wide: "Справа их экраны, можно переключать.", small: "На телефоне их экраны, можно переключать.", browse: "Все проекты", open: "Смотреть кейс", source: "Исходный код", choose: "Выбор проекта", map: "Карта" },
+  tj: { heading: "Лоиҳаҳо", intro: "Барномаҳои ман барои iPhone.", wide: "Дар тарафи рост экранҳои онҳо, онҳоро иваз кардан мумкин аст.", small: "Дар телефон экранҳои онҳо, онҳоро иваз кардан мумкин аст.", browse: "Ҳамаи лоиҳаҳо", open: "Дидани лоиҳа", source: "Коди манбаъ", choose: "Интихоби лоиҳа", map: "Харита" },
 };
 
 // The same condition as in modern.css.
@@ -149,19 +149,21 @@ export default function WorkShowcase({ projects, lang }: { projects: Project[]; 
     void transition.finished.catch(() => undefined).then(() => source.style.removeProperty("view-transition-name"));
   }
 
+  const credit = projects[active]?.imageCredit;
+
   return (
     <section id="work" className="showcase shell kn-section" aria-labelledby="home-work">
       <div className="showcase-grid" id="evidence" onTouchStart={swipeStart} onTouchEnd={swipeEnd}>
         <div className="showcase-text">
       <header className="modern-heading">
         <h2 id="home-work">{t.heading}</h2>
-        <p className="modern-lead">{t.intro}</p>
+        <p className="modern-lead">{t.intro} <span className="showcase-wide">{t.wide}</span><span className="showcase-small">{t.small}</span></p>
       </header>
         <ol className="showcase-steps" role="list">
           {projects.map((project, index) => (
             <li key={project.slug} id={`work-${project.slug}`} className="showcase-step" data-active={index === active} ref={(node) => { steps.current[index] = node; }}>
               <ul className="kn-tags" role="list">
-                {project.status && <li className="showcase-status">{projectStatus[lang][project.status]}</li>}
+                <li className="showcase-status">{projectLabel(project, lang)}</li>
                 {project.stack.slice(0, 4).map((item) => <li key={item}>{item}</li>)}
               </ul>
               <h3>{project.title}</h3>
@@ -169,13 +171,13 @@ export default function WorkShowcase({ projects, lang }: { projects: Project[]; 
               {project.screen && (
                 <div className="showcase-phone showcase-phone-inline">
                   <span><Image src={project.screen} alt="" width={600} height={1304} sizes="17rem" /></span>
+                  {project.imageCredit && <a className="showcase-credit" href={project.imageCredit.href}>{t.map}: {project.imageCredit.text}</a>}
                 </div>
               )}
               <div className="kn-profile-actions">
                 <Link href={`/projects/${project.slug}`} className="kn-action kn-primary" aria-label={`${t.open}: ${project.title}`} onClick={(event) => openCase(event, index)}>{t.open}</Link>
                 {project.github && <a href={project.github} className="kn-action" aria-label={`${t.source}: ${project.title}`}>{t.source}</a>}
               </div>
-              {project.imageCredit && <a className="showcase-credit" href={project.imageCredit.href}>{project.imageCredit.text}</a>}
             </li>
           ))}
         </ol>
@@ -190,6 +192,7 @@ export default function WorkShowcase({ projects, lang }: { projects: Project[]; 
               ))}
             </span>
           </div>
+          <p className="showcase-map">{credit && <a className="showcase-credit" href={credit.href}>{t.map}: {credit.text}</a>}</p>
           <nav className="showcase-jump" aria-label={t.choose}>
             {projects.map((project, index) => (
               <a key={project.slug} ref={(node) => { bars.current[index] = node; }} href={`#work-${project.slug}`} aria-current={index === active ? "true" : undefined} onClick={(event) => { if (jump(index)) event.preventDefault(); }}><span>{project.title}</span></a>

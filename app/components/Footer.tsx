@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useLang } from "@/src/hooks/useLang";
 import BrandMark from "./BrandMark";
 
@@ -12,9 +11,7 @@ const copy = {
 };
 
 export default function Footer() {
-  const pathname = usePathname();
   const { lang } = useLang();
-  if (pathname === "/login" || pathname === "/reset-password" || pathname.startsWith("/admin")) return null;
   const t = copy[lang];
   return (
     <footer className="kn-footer">

@@ -1,7 +1,6 @@
 import type { EditableMilestone } from "./site-content";
 
-// Newest first, education last. The "ios" milestone describes skills rather than a period, so it is
-// shown in the specialization and profile sections instead.
+// Newest first, education last. Older saved content may still hold an "ios" entry, which describes skills and not a period.
 export function journeyEntries(entries: EditableMilestone[]) {
   const dated = entries.filter(({ id }) => id !== "ios");
   const work = dated.filter(({ kind }) => kind === "experience").reverse();

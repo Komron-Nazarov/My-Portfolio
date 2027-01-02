@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import BrandMark from "./BrandMark";
+import { emailAddress } from "@/src/email";
 import type { Lang } from "@/src/hooks/useLang";
 import { projects } from "../data/projects";
 
@@ -10,33 +11,33 @@ type Group = "projects" | "go" | "phone" | "action" | "lang";
 type Icon = "home" | "grid" | "user" | "file" | "mail" | "spark" | "phone" | "copy" | "code" | "globe" | "shield" | "path" | "project" | "bank" | "gear" | "scan";
 type Command = { id: string; group: Group; label: string; hint?: string; icon: Icon; keywords?: string; run: () => void };
 
-const copy = {
+export const paletteCopy = {
   en: {
     title: "Search", placeholder: "Search pages, projects, actions…", empty: "Nothing found for", projects: "Projects", go: "Pages", lang: "Language", action: "Actions",
-    home: "Home", projectsAll: "All projects", journey: "Experience", about: "About me", expertise: "Expertise", profile: "Professional profile", cv: "Resume / CV",
-    contact: "Contact", privacy: "Privacy", demo: "Try the banking demo on the phone", copy: "Copy email address", copied: "Email copied", source: "Portfolio source on GitHub",
+    home: "Home", projectsAll: "All projects", journey: "Experience", about: "About me", profile: "Profile", cv: "CV",
+    contact: "Contact", privacy: "Privacy", demo: "Try the banking demo on the phone", write: "Write a message", copy: "Copy email", copied: "Email copied", source: "Portfolio source on GitHub",
     navigate: "navigate", select: "open", close: "close", open: "Search", shortcut: "Search the site",
     phone: "Phone", quick: "Quick start", results: (n: number) => `${n} results`,
     phoneBank: "Phone: open Bank", phoneContact: "Phone: open Contact", phoneSettings: "Phone: open Settings",
-    tileDemo: "Banking demo", tileProjects: "Projects", tileCv: "Resume", tileContact: "Contact",
+    tileDemo: "Banking demo", tileProjects: "Projects", tileCv: "CV", tileContact: "Contact",
   },
   ru: {
     title: "Поиск", placeholder: "Страницы, проекты, действия…", empty: "Ничего не найдено по запросу", projects: "Проекты", go: "Страницы", lang: "Язык", action: "Действия",
-    home: "Главная", projectsAll: "Все проекты", journey: "Опыт", about: "Обо мне", expertise: "Специализация", profile: "Профессиональный профиль", cv: "Резюме / CV",
-    contact: "Контакты", privacy: "Конфиденциальность", demo: "Открыть банковское демо на телефоне", copy: "Скопировать email", copied: "Email скопирован", source: "Исходный код портфолио на GitHub",
+    home: "Главная", projectsAll: "Все проекты", journey: "Опыт", about: "Обо мне", profile: "Профиль", cv: "CV",
+    contact: "Контакты", privacy: "Конфиденциальность", demo: "Открыть банковское демо на телефоне", write: "Написать сообщение", copy: "Скопировать почту", copied: "Почта скопирована", source: "Исходный код портфолио на GitHub",
     navigate: "выбор", select: "открыть", close: "закрыть", open: "Поиск", shortcut: "Поиск по сайту",
     phone: "Телефон", quick: "Быстрый старт", results: (n: number) => `Найдено: ${n}`,
     phoneBank: "Телефон: открыть Банк", phoneContact: "Телефон: открыть Контакты", phoneSettings: "Телефон: открыть Настройки",
-    tileDemo: "Банковское демо", tileProjects: "Проекты", tileCv: "Резюме", tileContact: "Контакты",
+    tileDemo: "Банковское демо", tileProjects: "Проекты", tileCv: "CV", tileContact: "Контакты",
   },
   tj: {
     title: "Ҷустуҷӯ", placeholder: "Саҳифаҳо, лоиҳаҳо, амалҳо…", empty: "Барои ин дархост чизе ёфт нашуд", projects: "Лоиҳаҳо", go: "Саҳифаҳо", lang: "Забон", action: "Амалҳо",
-    home: "Саҳифаи асосӣ", projectsAll: "Ҳамаи лоиҳаҳо", journey: "Таҷриба", about: "Дар бораи ман", expertise: "Самтҳои кор", profile: "Маълумоти касбӣ", cv: "Ҳолнома / CV",
-    contact: "Тамос", privacy: "Махфият", demo: "Кушодани намоиши бонкӣ дар телефон", copy: "Нусхабардории почта", copied: "Почта нусхабардорӣ шуд", source: "Коди манбаи портфолио дар GitHub",
+    home: "Саҳифаи асосӣ", projectsAll: "Ҳамаи лоиҳаҳо", journey: "Таҷриба", about: "Дар бораи ман", profile: "Профил", cv: "CV",
+    contact: "Тамос", privacy: "Махфият", demo: "Кушодани намоиши бонкӣ дар телефон", write: "Навиштани паём", copy: "Нусхабардории почта", copied: "Почта нусхабардорӣ шуд", source: "Коди манбаи портфолио дар GitHub",
     navigate: "интихоб", select: "кушодан", close: "пӯшидан", open: "Ҷустуҷӯ", shortcut: "Ҷустуҷӯ дар сайт",
     phone: "Телефон", quick: "Оғози зуд", results: (n: number) => `Ёфт шуд: ${n}`,
     phoneBank: "Телефон: кушодани Бонк", phoneContact: "Телефон: кушодани Тамос", phoneSettings: "Телефон: кушодани Танзимот",
-    tileDemo: "Намоиши бонкӣ", tileProjects: "Лоиҳаҳо", tileCv: "Ҳолнома", tileContact: "Тамос",
+    tileDemo: "Намоиши бонкӣ", tileProjects: "Лоиҳаҳо", tileCv: "CV", tileContact: "Тамос",
   },
 };
 
@@ -74,14 +75,14 @@ function Highlight({ text, needle }: { text: string; needle: string }) {
   return <>{text.slice(0, at)}<mark>{text.slice(at, at + needle.length)}</mark>{text.slice(at + needle.length)}</>;
 }
 
-export default function CommandPalette({ open, onClose, lang, changeLang, email }: {
+export default function CommandPalette({ open, onClose, lang, changeLang, sourceLink }: {
   open: boolean;
   onClose: () => void;
   lang: Lang;
   changeLang: (lang: Lang) => void;
-  email: string;
+  sourceLink?: string;
 }) {
-  const t = copy[lang];
+  const t = paletteCopy[lang];
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -98,15 +99,13 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
       if (window.location.pathname !== "/") router.push("/#lab");
       else window.dispatchEvent(new CustomEvent("kn-phone-open", { detail: target }));
     };
-    const address = email.replace(/^mailto:/, "");
     return [
-      ...projects.filter(({ featured }) => featured).map<Command>((project) => ({
+      ...projects.map<Command>((project) => ({
         id: `p-${project.slug}`, group: "projects", label: project.title, hint: project.kind, icon: "project",
         keywords: project.stack.join(" "), run: go(`/projects/${project.slug}`),
       })),
       { id: "home", group: "go", label: t.home, hint: "/", icon: "home", run: go("/") },
       { id: "projects", group: "go", label: t.projectsAll, hint: "/projects", icon: "grid", run: go("/projects") },
-      { id: "system", group: "go", label: t.expertise, hint: "/#system", icon: "spark", run: go("/#system") },
       { id: "journey", group: "go", label: t.journey, hint: "/#journey", icon: "path", run: go("/#journey") },
       { id: "about", group: "go", label: t.about, hint: "/#about", icon: "user", run: go("/#about") },
       { id: "profile", group: "go", label: t.profile, hint: "/profile", icon: "user", run: go("/profile") },
@@ -116,17 +115,18 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
       { id: "demo", group: "phone", label: t.demo, hint: "/#lab", icon: "phone", keywords: "bank transfer демо банк перевод", run: phone("bank") },
       { id: "phone-contact", group: "phone", label: t.phoneContact, hint: "app", icon: "mail", keywords: "telegram email контакты", run: phone("contact") },
       { id: "phone-settings", group: "phone", label: t.phoneSettings, hint: "app", icon: "gear", keywords: "settings wallpaper обои настройки", run: phone("settings") },
+      { id: "write", group: "action", label: t.write, icon: "mail", keywords: "form форма шакл", run: () => { window.location.hash = "write"; } },
       {
-        id: "copy", group: "action", label: t.copy, hint: address, icon: "copy", run: () => {
-          navigator.clipboard?.writeText(address).then(() => setNotice(t.copied), () => undefined);
+        id: "copy", group: "action", label: t.copy, icon: "copy", run: () => {
+          navigator.clipboard?.writeText(emailAddress()).then(() => setNotice(t.copied), () => undefined);
         },
       },
-      { id: "source", group: "action", label: t.source, hint: "github.com", icon: "code", run: () => window.open("https://github.com/Komron-Nazarov/My-Portfolio", "_blank", "noopener") },
+      ...(sourceLink ? [{ id: "source", group: "action", label: t.source, hint: "github.com", icon: "code", run: () => window.open(sourceLink, "_blank", "noopener") } satisfies Command] : []),
       { id: "en", group: "lang", label: "English", hint: "EN", icon: "globe", run: () => changeLang("en") },
       { id: "ru", group: "lang", label: "Русский", hint: "RU", icon: "globe", run: () => changeLang("ru") },
       { id: "tj", group: "lang", label: "Тоҷикӣ", hint: "TJ", icon: "globe", run: () => changeLang("tj") },
     ];
-  }, [router, t, email, changeLang]);
+  }, [router, t, sourceLink, changeLang]);
 
   const needle = query.trim().toLowerCase();
   const visible = useMemo(() => {
@@ -172,7 +172,8 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
     if (command.id !== "copy") onClose();
   }
 
-  const groups = (["projects", "go", "phone", "action", "lang"] as const).map((group) => ({ group, items: visible.filter((item) => item.group === group) }));
+  // Nothing of the list is in the page until the search is open: the private case must not stand in the source of the home page.
+  const groups = !open ? [] : (["projects", "go", "phone", "action", "lang"] as const).map((group) => ({ group, items: visible.filter((item) => item.group === group) }));
 
   return (
     <dialog ref={dialog} className="kn-palette" aria-label={t.title} onClose={() => { reset(); onClose(); }}
@@ -206,7 +207,7 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
           </div>
         )}
         <ul ref={list} className="kn-palette-list" id={listId} role="listbox" aria-label={t.title}>
-          {visible.length === 0 && <li className="kn-palette-empty" role="presentation">{t.empty} <strong>«{query.trim()}»</strong></li>}
+          {open && visible.length === 0 && <li className="kn-palette-empty" role="presentation">{t.empty} <strong>«{query.trim()}»</strong></li>}
           {groups.map(({ group, items }) => items.length > 0 && (
             <li key={group} role="presentation">
               <div className="kn-palette-group" aria-hidden="true">{t[group]}</div>
@@ -241,4 +242,3 @@ export default function CommandPalette({ open, onClose, lang, changeLang, email 
   );
 }
 
-export const paletteCopy = copy;

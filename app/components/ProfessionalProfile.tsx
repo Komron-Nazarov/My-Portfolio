@@ -6,13 +6,6 @@ import { useLang } from "@/src/hooks/useLang";
 import { profile } from "../data/profile";
 import type { EditableMilestone, SiteContent } from "../data/site-content";
 import ContactLinks from "./ContactLinks";
-import ExpertiseGrid from "./ExpertiseGrid";
-
-const labels = {
-  en: { result: "General experience", projects: "Explore projects" },
-  ru: { result: "Общий опыт", projects: "Смотреть проекты" },
-  tj: { result: "Таҷрибаи умумӣ", projects: "Дидани лоиҳаҳо" },
-};
 
 function ProfileMilestones({ entries }: { entries: EditableMilestone[] }) {
   return (
@@ -22,7 +15,7 @@ function ProfileMilestones({ entries }: { entries: EditableMilestone[] }) {
           <p className="studio-profile-period">{period}</p>
           <h3>{title}</h3>
           {organization && <p className="studio-profile-organization">{organization}</p>}
-          <p className="studio-profile-detail">{detail}</p>
+          {detail && <p className="studio-profile-detail">{detail}</p>}
         </li>
       ))}
     </ul>
@@ -35,7 +28,6 @@ export default function ProfessionalProfile({ content }: { content: SiteContent 
   const p = content.locales[lang];
   const experience = p.entries.filter((entry) => entry.kind === "experience").reverse();
   const education = p.entries.filter((entry) => entry.kind === "education");
-  const release = p.entries.find((entry) => entry.id === "ios");
 
   return (
     <article className="shell kn-page studio-profile-page">
@@ -53,27 +45,10 @@ export default function ProfessionalProfile({ content }: { content: SiteContent 
             <a href="#profile-contact" className="kn-action">{t.contact}</a>
           </div>
         </div>
-        {release && (
-          <section className="studio-profile-result" aria-labelledby="profile-result-title">
-            <p className="kn-meta">{labels[lang].result}</p>
-            <h2 id="profile-result-title">{release.title}</h2>
-            <p className="studio-profile-detail">{release.detail}</p>
-          </section>
-        )}
         <figure>
           <Image src={content.portrait} alt={p.name} fill quality={90} sizes="(max-width: 760px) 86vw, (max-width: 1440px) 35vw, 465px" unoptimized={content.portrait.startsWith("https:")} />
         </figure>
       </header>
-
-      {p.expertise.length > 0 && (
-        <section className="studio-profile-stack" aria-labelledby="profile-stack-title">
-          <div className="studio-profile-section-heading">
-            <h2 id="profile-stack-title">{t.skills}</h2>
-            <Link href="/projects" className="kn-back">{labels[lang].projects} <span aria-hidden="true">↗</span></Link>
-          </div>
-          <ExpertiseGrid items={p.expertise} />
-        </section>
-      )}
 
       {(experience.length > 0 || education.length > 0) && (
         <div className="studio-profile-record">

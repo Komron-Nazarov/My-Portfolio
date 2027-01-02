@@ -29,8 +29,17 @@ export const categoryLabels: Record<Lang, Record<ProjectFilter, string>> = {
   tj: { all: "Ҳама", mobile: "Мобилӣ", web: "Веб", backend: "Қисми серверӣ", ai: "Зеҳни сунъӣ", automation: "Автоматикунонӣ", fintech: "Финтех", tools: "Абзорҳо" },
 };
 
-export const projectStatus = {
-  en: { "public-source": "Public source", private: "Commercial · private", personal: "Personal project · public source", "personal-dev": "Personal project · in development" },
-  ru: { "public-source": "Открытый репозиторий", private: "Коммерческий · закрытый", personal: "Личный проект · открытый код", "personal-dev": "Личный проект · в разработке" },
-  tj: { "public-source": "Репозиторияи кушода", private: "Тиҷоратӣ · пӯшида", personal: "Лоиҳаи шахсӣ · коди кушода", "personal-dev": "Лоиҳаи шахсӣ · дар таҳия" },
+// What the author says about a project by hand.
+const projectStatus = {
+  en: { "public-source": "", private: "Commercial · private", personal: "Personal project", "personal-dev": "Personal project · in development" },
+  ru: { "public-source": "", private: "Коммерческий · закрытый", personal: "Личный проект", "personal-dev": "Личный проект · в разработке" },
+  tj: { "public-source": "", private: "Тиҷоратӣ · пӯшида", personal: "Лоиҳаи шахсӣ", "personal-dev": "Лоиҳаи шахсӣ · дар таҳия" },
 };
+const openSource = { en: ["Personal project", "open source"], ru: ["Личный проект", "открытый код"], tj: ["Лоиҳаи шахсӣ", "коди кушода"] };
+
+// "Open source" comes only from the answer of GitHub, never from the manual status.
+export function projectLabel({ status, openSource: open }: Pick<Project, "status" | "openSource">, lang: Lang) {
+  const [personal, source] = openSource[lang];
+  if (open) return status?.startsWith("personal") ? `${personal} · ${source}` : source[0].toUpperCase() + source.slice(1);
+  return status ? projectStatus[lang][status] : "";
+}

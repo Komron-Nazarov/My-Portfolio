@@ -1,6 +1,6 @@
 # KN Portfolio
 
-Komron Nazarov’s portfolio, built with Next.js App Router, TypeScript and pnpm. The public site covers engineering projects, professional experience and a printable résumé in English, Russian and Tajik.
+Komron Nazarov’s portfolio, built with Next.js App Router, TypeScript and pnpm. The public site covers engineering projects, professional experience and a printable CV in English, Russian and Tajik.
 
 Live site: [knazarov.vercel.app](https://knazarov.vercel.app).
 
@@ -9,23 +9,24 @@ Live site: [knazarov.vercel.app](https://knazarov.vercel.app).
 ## Features
 
 - Projects with case pages, professional profile and engineering timeline
-- Résumé with a print layout
+- CV with a print layout
 - English, Russian and Tajik
 - Site search
 - Demo banking screen with fictional data
-- Contact form
-- Admin area for profile, résumé and project content
+- Contact form with checks on the server
+- Source links that appear only while the repository is public
+- Privacy and terms pages
 
 ## Stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, Framer Motion, Supabase, Resend, Vercel.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, Resend, Vercel.
 
 ## Structure
 
 ```text
 app/              pages, API routes, components and styles
-app/data/         project, profile and résumé content
-lib/              Supabase client, sessions, request checks
+app/data/         project, profile and CV content
+lib/              saved content, sign-in and request checks
 src/hooks/        language hook
 supabase/         SQL migrations
 public/           images and fonts
@@ -42,7 +43,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open [the local site](http://localhost:3000). The variables in `.env.local` can stay empty: public pages then use the checked-in catalog. Supabase is needed for the admin area, Resend for the contact form.
+Open [the local site](http://localhost:3000). The variables in `.env.local` can stay empty: public pages use the texts and projects in `app/data/`. Resend delivers the contact form.
 
 ## Verify a production build
 
@@ -53,22 +54,30 @@ pnpm build
 pnpm start --hostname 127.0.0.1 --port 3100
 ```
 
-In another terminal, run `node --test tests/portfolio.test.mjs` against the local server with no provider credentials. The tests use a local catalog and do not send mail.
+In another terminal, run `node --test tests/*.test.mjs` against the local server with no provider credentials. The tests use a local catalog and do not send mail.
 
 ## Content
 
 - Edit project facts and links in `app/data/projects.ts` and case content in `app/data/project-cases.ts`.
-- Edit the English, Russian and Tajik professional profile, career milestones and social links in `app/data/profile.ts`. The profile, résumé and timeline draw from the same source.
-- The catalogue in `app/data/projects.ts` wins over database rows for the same project. Other rows from the Supabase admin are shown only if they link to a public repository. `leadProjects` lists the home page projects.
+- Edit the English, Russian and Tajik professional profile, career milestones and social links in `app/data/profile.ts`. The profile, CV and timeline draw from the same source.
+- All projects come from `app/data/projects.ts`. Repository addresses are in `app/data/repositories.ts`. `leadProjects` lists the home page projects.
 
-## Provider configuration
+## Repository status
 
-The existing admin uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, plus Supabase authentication and role policies. The contact endpoint uses `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and optionally `CONTACT_FROM_EMAIL` for a verified sender. Store credentials in the deployment environment.
+`lib/repository-status.ts` asks the GitHub API, without a token, whether a repository is public. A project shows "open source" and a source link only after the answer "public". Answers are kept for six hours. Without a valid answer the repository counts as not public.
 
-### Publish portfolio updates through the admin
+## Contact form
 
-Apply `supabase/migrations/202611240001_portfolio_editor.sql` to the same Supabase project configured by `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. It extends the existing `profiles` and `projects` setup while preserving public project read policies. Projects from the repository are always shown, with or without the database.
+`POST /api/contact` uses `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and optionally `CONTACT_FROM_EMAIL` for a verified sender. It requires consent, checks every field and allows five messages per hour from one IP address. The counter lives in the memory of one server, so several servers count separately. The email address is not in the page source: `src/email.ts` puts it together in the browser.
 
-Sign in at `/login` with the portfolio owner account, then open `/admin`. Profile, CV, portrait URL, career, education, specializations, and public contact links share one publish revision. The editor offers separate language fields. Educational milestones appear in the engineering journey and printable CV. A conflicting save requests a reload before publishing. Projects have their own editor for images, localized descriptions, categories, and case studies.
+## Saved texts
 
-The content editor uses authenticated `GET` and `PUT` at `/api/admin/content`. Projects use Supabase's authenticated table API under row-level security. The contact form still uses `POST /api/contact` and the deployment's Resend recipient setting. The public email address and the verified Resend recipient are configured separately.
+Texts and projects can also be edited in a private area. It works only where all values listed in `.env.example` are set; without them every page uses `app/data/` and the database is never asked. `node scripts/admin-secrets.mjs` makes the values, and `supabase/migrations/` holds the tables. `tests/admin.test.mjs` runs the built site with a stand-in for the database and a software device.
+
+## Legal pages
+
+The texts in `app/privacy/` and `app/terms/` describe how this site works. A lawyer has not reviewed them and should do so before they are relied on.
+
+## Fonts
+
+Inter Tight is served from `public/` under the SIL Open Font License; the licence file is next to it.

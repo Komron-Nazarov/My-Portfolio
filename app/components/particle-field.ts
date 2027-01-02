@@ -7,6 +7,16 @@ type Grain = { x: number; y: number; vx: number; vy: number; depth: number; phas
 type Dust = Grain & { homeX: number; homeY: number; speed: number; follower: boolean };
 type Options = { canvas: HTMLCanvasElement; host: HTMLElement; shape: Shape; count: number; dust: number; still: boolean; quiet?: HTMLElement | null };
 
+// The share of red grains around the logo and near the pointer. The logo itself is white: its grains take the
+// color only on the way to the photo and give it back on the way home. The golden ratio spreads them evenly, so any part of the
+// grains, like the ones near the pointer, keeps the same share.
+const RED_SHARE = .3;
+const [WHITE, RED] = [[230, 235, 240], [255, 36, 54]];
+const isRed = (index: number) => index * .618034 % 1 < RED_SHARE;
+
+const mix = (share: number) => `rgb(${WHITE.map((from, at) => Math.round(from + (RED[at] - from) * share)).join(" ")})`;
+const [white, bright] = [mix(0), mix(1)];
+
 const grainOf = (x: number, y: number): Grain => ({
   x, y, vx: 0, vy: 0, depth: (Math.random() - .5) * .09, phase: Math.random() * 6.28, orbit: 10 + Math.random() * 46,
   size: 1.1 + Math.random() * 1.1, pull: .035 + Math.random() * .04, swap: 0,
@@ -20,8 +30,10 @@ export function particleField({ canvas, host, shape: first, count, dust: dustCou
   let shape = first;
   let [width, height, yaw, pitch, frame, last, changed] = [0, 0, 0, 0, 0, 0, 0];
   let hush: Frame | null = null;
+  let top = 0;
   let visible = false;
   let strength = 1;
+  let tint = first.shown ? 0 : 1;
 
   const measure = () => {
     width = canvas.clientWidth;
@@ -31,6 +43,8 @@ export function particleField({ canvas, host, shape: first, count, dust: dustCou
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (!quiet) return;
     const [text, field] = [quiet.getBoundingClientRect(), canvas.getBoundingClientRect()];
+    // The menu lies over the top of the same canvas.
+    top = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
     hush = { x: text.left - field.left, y: text.top - field.top, w: text.width, h: text.height };
   };
   measure();
@@ -71,14 +85,14 @@ export function particleField({ canvas, host, shape: first, count, dust: dustCou
   const clear = (x: number, y: number) => {
     if (!hush) return 1;
     const away = Math.max(hush.x - x, x - hush.x - hush.w, hush.y - y, y - hush.y - hush.h);
-    return Math.max(0, Math.min(1, (away - 6) / 34));
+    return Math.max(0, Math.min(1, (away - 6) / 34, (y - top - 4) / 24));
   };
 
-  const paint = (grain: Grain, red: boolean, full: number) => {
+  const paint = (grain: Grain, color: string, full: number) => {
     const alpha = Math.min(1, full) * clear(grain.x, grain.y);
     if (alpha < .02) return;
     context.globalAlpha = alpha;
-    context.fillStyle = red ? "#ef233c" : "#e6ebf0";
+    context.fillStyle = color;
     context.fillRect(grain.x, grain.y, grain.size, grain.size);
   };
 
@@ -100,6 +114,8 @@ export function particleField({ canvas, host, shape: first, count, dust: dustCou
     }
     strength += ((shape.shown ? 1 : 0) - strength) * Math.min(1, (now - changed > 650 ? .055 : .0) * step);
     if (still) strength = shape.shown ? 1 : 0;
+    tint += ((shape.shown ? 0 : 1) - tint) * Math.min(1, .09 * step);
+    const turning = mix(tint);
     const [cosY, sinY, cosX, sinX] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
     const flat = shape.shown ? 1 : 0;
     for (let index = 0; index < grains.length; index += 1) {
@@ -116,19 +132,23 @@ export function particleField({ canvas, host, shape: first, count, dust: dustCou
       if (still) {
         grain.x = homeX;
         grain.y = homeY;
-        paint(grain, point.red, strength);
+        paint(grain, white, strength);
         continue;
       }
       const near = move(grain, homeX, homeY, 125, 0, step, now);
       // Once the photo is there only the grains around the pointer show.
-      paint(grain, point.red, Math.max(strength * .95, near * 1.1));
+      paint(grain, isRed(index) ? turning : white, Math.max(strength * .95, near * 1.1));
     }
     for (let index = 0; index < dust.length; index += 1) {
       const speck = dust[index];
       speck.homeX = (speck.homeX + speck.speed * step) % 1;
       const near = move(speck, speck.homeX * width, speck.homeY * height + Math.sin(now / 2500 + speck.phase) * 16, 240, speck.follower ? .72 : 0, step, now);
       const over = near < .2 && speck.x > area.x && speck.x < area.x + area.w && speck.y > area.y && speck.y < area.y + area.h;
-      if (!over) paint(speck, index % 7 === 0 || (speck.follower && index % 2 === 0), .28 + near * .75);
+      if (!over) {
+        // Red is darker than white, so at rest it is drawn a little stronger.
+        const red = isRed(index);
+        paint(speck, red ? bright : white, (red ? .6 : .28) + near * .75);
+      }
     }
     if (!still) frame = requestAnimationFrame(draw);
   };

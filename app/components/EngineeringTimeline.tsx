@@ -4,30 +4,19 @@ import type { EditableMilestone } from "../data/site-content";
 import { journeyEntries } from "../data/journey";
 import { profile } from "../data/profile";
 
-const milestoneLabels = {
-  en: { experience: "Experience", education: "Education", practice: "Practice" },
-  ru: { experience: "Опыт работы", education: "Образование", practice: "Практика" },
-  tj: { experience: "Таҷрибаи корӣ", education: "Таҳсил", practice: "Амалия" },
-};
-
 const skillLabels = {
-  en: { main: "Main focus: iOS", wider: "Also work with", server: "Server", web: "Web" },
-  ru: { main: "Основное: iOS", wider: "Дополнительно", server: "Сервер", web: "Веб" },
-  tj: { main: "Асосӣ: iOS", wider: "Иловатан", server: "Сервер", web: "Веб" },
+  en: { main: "Technologies", wider: "Also", more: "For my own projects I also build a Go server with PostgreSQL, a Telegram bot in Python and websites with Next.js. I use AI tools in development." },
+  ru: { main: "Технологии", wider: "Дополнительно", more: "Для своих проектов пишу и остальное: сервер на Go с PostgreSQL, Telegram‑бота на Python, сайты на Next.js. В разработке использую ИИ‑инструменты." },
+  tj: { main: "Технологияҳо", wider: "Иловатан", more: "Барои лоиҳаҳои худам боқимондаро ҳам менависам: сервер бо Go ва PostgreSQL, боти Telegram бо Python, сайтҳо бо Next.js. Дар таҳия аз абзорҳои зеҳни сунъӣ истифода мебарам." },
 };
-// One deep skill and a wider base around it: only the deep one is set in chips.
-const mainSkills = ["Swift", "SwiftUI", "UIKit", "REST API", "SwiftData", "RealityKit"];
-const widerSkills = {
-  server: ["Go", "Python", "PostgreSQL", "Supabase"],
-  web: ["TypeScript", "React", "Next.js"],
-};
+// The iOS tools in chips, every one is used in the apps. The rest is one plain sentence with its purpose.
+const mainSkills = ["Swift", "SwiftUI", "UIKit", "REST API", "SwiftData", "async/await", "Swift Testing"];
 
 export default function EngineeringTimeline({ lang, entries }: {
   lang: Lang;
   entries: EditableMilestone[];
 }) {
   const t = profile[lang];
-  const labels = milestoneLabels[lang];
 
   return (
     <section id="journey" className="shell kn-timeline" aria-labelledby="engineering-timeline-title">
@@ -40,34 +29,30 @@ export default function EngineeringTimeline({ lang, entries }: {
           </div>
           <div>
             <h3>{skillLabels[lang].wider}</h3>
-            <dl className="modern-wider">
-              {(["server", "web"] as const).map((group) => (
-                <div key={group}><dt>{skillLabels[lang][group]}</dt><dd>{widerSkills[group].join(", ")}</dd></div>
-              ))}
-            </dl>
+            <p className="modern-wider">{skillLabels[lang].more}</p>
           </div>
         </div>
-        <Link className="kn-action" href="/profile">{t.profile}</Link>
+        <Link className="kn-action" href="/profile" aria-label={t.moreAbout}>{t.more}</Link>
       </div>
-      <ol className="kn-timeline-list" role="list">
-        {journeyEntries(entries).map((entry, index) => (
-          <li key={entry.id}>
-            <details className="studio-disclosure" name="engineering-journey" open={index === 0 ? true : undefined}>
-              <summary>
-                <span className="kn-timeline-period">{entry.period}</span>
-                <span className="kn-timeline-kind">{labels[entry.kind]}</span>
-                <h3>{entry.title}</h3>
-                {entry.organization && <span className="kn-timeline-organization">{entry.organization}</span>}
-                <span className="kn-timeline-chevron" aria-hidden="true" />
-              </summary>
-              <div className="studio-disclosure-body">
-                <div className="kn-timeline-detail">
-                  <p>{entry.detail}</p>
-                </div>
-              </div>
-            </details>
-          </li>
-        ))}
+      <ol className="path-list" role="list">
+        {journeyEntries(entries).map((entry, index) => {
+          const head = <>
+            <span className="path-period">{entry.period}</span>
+            <h3>{entry.title}</h3>
+            {entry.organization && <span className="path-organization">{entry.organization}</span>}
+          </>;
+          return (
+            <li key={entry.id}>
+              {/* Nothing more to tell means nothing to open. */}
+              {entry.detail ? (
+                <details name="journey" open={index === 0 ? true : undefined}>
+                  <summary className="path-head">{head}<span className="path-chevron" aria-hidden="true" /></summary>
+                  <div className="path-body"><p className="path-detail">{entry.detail}</p></div>
+                </details>
+              ) : <div className="path-head">{head}</div>}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

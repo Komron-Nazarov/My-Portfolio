@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "@/src/hooks/useLang";
-import { categoryLabels, filters, filterProjects, projectCategories, projectFilter, projectStatus, projectSummary, type ProjectFilter } from "../data/project-explorer";
+import { categoryLabels, filters, filterProjects, projectCategories, projectFilter, projectLabel, projectSummary, type ProjectFilter } from "../data/project-explorer";
 import type { Project } from "../types/project";
 import ProjectCover from "./ProjectCover";
 
@@ -62,7 +62,7 @@ export default function ProjectIndexClient({ projects }: { projects: Project[] }
                     <p>{projectSummary(project, lang)}</p>
                     <ul className="kn-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
                     <div className="explorer-card-footer">
-                      {project.status && <span>{projectStatus[lang][project.status]}</span>}
+                      {projectLabel(project, lang) && <span>{projectLabel(project, lang)}</span>}
                       <span className="explorer-card-action">{t.open}</span>
                     </div>
                   </div>

@@ -68,37 +68,37 @@ export function resumeContactValue(resume: Resume, contacts: Record<ResumeContac
 }
 
 export const resumeLabels = {
-  en: { summary: "Summary", experience: "Experience", skills: "Technical skills", education: "Education", projects: "Selected projects", languages: "Languages", photo: "Photo" },
-  ru: { summary: "О себе", experience: "Опыт работы", skills: "Технические навыки", education: "Образование", projects: "Избранные проекты", languages: "Языки", photo: "Фото" },
-  tj: { summary: "Дар бораи ман", experience: "Таҷрибаи корӣ", skills: "Малакаҳои техникӣ", education: "Таҳсил", projects: "Лоиҳаҳои интихобӣ", languages: "Забонҳо", photo: "Акс" },
+  en: { summary: "Summary", experience: "Experience", skills: "Technical skills", education: "Education", projects: "Projects", languages: "Languages", photo: "Photo" },
+  ru: { summary: "О себе", experience: "Опыт работы", skills: "Технические навыки", education: "Образование", projects: "Проекты", languages: "Языки", photo: "Фото" },
+  tj: { summary: "Дар бораи ман", experience: "Таҷрибаи корӣ", skills: "Малакаҳои техникӣ", education: "Таҳсил", projects: "Лоиҳаҳо", languages: "Забонҳо", photo: "Акс" },
 } satisfies Record<Lang, Record<ResumeBlock, string>>;
 
 const defaults = {
   en: {
-    role: "iOS Developer | FinTech",
-    summary: "iOS developer in financial services. I build app interfaces, integrate REST APIs and have hands-on experience with App Store releases.",
-    fintech: "Build iOS interfaces with Swift, SwiftUI and UIKit and connect them to backend services.\nConfigured and administered Redmine for internal requests before focusing on iOS.",
-    systems: "Worked with the agency’s information systems and databases, entered and processed data, and supported daily operations.",
-    management: "Faculty and major: Public Administration. Expected qualification: Manager-Economist.",
-    space: "Collaborated on an educational meteorite quiz that uses NASA’s open data for the Meteor Madness challenge.",
+    role: "iOS Developer · FinTech",
+    summary: "iOS developer at a financial company since June 2026. Swift, SwiftUI, UIKit and REST API integration.",
+    fintech: "iOS interfaces: screens, user flows and the connection to server APIs.\nSwift, SwiftUI, UIKit.",
+    systems: "Worked with the information systems and databases of the service: entered and processed data and supported its daily work.",
+    management: "Faculty of Public Administration. Qualification after graduation: manager-economist.",
+    space: "Front-end developer in a team. We came up with an educational quiz about meteorites based on NASA open data.",
     languages: "Tajik — Native\nRussian — Fluent\nEnglish — Intermediate (B1)",
   },
   ru: {
-    role: "iOS-разработчик | Финтех",
-    summary: "Разработчик ПО с фокусом на iOS в финансовых сервисах. Разрабатываю интерфейсы, интегрирую REST API, есть опыт выпуска приложений в App Store.",
-    fintech: "Разрабатываю интерфейсы для iOS на Swift, SwiftUI и UIKit и подключаю их к серверным сервисам.\nДо перехода на iOS настраивал и администрировал Redmine для внутренних заявок.",
-    systems: "Работал с информационными системами и базами данных службы, вводил и обрабатывал данные, поддерживал ежедневные рабочие процессы.",
-    management: "Факультет и специальность «Государственное управление». Ожидаемая квалификация — менеджер-экономист.",
-    space: "В команде работал над образовательной викториной о метеоритах на открытых данных NASA для задачи Meteor Madness.",
+    role: "iOS-разработчик · Финтех",
+    summary: "iOS-разработчик в финансовой компании с июня 2026. Swift, SwiftUI, UIKit и интеграция REST API.",
+    fintech: "Интерфейсы для iOS: экраны, пользовательские сценарии и подключение к серверным API.\nSwift, SwiftUI, UIKit.",
+    systems: "Работал с информационными системами и базами данных службы: вводил и обрабатывал данные, поддерживал ежедневные рабочие процессы.",
+    management: "Факультет государственного управления. Квалификация после окончания: менеджер-экономист.",
+    space: "Был фронтенд-разработчиком в команде: придумали учебную викторину о метеоритах на открытых данных NASA.",
     languages: "Таджикский — родной\nРусский — свободное владение\nАнглийский — средний (B1, Intermediate)",
   },
   tj: {
-    role: "Таҳиягари iOS | Финтех",
-    summary: "Таҳиягари iOS дар соҳаи хизматрасониҳои молиявӣ. Интерфейсҳо месозам, REST API-ро ҳамгиро мекунам ва дар нашри барномаҳо дар App Store таҷриба дорам.",
-    fintech: "Барои iOS бо Swift, SwiftUI ва UIKit интерфейсҳо месозам ва онҳоро ба хидматҳои сервер мепайвандам.\nПеш аз гузаштан ба таҳияи iOS, Redmine-ро барои дархостҳои дохилӣ танзим ва идора кардам.",
-    systems: "Бо системаҳои иттилоотӣ ва пойгоҳҳои додаҳои хадамот кор кардам, додаҳоро ворид ва коркард кардам ва равандҳои ҳаррӯзаи кориро дастгирӣ намудам.",
-    management: "Факултет ва ихтисос — идоракунии давлатӣ. Тахассуси пешбинишуда — менеҷер-иқтисодчӣ.",
-    space: "Дар ҳайати даста рӯйи викторинаи омӯзишӣ оид ба метеоритҳо бо додаҳои кушодаи NASA барои масъалаи Meteor Madness кор кардам.",
+    role: "Таҳиягари iOS · Финтех",
+    summary: "Таҳиягари iOS дар ширкати молиявӣ аз июни 2026. Swift, SwiftUI, UIKit ва пайвасткунии REST API.",
+    fintech: "Интерфейсҳо барои iOS: экранҳо, сенарияҳои корбар ва пайвастшавӣ ба API-и сервер.\nSwift, SwiftUI, UIKit.",
+    systems: "Бо системаҳои иттилоотӣ ва пойгоҳҳои додаҳои хадамот кор мекардам: додаҳоро ворид ва коркард мекардам, равандҳои ҳаррӯзаи кориро дастгирӣ мекардам.",
+    management: "Факултети идоракунии давлатӣ. Тахассус пас аз хатм: менеҷер-иқтисодчӣ.",
+    space: "Дар даста таҳиягари фронтенд будам: викторинаи омӯзишӣ дар бораи метеоритҳоро бо маълумоти кушодаи NASA пешниҳод кардем.",
     languages: "Тоҷикӣ — забони модарӣ\nРусӣ — озод\nАнглисӣ — миёна (B1, Intermediate)",
   },
 };

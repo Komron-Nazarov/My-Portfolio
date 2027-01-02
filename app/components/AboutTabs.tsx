@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import BrandMark from "./BrandMark";
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { Lang } from "@/src/hooks/useLang";
@@ -53,7 +54,7 @@ export default function AboutTabs({ lang, title, about, resumeLabel }: {
           </div>
         )}
         <div className="studio-about-art" aria-hidden="true">
-          <span className="studio-about-kn">KN</span>
+          <span className="studio-about-kn"><BrandMark variant="letters" /></span>
           <span className="studio-about-figure">
             {panels.map((_, index) => (
               <Image key={artwork[index]} src={drawings[artwork[index]]} alt="" fill loading="eager"

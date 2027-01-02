@@ -4,35 +4,36 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "../types/project";
 import { useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from "react";
+import { emailAddress, openEmail } from "@/src/email";
 import { useLang, type Lang } from "@/src/hooks/useLang";
 import type { SiteContent } from "../data/site-content";
 import ContactIcon from "./ContactIcon";
 
 export const copy = {
-  en: { title: "FinTech lab", demo: "Simulation · demo data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo" },
-  ru: { title: "Финтех-лаборатория", demo: "Симуляция · демоданные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо" },
-  tj: { title: "Озмоишгоҳи финтех", demo: "Симулятсия · додаҳои намунавӣ", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш" },
+  en: { title: "Demo bank", demo: "made-up data", overview: "Account", transfer: "Transfer", activity: "Activity", balance: "Available balance", recent: "Recent activity", sample: "Sample deposit", recipient: "Demo recipient", amount: "Amount in TJS", send: "Simulate transfer", complete: "Transfer complete", declined: "Insufficient funds", invalid: "Enter a positive amount with up to two decimals.", retry: "New transfer", reset: "Reset demo" },
+  ru: { title: "Демо-банк", demo: "вымышленные данные", overview: "Счёт", transfer: "Перевод", activity: "История", balance: "Доступно на счёте", recent: "Последние операции", sample: "Тестовое пополнение", recipient: "Тестовый получатель", amount: "Сумма в TJS", send: "Выполнить демоперевод", complete: "Перевод выполнен", declined: "Недостаточно средств", invalid: "Введите положительную сумму с точностью до двух знаков.", retry: "Новый перевод", reset: "Сбросить демо" },
+  tj: { title: "Бонки намоишӣ", demo: "маълумоти сохта", overview: "Ҳисоб", transfer: "Интиқол", activity: "Таърих", balance: "Бақияи дастрас", recent: "Амалиёти охирин", sample: "Пуркунии намунавӣ", recipient: "Гирандаи намунавӣ", amount: "Маблағ бо TJS", send: "Иҷрои интиқоли озмоишӣ", complete: "Интиқол иҷро шуд", declined: "Маблағ нокифоя аст", invalid: "Маблағи мусбатро бо то ду рақами пас аз вергул ворид кунед.", retry: "Интиқоли нав", reset: "Бозсозии намоиш" },
 } as const;
 
 const launcherCopy = {
-  en: { home: "Home screen", bank: "Bank", work: "Projects", profile: "Profile", contact: "Contact", settings: "Settings", sleep: "Lock screen", wake: "Wake screen", resume: "Open CV", all: "All projects", lockHint: "Press the side button or tap below", date: "Monday · Fintech lab" },
-  ru: { home: "Домашний экран", bank: "Банк", work: "Проекты", profile: "Профиль", contact: "Контакты", settings: "Настройки", sleep: "Заблокировать экран", wake: "Включить экран", resume: "Открыть CV", all: "Все проекты", lockHint: "Нажмите боковую кнопку или кнопку ниже", date: "Понедельник · Финтех-лаборатория" },
-  tj: { home: "Экрани асосӣ", bank: "Бонк", work: "Лоиҳаҳо", profile: "Маълумоти касбӣ", contact: "Тамос", settings: "Танзимот", sleep: "Қулф кардани экран", wake: "Фаъол кардани экран", resume: "Кушодани ҳолнома", all: "Ҳамаи лоиҳаҳо", lockHint: "Тугмаи паҳлӯ ё тугмаи поёнро пахш кунед", date: "Душанбе · Озмоишгоҳи финтех" },
+  en: { home: "Home screen", bank: "Bank", work: "Projects", profile: "Profile", contact: "Contact", settings: "Settings", sleep: "Lock screen", wake: "Wake screen", resume: "Open CV", all: "All projects", lockHint: "Press the side button or tap below", date: "Monday" },
+  ru: { home: "Домашний экран", bank: "Банк", work: "Проекты", profile: "Профиль", contact: "Контакты", settings: "Настройки", sleep: "Заблокировать экран", wake: "Включить экран", resume: "Открыть CV", all: "Все проекты", lockHint: "Нажмите боковую кнопку или кнопку ниже", date: "Понедельник" },
+  tj: { home: "Экрани асосӣ", bank: "Бонк", work: "Лоиҳаҳо", profile: "Профил", contact: "Тамос", settings: "Танзимот", sleep: "Қулф кардани экран", wake: "Фаъол кардани экран", resume: "Кушодани CV", all: "Ҳамаи лоиҳаҳо", lockHint: "Тугмаи паҳлӯ ё тугмаи поёнро пахш кунед", date: "Рӯзи душанбе" },
 };
 
 const extraCopy = {
   en: {
-    email: "Email", copy: "Copy email", copied: "Email copied", failed: "Could not copy", write: "Write to me",
+    copy: "Copy email", letter: "Write an email", copied: "Email copied", failed: "Could not copy", write: "Write to me",
     motion: "Turn with page scroll", wallpaper: "Wallpaper", language: "Language", resetAll: "Reset phone", version: "KN OS · demo build",
     walls: { ember: "Ember", graphite: "Graphite", pearl: "Pearl" },
   },
   ru: {
-    email: "Почта", copy: "Скопировать адрес", copied: "Адрес скопирован", failed: "Не удалось скопировать", write: "Написать мне",
+    copy: "Скопировать адрес", letter: "Написать письмо", copied: "Адрес скопирован", failed: "Не удалось скопировать", write: "Написать мне",
     motion: "Поворот при прокрутке", wallpaper: "Обои", language: "Язык", resetAll: "Сбросить телефон", version: "KN OS · демосборка",
     walls: { ember: "Гранат", graphite: "Графит", pearl: "Жемчуг" },
   },
   tj: {
-    email: "Почта", copy: "Нусхабардории нишонӣ", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нусхабардорӣ нашуд", write: "Ба ман нависед",
+    copy: "Нусхабардории нишонӣ", letter: "Навиштани нома", copied: "Нишонӣ нусхабардорӣ шуд", failed: "Нусхабардорӣ нашуд", write: "Ба ман нависед",
     motion: "Гардиш ҳангоми ҳаракат", wallpaper: "Тасвири замина", language: "Забон", resetAll: "Бозсозии телефон", version: "KN OS · сохтори намоишӣ",
     walls: { ember: "Анор", graphite: "Графит", pearl: "Марворид" },
   },
@@ -58,7 +59,6 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
   const [motionOn, setMotionOn] = useState(true);
   const [wallpaper, setWallpaper] = useState<Wallpaper>("ember");
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
-  const email = contacts.email.replace(/^mailto:/, "");
   const [app, setApp] = useState<App>("bank");
   const [locked, setLocked] = useState(false);
   const [frontFacing, setFrontFacing] = useState(false);
@@ -95,7 +95,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
 
   async function copyEmail() {
     try {
-      await navigator.clipboard.writeText(email);
+      await navigator.clipboard.writeText(emailAddress());
       setCopyStatus("copied");
     } catch {
       setCopyStatus("failed");
@@ -288,7 +288,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
                 <h2>{x.write}</h2>
                 <ul className="lab-channels">
                   {contacts.telegram && <li><a href={contacts.telegram}><ContactIcon kind="telegram" /><span>Telegram</span></a></li>}
-                  <li><a href={contacts.email}><ContactIcon kind="email" /><span>{x.email}</span></a></li>
+                  <li><button type="button" onClick={() => openEmail()}><ContactIcon kind="email" /><span>{x.letter}</span></button></li>
                   {contacts.linkedin && <li><a href={contacts.linkedin}><ContactIcon kind="linkedin" /><span>LinkedIn</span></a></li>}
                   {contacts.github && <li><a href={contacts.github}><ContactIcon kind="github" /><span>GitHub</span></a></li>}
                 </ul>
@@ -318,7 +318,7 @@ export default function FintechLab({ lang, portrait, portraitAlt, role, projects
               </div>}
               {app === "bank" && <>
                 <header className="lab-top">
-                  <Image className="lab-mark" src="/logo-kn.jpg" alt="" width={40} height={40} />
+                  <span className="lab-app-icon lab-app-icon-bank" aria-hidden="true"><i /></span>
                   <div><h2>{t.title}</h2><p>{t.demo}</p></div>
                 </header>
                 <div className="lab-body" key={screen}>

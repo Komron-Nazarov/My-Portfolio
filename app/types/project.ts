@@ -33,6 +33,7 @@ export type Project = {
   imageCredit?: { text: string; href: string };
   stack: string[];
   github?: string;
+  openSource?: boolean;
   demo?: string;
   preview?: "live" | "image";
   featured: boolean;
